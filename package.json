@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@livekit/agents-plugin-cartesia": "^1.4.7",
-    "@livekit/components-react": "^2.9.24",
+    "@livekit/components-react": "^2.9.26",
     "@livekit/components-styles": "^1.2.0",
     "@livekit/krisp-noise-filter": "^0.4.6",
     "@prisma/client": "^6.19.3",
