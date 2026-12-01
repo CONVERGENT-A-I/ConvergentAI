@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ailana — In-Conversation Screen</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Top bar — brand only, no channel pills ── */
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-logo svg { width: 16px; height: 16px; fill: #fff; }
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: rgba(255,255,255,0.85);
+  }
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    background: rgba(255,255,255,0.06);
+    border: none;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.5);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .close-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+  }
+
+  /* ── Video area ── */
+  .video-area {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #0d1520 0%, #111a28 50%, #0d1520 100%);
+    overflow: hidden;
+  }
+
+  /* Simulated avatar video */
+  .avatar-video {
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
+    background: linear-gradient(180deg, #1e2d3d 0%, #162230 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .avatar-figure {
+    position: relative;
+    width: 200px;
+    height: 260px;
+  }
+  .avatar-head {
+    width: 140px;
+    height: 170px;
+    background: linear-gradient(180deg, #3a4a5a 0%, #2a3a4a 100%);
+    border-radius: 70px 70px 55px 55px;
+    margin: 0 auto;
+    opacity: 0.7;
+  }
+  .avatar-body {
+    width: 200px;
+    height: 100px;
+    background: linear-gradient(180deg, #2a3a4a 0%, transparent 100%);
+    border-radius: 50%;
+    margin-top: -20px;
+    opacity: 0.6;
+  }
+
+  /* REC indicator */
+  .rec-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 5;
+  }
+  .rec-dot {
+    width: 10px;
+    height: 10px;
+    background: #ef4444;
+    border-radius: 50%;
+    animation: rec-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes rec-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .rec-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 1px;
+  }
+  .rec-timer {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Audio level indicator */
+  .audio-level {
+    position: absolute;
+    top: 16px;
+    left: 110px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+  }
+  .audio-level span {
+    width: 3px;
+    border-radius: 1px;
+    animation: audio-bar 0.8s ease-in-out infinite;
+  }
+  .audio-level span:nth-child(1) { height: 6px; background: #4ade80; animation-delay: 0s; }
+  .audio-level span:nth-child(2) { height: 10px; background: #4ade80; animation-delay: 0.1s; }
+  .audio-level span:nth-child(3) { height: 14px; background: #4ade80; animation-delay: 0.2s; }
+  .audio-level span:nth-child(4) { height: 8px; background: #facc15; animation-delay: 0.3s; }
+  @keyframes audio-bar {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.4); }
+  }
+
+  /* Ailana AI label — bottom left */
+  .ailana-label {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 5;
+  }
+  .ailana-dot {
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+  }
+  .ailana-name {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+  }
+
+  /* CC toggle — top right of video */
+  .cc-toggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    user-select: none;
+    z-index: 5;
+  }
+  .cc-toggle:hover {
+    background: rgba(0,0,0,0.7);
+    color: rgba(255,255,255,0.8);
+    border-color: rgba(255,255,255,0.3);
+  }
+  .cc-toggle.active {
+    background: rgba(59,130,246,0.3);
+    border-color: #3b82f6;
+    color: #fff;
+  }
+
+  /* Captions bar */
+  .captions-bar {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    width: 80%;
+    max-width: 460px;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: rgba(255,255,255,0.95);
+    text-align: center;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .captions-bar.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Suggested prompt */
+  .suggested-prompt {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  /* User self-view — bottom right */
+  .self-view {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    width: 100px;
+    height: 75px;
+    background: linear-gradient(135deg, #2a2a3a, #1a1a2a);
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    overflow: hidden;
+  }
+  .self-view-placeholder {
+    width: 30px;
+    height: 36px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px 15px 12px 12px;
+  }
+  .self-view-label {
+    position: absolute;
+    bottom: 4px;
+    left: 8px;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 500;
+  }
+
+  /* ── Bottom controls area ── */
+  .controls-area {
+    background: rgba(255,255,255,0.03);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 16px 20px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Call controls toolbar */
+  .call-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ctrl-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ctrl-btn .icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .ctrl-btn .icon-circle svg { width: 20px; height: 20px; fill: rgba(255,255,255,0.7); }
+  .ctrl-btn:hover .icon-circle {
+    background: rgba(255,255,255,0.12);
+  }
+  .ctrl-btn span {
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 500;
+  }
+  /* End call — red */
+  .ctrl-btn.end .icon-circle {
+    background: #ef4444;
+  }
+  .ctrl-btn.end .icon-circle svg { fill: #fff; }
+  .ctrl-btn.end:hover .icon-circle {
+    background: #dc2626;
+  }
+
+  /* ── SWITCH TO bar — below call controls ── */
+  .switch-to-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    width: 100%;
+    max-width: 480px;
+    justify-content: center;
+  }
+  .switch-to-bar .label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-right: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 500;
+  }
+  .ch-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 7px 14px;
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ch-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.9);
+    border-color: rgba(255,255,255,0.15);
+  }
+  .ch-btn.active {
+    background: rgba(59,130,246,0.15);
+    border-color: rgba(59,130,246,0.3);
+    color: #60a5fa;
+  }
+  .ch-btn svg { width: 14px; height: 14px; fill: currentColor; }
+  .ch-btn.loan-officer {
+    background: rgba(74,222,128,0.08);
+    border-color: rgba(74,222,128,0.2);
+    color: #4ade80;
+  }
+  .ch-btn.loan-officer:hover {
+    background: rgba(74,222,128,0.15);
+    color: #4ade80;
+  }
+
+  /* ── MLO attribution bar ── */
+  .mlo-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+    background: rgba(59,130,246,0.06);
+    border: 1px solid rgba(59,130,246,0.12);
+    border-radius: 10px;
+    padding: 8px 14px;
+  }
+  .mlo-avatar {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .mlo-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .mlo-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+  }
+  .mlo-details {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 1px;
+  }
+  .mlo-contact {
+    font-size: 10px;
+    color: #60a5fa;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  /* ── Compliance footer (in-conversation) ── */
+  .compliance-footer {
+    width: 100%;
+    max-width: 480px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ehl-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .compliance-text {
+    font-size: 9px;
+    color: rgba(255,255,255,0.3);
+    line-height: 1.4;
+    text-align: center;
+  }
+  .compliance-text a {
+    color: rgba(255,255,255,0.45);
+    text-decoration: underline;
+  }
+  .compliance-divider {
+    color: rgba(255,255,255,0.15);
+  }
+
+  /* ── Design notes ── */
+  .design-notes {
+    background: #1a1a2e;
+    border-top: 2px solid #f59e0b;
+    padding: 14px 24px;
+    z-index: 100;
+  }
+  .design-notes h3 {
+    color: #f59e0b;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .design-notes ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 24px;
+    list-style: none;
+  }
+  .design-notes li {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.5;
+    padding-left: 16px;
+    position: relative;
+  }
+  .design-notes li::before {
+    content: '\2192';
+    position: absolute;
+    left: 0;
+    color: #f59e0b;
+  }
+  .hl { color: #f59e0b; font-weight: 600; }
+</style>
+</head>
+<body>
+
+  <!-- Top bar — brand only, no channel pills -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+      </div>
+      <span class="brand-name">ConvergentAI</span>
+    </div>
+    <button class="close-btn">&times;</button>
+  </div>
+
+  <!-- Video area -->
+  <div class="video-area">
+
+    <!-- Avatar video feed -->
+    <div class="avatar-video">
+      <div class="avatar-figure">
+        <div class="avatar-head"></div>
+        <div class="avatar-body"></div>
+      </div>
+    </div>
+
+    <!-- REC indicator -->
+    <div class="rec-badge">
+      <span class="rec-dot"></span>
+      <span class="rec-label">REC</span>
+      <span class="rec-timer">00:04:25</span>
+      <div class="audio-level">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- CC toggle -->
+    <div class="cc-toggle" id="ccToggle" onclick="toggleCC()">CC</div>
+
+    <!-- Captions -->
+    <div class="captions-bar" id="captionsBar">
+      Let me pull up those HELOC rates for you right now...
+    </div>
+
+    <!-- Suggested prompt -->
+    <div class="suggested-prompt">Try: "Help me with mortgage"</div>
+
+    <!-- Ailana label -->
+    <div class="ailana-label">
+      <span class="ailana-dot"></span>
+      <span class="ailana-name">Ailana AI</span>
+    </div>
+
+    <!-- Self-view -->
+    <div class="self-view">
+      <div class="self-view-placeholder"></div>
+      <span class="self-view-label">You</span>
+    </div>
+
+  </div>
+
+  <!-- Bottom controls -->
+  <div class="controls-area">
+
+    <!-- Call control buttons -->
+    <div class="call-controls">
+      <div class="ctrl-btn">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+        </div>
+        <span>Mute</span>
+      </div>
+
+      <div class="ctrl-btn">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24"><path d="M18 10.48V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4.48l4 3.98v-11l-4 3.98zm-2-.79V18H4V6h12v3.69z"/></svg>
+        </div>
+        <span>Video</span>
+      </div>
+
+      <div class="ctrl-btn end">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+        </div>
+        <span>End</span>
+      </div>
+
+      <div class="ctrl-btn">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24"><path d="M20 18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+        </div>
+        <span>Share</span>
+      </div>
+
+      <div class="ctrl-btn">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </div>
+        <span>More</span>
+      </div>
+    </div>
+
+    <!-- SWITCH TO — same pattern as initial screen -->
+    <div class="switch-to-bar">
+      <span class="label">Switch to:</span>
+
+      <div class="ch-btn active">
+        <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+        Avatar
+      </div>
+
+      <div class="ch-btn">
+        <svg viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>
+        Voice
+      </div>
+
+      <div class="ch-btn">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+        Text
+      </div>
+
+      <div class="ch-btn loan-officer">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Loan Officer
+      </div>
+    </div>
+
+    <!-- MLO attribution — appears once a supervising MLO is assigned -->
+    <div class="mlo-bar">
+      <div class="mlo-avatar">JS</div>
+      <div class="mlo-info">
+        <div class="mlo-name">Your loan officer: Jane Smith, NMLS #123456</div>
+        <div class="mlo-details">Licensed Mortgage Loan Originator <span class="compliance-divider">·</span> <a class="mlo-contact" href="#">(555) 555-1234</a></div>
+      </div>
+    </div>
+
+    <!-- Compliance footer -->
+    <div class="compliance-footer">
+      <svg class="ehl-icon" viewBox="0 0 24 24" fill="rgba(255,255,255,0.3)">
+        <path d="M12 3L2 12h3v8h14v-8h3L12 3zm0 2.84L18 11v7H6v-7l6-5.16z"/>
+        <text x="12" y="17" text-anchor="middle" font-size="5" font-weight="700" fill="rgba(255,255,255,0.3)">=</text>
+      </svg>
+      <span class="compliance-text">
+        Equal Housing Lender
+        <span class="compliance-divider">·</span>
+        AI-assisted process
+        <span class="compliance-divider">·</span>
+        NMLS #12345
+        <span class="compliance-divider">·</span>
+        <a href="#">Privacy policy</a>
+      </span>
+    </div>
+
+  </div>
+
+  <!-- Design notes -->
+  <div class="design-notes">
+    <h3>Design Notes — In-Conversation with Compliance</h3>
+    <ul>
+      <li><span class="hl">MLO attribution</span> — "Your loan officer: [Name], NMLS #" with contact info; appears once assigned</li>
+      <li><span class="hl">Institutional NMLS</span> — company NMLS in footer alongside Equal Housing Lender</li>
+      <li><span class="hl">SAFE Act</span> — supervising MLO's individual NMLS visible during active session</li>
+      <li><span class="hl">AI disclosure</span> — "Ailana AI" label on video + institutional footer says "AI-assisted process"</li>
+      <li><span class="hl">Switch to: bar</span> — consistent with welcome screen; Loan Officer = human contact option</li>
+      <li><span class="hl">Pre-assignment state</span> — before MLO matched, the MLO bar would be hidden; only institutional footer shows</li>
+    </ul>
+  </div>
+
+  <script>
+    function toggleCC() {
+      document.getElementById('ccToggle').classList.toggle('active');
+      document.getElementById('captionsBar').classList.toggle('visible');
+    }
+  </script>
+
+</body>
+</html>
