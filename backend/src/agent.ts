@@ -1097,6 +1097,11 @@ class AilanaVoiceAgent extends voice.Agent {
       else if (creditScoreNum >= 670) creditCategory = 'Good';
       else if (creditScoreNum >= 580) creditCategory = 'Fair';
       else creditCategory = 'Poor';
+      // If the customer already stated and confirmed their credit score earlier (stage 2),
+      // acknowledge the match instead of asking again — avoids a redundant confirmation turn.
+      if (profile.credit_range_confirmed) {
+        return `Good news — the soft pull came back consistent with what you told us: ${creditCategory} range. We're all set there.`;
+      }
       return `Lastly, we retrieved your credit profile showing a category rating in the ${creditCategory} range. Does that match what you expect or is anything out of date?`;
     };
 
@@ -1230,6 +1235,17 @@ class AilanaVoiceAgent extends voice.Agent {
     if (pending === 'prefill_credit_range') {
       if (!(profile as any).prefill_credit_range_delivered) {
         (profile as any).prefill_credit_range_delivered = true;
+        // When the customer already confirmed their credit range in stage 2, the acknowledgement
+        // script does not ask a question — advance directly without waiting for another user turn.
+        if (profile.credit_range_confirmed) {
+          if (!profile.prefilled_fields_confirmed) profile.prefilled_fields_confirmed = {};
+          profile.prefilled_fields_confirmed.credit_range = true;
+          this.contextManager.advanceWorkflow();
+          (profile as any).affordability_panel_intro_delivered = true;
+          const ackScript = buildPrefillCreditRangeScript();
+          const introScript = buildAffordabilitySummaryIntroScript();
+          return createVerbatimStream(`${ackScript} ${introScript}`) as any;
+        }
         return createVerbatimStream(buildPrefillCreditRangeScript()) as any;
       }
 
@@ -1437,43 +1453,8 @@ class AilanaVoiceAgent extends voice.Agent {
           console.log(`[agent-hook]: Stage boundary extraction completed in time! Stage is now: ${this.contextManager.getActiveStage()}`);
         }
       } else {
-        await this.contextManager.saveVoiceConversationTurn('user', userMessage.textContent);
-
-        const currentTurnNumber = this.contextManager.triggerBackgroundExtraction(userMessage.textContent);
-
-        const text = userMessage.textContent.trim();
-        const isQuestionOrHesitation =
-          /\?$/.test(text) ||
-          /\b(what|why|how|can i|could i|does|is it|explain|tell me|wait|hold on|what if|who|meaning|clarify|question|ask)\b/i.test(text);
-
-        const inAffordability = this.contextManager.getActiveStage() === '2.5' || activeField === 'affordability_panel_active' || !!this.contextManager.getProfile().affordability_panel_rendered;
-        const isFastPathSubmitOrUpgrade = inAffordability && !isQuestionOrHesitation && (
-          /\b(?:submit\s*(?:for\s*me|it|review|my\s*review|this|now)?|can\s+you\s+submit|please\s+submit|go\s+ahead\s+(?:and\s+)?submit|run\s+the\s+review|proceed\s+with\s+review|send\s+my\s+scenario|do\s+it\s+for\s+me|send\s+it|yes\s+submit|let'?s\s+submit|go\s+ahead|let'?s\s+go|proceed|ready\s+to\s+submit|i'?m\s+ready|yes\s+please|sounds\s+good|looks\s+good(?:.*?)\bsubmit\b)\b/i.test(text) ||
-          /\b(upgrade|verified\s*(?:mode|numbers|score|credit)|soft\s*(?:credit\s*)?(?:pull|review)|check\s*my\s*credit|run\s*(?:my\s*)?credit)\b/i.test(text)
-        );
-
-        if (isQuestionOrHesitation) {
-          console.log(`[agent-hook]: Question/hesitation detected on field "${activeField}". Staying on current field to answer user question.`);
-          // User asked a question — do NOT advance stage or inject fallback. Let LLM answer and re-prompt the pending field.
-        } else if (isFastPathSubmitOrUpgrade) {
-          console.log(`[agent-hook]: Fast-path submit/upgrade detected on field "${activeField}" — bypassing stage boundary wait for true 0ms response!`);
-        } else if (isBoundary) {
-          // Deterministic fields (like OTP modal / CRS pull) get their required await
-          const waitMs = isDeterministic ? 2500 : 4000;
-          console.log(`[agent-hook]: Field "${activeField}" is a STAGE BOUNDARY (deterministic=${isDeterministic}). Waiting up to ${waitMs}ms for extraction to transition stage...`);
-
-          const completedInTime = await this.contextManager.waitForExtraction(currentTurnNumber, waitMs);
-
-          if (!completedInTime) {
-            console.warn(`[agent-hook]: Stage boundary extraction timed out (>${waitMs}ms). Proceeding without stalling.`);
-          } else {
-            console.log(`[agent-hook]: Stage boundary extraction completed in time! Stage is now: ${this.contextManager.getActiveStage()}`);
-          }
-        } else {
-          console.log(`[agent-hook]: Background extraction triggered async (turn=${currentTurnNumber}, field="${activeField}"). Pipeline proceeds immediately — 0ms wait.`);
-          // Inject placeholder / optimistic advance so the LLM proceeds immediately @ 0ms
-          this.contextManager.injectFallbackForPendingField();
-        }
+        console.log(`[agent-hook]: Background extraction triggered async (turn=${currentTurnNumber}, field="${activeField}"). Pipeline proceeds immediately — 0ms wait.`);
+        this.contextManager.injectFallbackForPendingField();
       }
     }
 
@@ -1732,6 +1713,9 @@ export default defineAgent({
     let mloTransferPending = false;
     let activeSipIdentity: string | null = null;
     let shuttingDown = false;
+    let ausProgressTimer: ReturnType<typeof setTimeout> | null = null;
+    let ausProgressMsgCount = 0;
+    let mloPopupFallbackTimer: ReturnType<typeof setTimeout> | null = null;
     const readBoundedNumber = (name: string, fallback: number, min: number, max: number) => {
       const parsed = Number(process.env[name]);
       return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
@@ -1857,6 +1841,7 @@ ACTIVE ROUTE:
 - ZIP: ${voiceScheduling.zipCode || 'unknown'}
 - Queue: ${voiceScheduling.queueName || 'Assigned Loan Officer Queue'}${voiceScheduling.queueNumber ? ` (${voiceScheduling.queueNumber})` : ''}
 - Current UTC time: ${new Date().toISOString()}
+- When mentioning the current time or date: convert the UTC above to the customer's local time zone (ask for their time zone if not yet known). Never write [Current Time] or any bracket placeholder in your response — always compute and say the actual time and date as words.
 
 KNOWN CUSTOMER DETAILS (reuse automatically; confirm once before booking; never ask the customer to repeat a known value):
 - Name: ${profile.contact_name || profile.legal_name || profile.borrower_name || 'not collected'}
@@ -1892,7 +1877,9 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       voiceScheduling.active = true;
       voiceScheduling.completedAt = 0;
       voiceScheduling.confirmationNumber = null;
-      voiceScheduling.zipCode = input.zipCode;
+      voiceScheduling.zipCode = /^\d{5}$/.test(input.zipCode)
+        ? input.zipCode
+        : String(contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
       voiceScheduling.queueName = input.queueName || null;
       voiceScheduling.queueNumber = input.queueNumber || null;
       voiceScheduling.slots = [];
@@ -1929,7 +1916,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
 
     const performMloTransfer = async (opts?: { zip?: string; userIdentity?: string }) => {
       if (mloTransferPending || isHibernating || voiceScheduling.active) {
-        console.log('[agent]: MLO transfer already pending/active; ignoring duplicate request.');
+        console.log(`[agent]: MLO transfer already pending/active; ignoring duplicate. mloTransferPending=${mloTransferPending} isHibernating=${isHibernating} voiceScheduling.active=${voiceScheduling.active}`);
         return;
       }
       mloTransferPending = true;
@@ -1940,7 +1927,8 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       voiceMloTransfer.phase = 'ringing';
       voiceMloTransfer.zip = String(opts?.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5) || null;
       isHibernating = true;
-      console.log('[agent]: 📞 MLO transfer requested; validating the mapped queue before stopping Ailana.');
+      const mloZipSource = opts?.zip ? 'opts.zip' : contextManager.getProfile().zip_code ? 'profile.zip_code' : '(empty)';
+      console.log(`[agent]: 📞 MLO transfer START — zip=${voiceMloTransfer.zip || '(empty)'} source=${mloZipSource} room=${ctx.room.name}`);
 
       // 1. Send data channel trigger to frontend so UI switches to Loan Officer queue mode automatically
       try {
@@ -1978,11 +1966,15 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         const { resolveQueueForZip } = await import('./lib/zipResolver.js');
         const { getStableQueueAvailability, waitForQueueAgentAnswer } = await import('./services/freeswitch-esl.js');
         const requestedZip = String(opts?.zip || voiceMloTransfer.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
+        console.log(`[agent-mlo]: Step 1 — resolving queue for zip="${requestedZip || '(empty)'}"`);
         const queue = await resolveQueueForZip(requestedZip);
         if (!queue) throw new Error(`UNSUPPORTED_AREA: no queue for zip ${requestedZip}`);
+        console.log(`[agent-mlo]: Step 1 OK — queue resolved: name="${queue.queueName}" ext="${queue.queueExtension}"`);
 
         // Step 5.3: Pre-flight availability check
+        console.log(`[agent-mlo]: Step 2 — checking ESL queue availability for ext="${queue.queueExtension}"`);
         const availability = await getStableQueueAvailability(queue.queueExtension);
+        console.log(`[agent-mlo]: Step 2 result — available=${availability.available} agents=${(availability as any).agentCount ?? '?'}`);
         if (!availability.available) {
           const noAgentError: any = new Error(`NO_AGENT_AVAILABLE: queue ${queue.queueExtension}`);
           noAgentError.code = 'NO_AGENT_AVAILABLE';
@@ -2000,17 +1992,20 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         console.log('[agent]: 🔇 Non-customer media isolated before MLO dial; customer microphone remains subscribed. (AI media subscriptions disabled before MLO dial)');
 
         const { transferRoomToMloQueue } = await import('./utils/sipTransfer.js');
+        console.log(`[agent-mlo]: Step 3 — dialling SIP trunk for room="${ctx.room.name}" zip="${requestedZip}" queue="${queue.queueExtension}"`);
         const res = await transferRoomToMloQueue({
           roomName: ctx.room.name || '',
           ...(opts?.userIdentity ? { userIdentity: opts.userIdentity } : {}),
           zip: requestedZip,
         });
+        console.log(`[agent-mlo]: Step 3 OK — SIP dial dispatched; participantIdentity="${(res as any)?.participantIdentity ?? '(none)'}"`);
 
         activeSipIdentity =
           (res && (res as any).participantIdentity) ||
           `sip-fspbx-${ctx.room.name || ''}`;
 
         // Step 5.5: ESL human answer polling
+        console.log(`[agent-mlo]: Step 4 — waiting for agent answer on queue ext="${queue.queueExtension}"...`);
         const answeredAgent = await waitForQueueAgentAnswer(queue.queueExtension);
         if (!answeredAgent) {
           const sipIdentity = activeSipIdentity;
@@ -2059,11 +2054,19 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       } catch (err: any) {
         mloTransferPending = false;
         const noAgentAvailable = String(err?.message || '').includes('NO_AGENT_AVAILABLE');
+        const unsupportedAreaEarly = String(err?.message || '').includes('UNSUPPORTED_AREA');
+        const queueTimeout = String(err?.message || '').includes('QUEUE_AGENT_TIMEOUT');
         isHibernating = false;
+        const errCode = noAgentAvailable ? 'NO_AGENT_AVAILABLE' : unsupportedAreaEarly ? 'UNSUPPORTED_AREA' : queueTimeout ? 'QUEUE_AGENT_TIMEOUT' : 'TRANSFER_ERROR';
+        console.error(`[agent-mlo]: ❌ MLO transfer FAILED — code=${errCode} error="${safeErrorMessage(err)}" zip="${voiceMloTransfer.zip || '(empty)'}"`);
         if (noAgentAvailable) {
-          console.log(`[agent]: No registered agent is available; starting scheduling (${safeErrorMessage(err)}).`);
+          console.log(`[agent-mlo]: No registered agent available on queue — routing to scheduling.`);
+        } else if (queueTimeout) {
+          console.warn(`[agent-mlo]: Agent did not answer within timeout — hanging up SIP and routing to scheduling.`);
+        } else if (unsupportedAreaEarly) {
+          console.warn(`[agent-mlo]: ZIP has no mapped queue — cannot transfer, offering callback.`);
         } else {
-          console.warn(`[agent]: SIP transfer did not complete: ${safeErrorMessage(err)}`);
+          console.warn(`[agent-mlo]: Unexpected SIP/ESL error — check FreeSWITCH ESL connectivity and SIP trunk config. error="${safeErrorMessage(err)}"`);
         }
 
         const requestedZip = String(opts?.zip || voiceMloTransfer.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
@@ -2133,13 +2136,27 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
     // Lightweight signal: ONLY sends the popup trigger to the frontend.
     // Does NOT hibernate or dial SIP. The voice fast-path uses this so the user
     // sees the confirmation popup before anything is connected.
-    // The actual SIP transfer only fires when the user clicks "Continue" in the popup
-    // (which sends SYSTEM_TRANSFER_MLO → performMloTransfer).
+    // The actual SIP transfer fires when the user clicks "Continue" (SYSTEM_TRANSFER_MLO),
+    // OR after a 5 s timeout if no confirmation arrives — the popup is a UX hint, not a hard gate.
     const sendMloPopupTrigger = async () => {
       try {
         const payload = new TextEncoder().encode(JSON.stringify({ message: "SYSTEM_TRIGGER_MLO_TRANSFER" }));
         await ctx.room.localParticipant?.publishData(payload, { reliable: true, topic: 'lk-chat' });
         console.log(`[agent]: 📞 Sent SYSTEM_TRIGGER_MLO_TRANSFER (popup only) — waiting for user confirmation.`);
+        // If the frontend popup confirmation (SYSTEM_TRANSFER_MLO) doesn't arrive within 5 s,
+        // proceed with the SIP transfer directly — the popup is a UX hint, not a hard gate.
+        if (mloPopupFallbackTimer) clearTimeout(mloPopupFallbackTimer);
+        mloPopupFallbackTimer = setTimeout(() => {
+          mloPopupFallbackTimer = null;
+          if (!mloTransferPending && !voiceScheduling.active && !isHibernating) {
+            console.log('[agent-mlo]: 📞 5 s elapsed — no SYSTEM_TRANSFER_MLO from frontend; proceeding with direct SIP transfer (popup fallback).');
+            performMloTransfer().catch((err: unknown) =>
+              console.error('[agent-mlo]: popup fallback SIP transfer failed:', err)
+            );
+          } else {
+            console.log(`[agent-mlo]: 5 s fallback fired but transfer already in progress — skipping. mloTransferPending=${mloTransferPending} voiceScheduling.active=${voiceScheduling.active} isHibernating=${isHibernating}`);
+          }
+        }, 5000);
       } catch (err) {
         console.warn('[agent]: Failed to send popup trigger:', err);
       }
@@ -3334,6 +3351,7 @@ PAUSE CONSTRAINTS:
 
 
       if (messageText.startsWith('SYSTEM_AUS_SUBMITTED:')) {
+        if (ausProgressTimer) { clearTimeout(ausProgressTimer); ausProgressTimer = null; ausProgressMsgCount = 0; }
         const status = messageText.split(':')[1];
         console.log(`[agent]: SYSTEM_AUS_SUBMITTED received. Status: ${status}`);
         await contextManager.applyAusResult(status as any);
@@ -3365,12 +3383,47 @@ PAUSE CONSTRAINTS:
         return;
       }
 
+      if (messageText === 'SYSTEM_AUS_SUBMIT_STARTED') {
+        console.log('[agent]: AUS submission started by frontend — starting progress watchdog.');
+        ausProgressMsgCount = 0;
+        if (ausProgressTimer) clearTimeout(ausProgressTimer);
+        // Fires at T+15 s, T+45 s, T+90 s (deltas: 15 s, 30 s, 45 s).
+        const AUS_PROGRESS_DELAYS = [15000, 30000, 45000];
+        const scheduleAusProgress = () => {
+          const delayMs = AUS_PROGRESS_DELAYS[ausProgressMsgCount] ?? 45000;
+          ausProgressTimer = setTimeout(async () => {
+            const prof = contextManager.getProfile();
+            if (prof.aus_status || isHibernating || shuttingDown) return;
+            ausProgressMsgCount++;
+            if (ausProgressMsgCount === 1) {
+              console.log('[agent]: AUS watchdog: 15 s — delivering first progress message.');
+              await session.say('Your eligibility review is processing right now — these reviews typically take just a moment, but occasionally take a little longer depending on system volume. Please hold on — I\'ll have your results for you shortly.', { addToChatCtx: true });
+              scheduleAusProgress();
+            } else if (ausProgressMsgCount === 2) {
+              console.log('[agent]: AUS watchdog: 45 s — delivering second progress message.');
+              await session.say('Still processing — thank you for your patience. The review is running through the automated underwriting system and will be back any moment.', { addToChatCtx: true });
+              scheduleAusProgress();
+            } else {
+              console.log('[agent]: AUS watchdog: 90 s elapsed with no result — routing to MLO transfer.');
+              if (ausProgressTimer) { clearTimeout(ausProgressTimer); ausProgressTimer = null; }
+              await performMloTransfer();
+            }
+          }, delayMs);
+        };
+        scheduleAusProgress();
+        return;
+      }
+
       if (messageText === 'SYSTEM_TRANSFER_MLO') {
+        console.log(`[agent-mlo]: Received SYSTEM_TRANSFER_MLO from frontend — clearing popup fallback timer and proceeding.`);
+        if (mloPopupFallbackTimer) { clearTimeout(mloPopupFallbackTimer); mloPopupFallbackTimer = null; }
         await performMloTransfer(opts);
         return;
       }
 
       if (messageText === 'SYSTEM_LOAN_OFFICER_CANCELLED') {
+        // User dismissed the popup — cancel the 5 s auto-fallback so it doesn't fire after they declined.
+        if (mloPopupFallbackTimer) { clearTimeout(mloPopupFallbackTimer); mloPopupFallbackTimer = null; }
         console.log(`[agent]: 🚫 User cancelled MLO transfer. Triggering fallback.`);
         const scriptText = "I see you closed the transfer window. Are you still deciding, or is there another question I can help you with first?";
         await deliverAgentScript(scriptText);

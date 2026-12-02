@@ -1926,6 +1926,13 @@ export default function FloatingCTA() {
                                       isSubmittingAfterOtpRef.current = false;
                                       setIsAffordabilityPanelOpen(false);
                                       setPanelClosedByUser(true);
+                                      const startPayload = encoder.encode(JSON.stringify({ message: 'SYSTEM_AUS_SUBMIT_STARTED' }));
+                                      if ((window as any).lkPublishData) {
+                                        await (window as any).lkPublishData(startPayload, {
+                                          topic: "lk-chat",
+                                          reliable: true,
+                                        });
+                                      }
                                       const submitPayload = encoder.encode(JSON.stringify({
                                         message: `SYSTEM_AUS_SUBMITTED:approve_eligible`
                                       }));
@@ -2480,6 +2487,10 @@ export default function FloatingCTA() {
                           console.log('[ui-affordability]: Submitted review via new panel');
                           try {
                             const encoder = new TextEncoder();
+                            if ((window as any).lkPublishData) {
+                              const startPayload = encoder.encode(JSON.stringify({ message: 'SYSTEM_AUS_SUBMIT_STARTED' }));
+                              await (window as any).lkPublishData(startPayload, { topic: 'lk-chat', reliable: true });
+                            }
                             const payload = encoder.encode(JSON.stringify({ message: 'SYSTEM_AUS_SUBMITTED:approve_eligible' }));
                             if ((window as any).lkPublishData) {
                               await (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });

@@ -58,7 +58,7 @@ FACT KEYS (use only these; omit anything not stated):
     hours_per_week: number only if said; counted: true/false only if the borrower said whether to count it; history: past-year amounts if said
     combined: true when one amount is the total for all borrowers together (put it under income.borrower)
 - employment.type: w2_salary | w2_hourly | self_employed | gig_1099 | retired | commission | other · employment.occupation (text) · employment.tenure_years (number) · employment.new_job ({starts}: a job they will start or were just offered — also when it is the reason they are moving)
-- debt.monthly_total (number per month) · debt.items (array of {kind, monthly})
+- debt.monthly_total (total monthly debt payments, obligations, or expenses as stated — number per month) · debt.items (array of {kind, monthly})
 - credit.borrower, credit.co_borrower: the score/range/tier as said (string)
 - credit.events: array of {type: bankruptcy | foreclosure | short_sale | late_payments | other, when}
 - funds.total (number as said) · funds.sources (array of {kind: savings | sale_proceeds | retirement | gift | other, amount})

@@ -21,14 +21,14 @@ export const ailanaConfig = {
   get section0Enabled() { return process.env.SECTION_0_ENABLED === 'true'; },
 
   /** Compaction triggers — tuned for latency, not just 32k limit */
-  compactEveryNTurns: envInt('AILANA_COMPACT_EVERY_N_TURNS', 10),
+  compactEveryNTurns: envInt('AILANA_COMPACT_EVERY_N_TURNS', 6),
   compactEveryMs: envInt('AILANA_COMPACT_EVERY_MS', 3 * 60 * 1000),
   keepRecentTurns: envInt('AILANA_KEEP_RECENT_TURNS', 8),
   rotateSessionMs: envInt('AILANA_ROTATE_SESSION_MS', 10 * 60 * 1000),
   rotateEveryNTurns: envInt('AILANA_ROTATE_EVERY_N_TURNS', 20),
 
   /** Force compact when Realtime reports input tokens above this (latency-safe threshold) */
-  forceCompactInputTokens: envInt('AILANA_FORCE_COMPACT_INPUT_TOKENS', 6000),
+  forceCompactInputTokens: envInt('AILANA_FORCE_COMPACT_INPUT_TOKENS', 4000),
 
   vadMinSilenceMs: envInt('AILANA_VAD_MIN_SILENCE_MS', 400),
   vadEndpointMinDelayMs: envInt('AILANA_VAD_ENDPOINT_MIN_DELAY_MS', 350),
