@@ -4,13 +4,24 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useChat, useRoomContext } from "@livekit/components-react";
 import { RoomEvent } from "livekit-client";
-import { MessageCircle, Sparkles, Send, VolumeX, Bot } from "lucide-react";
+import { MessageCircle, Sparkles, Send, VolumeX, Bot, History } from "lucide-react";
+import { type ChatEntry } from "../../lib/session-storage";
 
 interface InRoomChatPanelProps {
   isActive?: boolean;
+  onTriggerLoanOfficer?: () => void;
+  /** Pre-loaded transcript entries from localStorage — shown above live messages */
+  initialTranscript?: ChatEntry[];
+  /** Fired whenever a new live message arrives so the parent can persist it */
+  onNewMessage?: (entry: ChatEntry) => void;
+  /**
+   * Section 0: the card-screen greeting is spoken phrase by phrase (so each card lights as she names it) but
+   * shown as one chat message. Hide a spoken phrase's subtitle when it is already part of a recent agent message.
+   */
+  section0?: boolean;
 }
 
-export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
+export function InRoomChatPanel({ isActive, onTriggerLoanOfficer, initialTranscript, onNewMessage, section0 = false }: InRoomChatPanelProps) {
   const { chatMessages, send } = useChat();
   const room = useRoomContext();
   const [input, setInput] = useState("");
@@ -18,19 +29,24 @@ export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [avatarVoiceEnabled, setAvatarVoiceEnabled] = useState(true);
+  // Guard: track the ID of the last message that triggered the LO popup so it only fires once
+  const lastTriggeredMsgIdRef = useRef<string | null>(null);
 
-  // Toggle avatar voice on/off: mutes client-side audio AND tells the backend
+
+
+  // Set avatar voice state: mutes/unmutes client-side audio AND tells the backend
   // to switch between voice (Realtime API) and text-only (Chat Completions API)
-  const toggleAvatarVoice = async () => {
-    const nextState = !avatarVoiceEnabled;
+  const setAvatarVoiceState = async (nextState: boolean) => {
     setAvatarVoiceEnabled(nextState);
 
     // 1. Client-side: mute/unmute remote audio tracks immediately
     try {
-      for (const participant of room.remoteParticipants.values()) {
-        for (const pub of participant.trackPublications.values()) {
-          if (pub.track && pub.track.kind === "audio") {
-            (pub.track as any).setVolume?.(nextState ? 1 : 0);
+      if (room) {
+        for (const participant of room.remoteParticipants.values()) {
+          for (const pub of participant.trackPublications.values()) {
+            if (pub.track && pub.track.kind === "audio") {
+              (pub.track as any).setVolume?.(nextState ? 1 : 0);
+            }
           }
         }
       }
@@ -40,20 +56,34 @@ export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
 
     // 2. Backend: tell the agent to switch response mode
     try {
-      const signal = nextState ? "SYSTEM_VOICE_UNMUTED" : "SYSTEM_VOICE_MUTED";
-      const encoder = new TextEncoder();
-      const payload = encoder.encode(JSON.stringify({ message: signal }));
-      await room.localParticipant.publishData(payload, {
-        topic: "lk-chat",
-        reliable: true,
-      });
-      console.log(
-        `[ui]: 🔊 Avatar voice ${nextState ? "ENABLED (voice mode)" : "DISABLED (text-only mode)"}`
-      );
+      if (room?.localParticipant) {
+        const signal = nextState ? "SYSTEM_VOICE_UNMUTED" : "SYSTEM_VOICE_MUTED";
+        const encoder = new TextEncoder();
+        const payload = encoder.encode(JSON.stringify({ message: signal }));
+        await room.localParticipant.publishData(payload, {
+          topic: "lk-chat",
+          reliable: true,
+        });
+        console.log(
+          `[ui]: 🔊 Avatar voice ${nextState ? "ENABLED (voice mode)" : "DISABLED (text-only mode)"}`
+        );
+      }
     } catch (err) {
       console.warn("[ui]: Failed to send voice toggle signal:", err);
     }
   };
+
+  const toggleAvatarVoice = async () => {
+    await setAvatarVoiceState(!avatarVoiceEnabled);
+  };
+
+  // When user navigates away from chat mode (e.g. to video or voice),
+  // automatically revert discrete mode back to normal Ailana speaking mode.
+  useEffect(() => {
+    if (!isActive && !avatarVoiceEnabled) {
+      setAvatarVoiceState(true);
+    }
+  }, [isActive, avatarVoiceEnabled]);
 
   // When voice is toggled off, also apply to newly subscribed remote audio tracks
   useEffect(() => {
@@ -73,6 +103,18 @@ export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
   // State for spoken transcriptions
   const [transcripts, setTranscripts] = useState<Record<string, any>>({});
 
+  const sanitizeTranscriptText = (text: string | null | undefined): string => {
+    if (!text) return "";
+    return text
+      .replace(/<internal_route>[\s\S]*?<\/internal_route>/gi, "")
+      .replace(/<internal_route>[\s\S]*$/gi, "")
+      .replace(/<\/internal_route>/gi, "")
+      .replace(/\bROUTE:\s*\[?[A-Z0-9_\-]+\]?(\s*\|\s*(PRIMARY|SECONDARY):\s*\[?[A-Z0-9_\-]+\]?)*/gi, "")
+      .replace(/\b(PRIMARY|SECONDARY):\s*\[?[A-Z0-9_\-]+\]?/gi, "")
+      .replace(/[ \t]{2,}/g, " ")
+      .trim();
+  };
+
   useEffect(() => {
     if (!room) return;
 
@@ -80,9 +122,11 @@ export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
       setTranscripts((prev) => {
         const next = { ...prev };
         for (const seg of segments) {
+          const cleanText = sanitizeTranscriptText(seg.text);
+          if (!cleanText) continue;
           next[seg.id] = {
             id: seg.id,
-            text: seg.text,
+            text: cleanText,
             timestamp: seg.startTime || Date.now(),
             isAgent:
               participant?.identity === "agent" ||
@@ -101,44 +145,157 @@ export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
     };
   }, [room]);
 
+  // Normalize text for dedup: strip all punctuation, collapse whitespace, lowercase.
+  // This ensures "Good news, John —" and "Good news John" are treated as identical,
+  // preventing the same agent utterance from appearing in both chatMessages (explicit
+  // sendText) and transcripts (speech-to-text of the same audio).
+  const normalizeForDedup = (text: string): string =>
+    text.toLowerCase().replace(/[^\w\s]/g, "").replace(/\s+/g, " ").trim();
+
   // Merge chat messages and transcripts
   const displayMessages = useMemo(() => {
     const combined: any[] = [];
-    const seenTexts = new Set<string>();
+    // Store stripped versions of every chat message text for fast lookup
+    const seenStripped = new Set<string>();
+    const seenIds = new Set<string>();
+    const agentChats: Array<{ text: string; ts: number }> = []; // Section 0: for the phrase-subtitle check
 
-    // Add manual chat messages
+    // Seed seen sets with initialTranscript so live messages don't duplicate items already shown in restored history
+    if (initialTranscript && initialTranscript.length > 0) {
+      initialTranscript.forEach((item, idx) => {
+        const msgId = item.id || `restored_${item.timestamp}_${idx}`;
+        seenIds.add(msgId);
+        if (item.text && item.text.trim()) {
+          seenStripped.add(normalizeForDedup(item.text));
+        }
+      });
+    }
+
+    // Add manual chat messages (explicit sendText from agent or user input)
     chatMessages.forEach((msg) => {
+      const msgId = msg.id || msg.timestamp.toString();
+      if (seenIds.has(msgId)) return;
+
+      const isAgent =
+        msg.from?.identity?.startsWith("agent") ||
+        msg.from?.identity === "agent";
+
       if (msg.message && msg.message.trim()) {
-        const normalized = msg.message.trim().toLowerCase();
-        seenTexts.add(normalized);
+        const stripped = normalizeForDedup(msg.message);
+        // If an agent message is identical to an already seen agent message within the chat array, skip
+        if (isAgent && seenStripped.has(stripped)) {
+          return;
+        }
+        seenStripped.add(stripped);
+        if (isAgent) agentChats.push({ text: stripped, ts: msg.timestamp });
       }
+
+      seenIds.add(msgId);
       combined.push({
-        id: msg.id || msg.timestamp.toString(),
+        id: msgId,
         text: msg.message,
         timestamp: msg.timestamp,
-        isAgent:
-          msg.from?.identity?.startsWith("agent") ||
-          msg.from?.identity === "agent",
+        isAgent,
         type: "chat",
         final: true,
       });
     });
 
-    // Add transcript messages
+    // Add transcript messages, skipping agent transcripts that duplicate a chat message
+    // or duplicate an already accepted transcript.
     Object.values(transcripts).forEach((tr) => {
-      if (tr.text && tr.text.trim()) {
-        const normalized = tr.text.trim().toLowerCase();
-        // If it's an agent transcription and we already have a chat message with the same text, skip it
-        if (tr.isAgent && seenTexts.has(normalized)) {
+      if (!tr.text || !tr.text.trim()) return;
+
+      const trId = tr.id || tr.timestamp.toString();
+      if (seenIds.has(trId)) return;
+
+      if (tr.isAgent) {
+        const stripped = normalizeForDedup(tr.text);
+        // Exact match against seen agent messages
+        if (seenStripped.has(stripped)) return;
+        // Section 0: a spoken phrase that is part of an agent message shown within the last minute
+        if (
+          section0 &&
+          stripped.length >= 6 &&
+          agentChats.some((c) => c.text.includes(stripped) && Math.abs(c.ts - tr.timestamp) < 60000)
+        ) {
           return;
         }
-        combined.push(tr);
+        // Prefix match: if first 60 stripped chars match any seen entry, skip
+        const prefix = stripped.slice(0, 60);
+        if (prefix.length >= 25) {
+          for (const seen of seenStripped) {
+            if (seen.startsWith(prefix) || stripped.startsWith(seen.slice(0, 60))) {
+              return;
+            }
+          }
+        }
+        seenStripped.add(stripped);
       }
+
+      seenIds.add(trId);
+      combined.push(tr);
     });
 
     // Sort by timestamp
-    return combined.sort((a, b) => a.timestamp - b.timestamp);
-  }, [chatMessages, transcripts]);
+    combined.sort((a, b) => a.timestamp - b.timestamp);
+
+    // Final safety pass: filter out consecutive agent messages that are virtually identical
+    // within a 15-second window (guards against audio STT variations and timestamp jitter)
+    const deduped: any[] = [];
+    for (let i = 0; i < combined.length; i++) {
+      const current = combined[i];
+      if (i > 0) {
+        const prev = deduped[deduped.length - 1];
+        if (
+          current.isAgent &&
+          prev.isAgent &&
+          Math.abs(current.timestamp - prev.timestamp) < 15000
+        ) {
+          const sCurr = normalizeForDedup(current.text);
+          const sPrev = normalizeForDedup(prev.text);
+          if (
+            sCurr === sPrev ||
+            (sCurr.length >= 25 &&
+              sPrev.length >= 25 &&
+              (sCurr.startsWith(sPrev.slice(0, 25)) ||
+                sPrev.startsWith(sCurr.slice(0, 25))))
+          ) {
+            // Prefer the clean chat message type over transcript
+            if (prev.type === "transcript" && current.type === "chat") {
+              deduped[deduped.length - 1] = current;
+            }
+            continue;
+          }
+        }
+      }
+      deduped.push(current);
+    }
+
+    return deduped;
+  }, [chatMessages, transcripts, initialTranscript, section0]);
+
+  // Track previous display message count to detect new arrivals and fire onNewMessage
+  const prevMsgCountRef = useRef(initialTranscript ? initialTranscript.length : 0);
+  useEffect(() => {
+    if (!onNewMessage) return;
+    const startIdx = prevMsgCountRef.current;
+    if (displayMessages.length > startIdx) {
+      for (let i = startIdx; i < displayMessages.length; i++) {
+        const m = displayMessages[i];
+        if (m.final) {
+          onNewMessage({
+            id: String(m.id),
+            role: m.isAgent ? "agent" : "user",
+            text: m.text,
+            timestamp: m.timestamp,
+          });
+        }
+      }
+    }
+    prevMsgCountRef.current = displayMessages.length;
+  }, [displayMessages, onNewMessage]);
+
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -272,7 +429,56 @@ export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
         className="flex-1 overflow-y-auto px-4 py-4 space-y-4"
         style={{ scrollbarWidth: "thin" }}
       >
-        {displayMessages.length === 0 && (
+        {/* Restored history separator */}
+        {initialTranscript && initialTranscript.length > 0 && (
+          <>
+            <div className="flex items-center gap-2 my-2">
+              <div className="flex-1 h-px bg-white/10" />
+              <span className="flex items-center gap-1 text-[10px] text-gray-500 font-medium">
+                <History className="w-3 h-3" />
+                Restored from previous session
+              </span>
+              <div className="flex-1 h-px bg-white/10" />
+            </div>
+            {initialTranscript.map((entry, i) => (
+              <div
+                key={`hist-${entry.id}-${i}`}
+                className={`flex gap-2.5 max-w-[90%] opacity-60 ${
+                  entry.role === "agent" ? "mr-auto" : "ml-auto flex-row-reverse"
+                }`}
+              >
+                {entry.role === "agent" && (
+                  <div className="h-7 w-7 rounded-full bg-[#00b4d8]/60 flex items-center justify-center shrink-0 mt-0.5">
+                    <Sparkles className="h-3.5 w-3.5 text-white" />
+                  </div>
+                )}
+                <div className="flex flex-col gap-0.5">
+                  <div
+                    className={`px-3.5 py-2.5 text-[13px] leading-relaxed rounded-2xl italic ${
+                      entry.role === "agent"
+                        ? "bg-white/8 text-gray-300 rounded-tl-sm"
+                        : "bg-[#00b4d8]/40 text-gray-200 rounded-tr-sm"
+                    }`}
+                  >
+                    {entry.text}
+                  </div>
+                  <span className={`text-[10px] text-gray-500 font-medium px-1 ${entry.role === "agent" ? "" : "text-right"}`}>
+                    {new Date(entry.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+              </div>
+            ))}
+            {displayMessages.length > 0 && (
+              <div className="flex items-center gap-2 my-2">
+                <div className="flex-1 h-px bg-white/10" />
+                <span className="text-[10px] text-gray-500 font-medium">Live</span>
+                <div className="flex-1 h-px bg-white/10" />
+              </div>
+            )}
+          </>
+        )}
+
+        {displayMessages.length === 0 && (!initialTranscript || initialTranscript.length === 0) && (
           <div className="flex flex-col items-center justify-center h-full text-center px-4 gap-4">
             <div className="h-14 w-14 rounded-full bg-blue-500/10 flex items-center justify-center">
               <MessageCircle className="h-7 w-7 text-blue-500" />
@@ -307,7 +513,14 @@ export function InRoomChatPanel({ isActive }: InRoomChatPanelProps) {
                   {msg.type === "transcript" ? (
                     <span className="italic">{msg.text}</span>
                   ) : (
-                    <span>{msg.text}</span>
+                    <span>
+                      {msg.text.split(/(\*\*.*?\*\*)/g).map((part: string, index: number) => {
+                        if (part.startsWith('**') && part.endsWith('**')) {
+                          return <strong key={index} className="font-bold">{part.slice(2, -2)}</strong>;
+                        }
+                        return <span key={index}>{part}</span>;
+                      })}
+                    </span>
                   )}
                 </div>
                 <span

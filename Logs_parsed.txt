@@ -1,0 +1,707 @@
+[2026-09-28T10:22:14.334495589Z] [INFO] [10:22:14.332] [32mINFO[39m (15): [36mreceived job request[39m
+[2026-09-28T10:22:14.335370665Z] [INFO]     version: "1.6.4"
+[2026-09-28T10:22:14.335397471Z] [INFO]     jobId: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:14.335403518Z] [INFO]     resuming: false
+[2026-09-28T10:22:14.335408546Z] [INFO]     agentName: ""
+[2026-09-28T10:22:16.811450069Z] [INFO] [agent] DATABASE_URL status: ✅ PRESENT
+[2026-09-28T10:22:16.827191352Z] [INFO] [10:22:16.822] [34mDEBUG[39m (165): [36minitializing job runner[39m
+[2026-09-28T10:22:16.830918203Z] [INFO] [10:22:16.827] [34mDEBUG[39m (165): [36mjob runner initialized[39m
+[2026-09-28T10:22:16.839896839Z] [INFO] [agent]: Receiving job for room: undefined
+[2026-09-28T10:22:16.840169244Z] [INFO] [agent-startup] ══ Environment variable audit ══
+[2026-09-28T10:22:16.840855788Z] [INFO] [agent-startup]  CARTESIA_KEY          : ✓ present (…3Sxi)
+[2026-09-28T10:22:16.841066953Z] [INFO] [agent-startup]  CARTESIA_VOICE_ID    : ✓ db6b0ed5-d5d3-463d-ae85-518a07d3c2b4
+[2026-09-28T10:22:16.841157844Z] [INFO] [agent-startup]  LEMONSLICE_API_KEY    : ✓ present (…Gfbs)
+[2026-09-28T10:22:16.841171607Z] [INFO] [agent-startup]  LEMONSLICE_AGENT_ID   : ✓ agent_81e2fba6344a11bc
+[2026-09-28T10:22:16.841230329Z] [INFO] [agent-startup]  CEREBRAS_API_KEY      : ✓ present (…hk53)
+[2026-09-28T10:22:16.841295361Z] [INFO] [agent-startup]  LIVEKIT_URL           : wss://convergentai-wbatex9o.livekit.cloud
+[2026-09-28T10:22:16.841856504Z] [INFO] [agent-startup]  LIVEKIT_API_KEY       : ✓ present
+[2026-09-28T10:22:16.842173546Z] [INFO] [agent-startup] ════════════════════════════════
+[2026-09-28T10:22:16.842721472Z] [INFO] [context-manager] Database persistence ENABLED
+[2026-09-28T10:22:16.842740448Z] [INFO] [agent-startup]: Pre-caching system prompt...
+[2026-09-28T10:22:16.845102208Z] [INFO] [context-manager] Session ID set: room_1790590936844
+[2026-09-28T10:22:16.845144890Z] [INFO] [agent-audit] Session ID configured for affordability audit logging: room_1790590936844
+[2026-09-28T10:22:16.845519277Z] [INFO] [agent-db]: Checking for existing application with roomName="room_1790590936845"...
+[2026-09-28T10:22:16.889387068Z] [INFO] [10:22:16.834] [34mDEBUG[39m (165): [36mjob started[39m
+[2026-09-28T10:22:16.889473993Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:17.097469138Z] [INFO] prisma:query SELECT "public"."applications"."id", "public"."applications"."user_id", "public"."applications"."livekit_room_name", "public"."applications"."status"::text, "public"."applications"."current_stage", "public"."applications"."current_sub_stage", "public"."applications"."field_attempts", "public"."applications"."created_at", "public"."applications"."updated_at", "public"."applications"."submitted_at", "public"."applications"."completed_at", "public"."applications"."deleted_at", "public"."applications"."ip_address", "public"."applications"."user_agent", "public"."applications"."notes" FROM "public"."applications" WHERE "public"."applications"."livekit_room_name" = $1 LIMIT $2 OFFSET $3
+[2026-09-28T10:22:17.098561981Z] [INFO] [agent-db]: No existing application found, creating new one...
+[2026-09-28T10:22:17.104813054Z] [INFO] prisma:query SELECT "public"."users"."id", "public"."users"."email", "public"."users"."phone", "public"."users"."legal_name", "public"."users"."preferred_name", "public"."users"."password_hash", "public"."users"."email_verified", "public"."users"."created_at", "public"."users"."updated_at", "public"."users"."last_login_at", "public"."users"."deleted_at", "public"."users"."ip_address", "public"."users"."user_agent", "public"."users"."referral_source" FROM "public"."users" WHERE ("public"."users"."email" = $1 AND 1=1) LIMIT $2 OFFSET $3
+[2026-09-28T10:22:17.112101245Z] [INFO] prisma:query INSERT INTO "public"."users" ("id","email","phone","legal_name","email_verified","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING "public"."users"."id", "public"."users"."email", "public"."users"."phone", "public"."users"."legal_name", "public"."users"."preferred_name", "public"."users"."password_hash", "public"."users"."email_verified", "public"."users"."created_at", "public"."users"."updated_at", "public"."users"."last_login_at", "public"."users"."deleted_at", "public"."users"."ip_address", "public"."users"."user_agent", "public"."users"."referral_source"
+[2026-09-28T10:22:17.123412515Z] [INFO] prisma:query INSERT INTO "public"."applications" ("id","user_id","livekit_room_name","status","current_stage","field_attempts","created_at","updated_at") VALUES ($1,$2,$3,CAST($4::text AS "public"."application_status"),$5,$6,$7,$8) RETURNING "public"."applications"."id", "public"."applications"."user_id", "public"."applications"."livekit_room_name", "public"."applications"."status"::text, "public"."applications"."current_stage", "public"."applications"."current_sub_stage", "public"."applications"."field_attempts", "public"."applications"."created_at", "public"."applications"."updated_at", "public"."applications"."submitted_at", "public"."applications"."completed_at", "public"."applications"."deleted_at", "public"."applications"."ip_address", "public"."applications"."user_agent", "public"."applications"."notes"
+[2026-09-28T10:22:17.123948652Z] [INFO] [agent-db]: ✅ Created new application (id=2028d965-b947-4e38-b674-023e74cf7822) for user (id=01c1cb8e-2ff9-4122-b274-26f30a5de7c2)
+[2026-09-28T10:22:17.124079037Z] [INFO] [context-manager] Application ID set: 2028d965-b947-4e38-b674-023e74cf7822
+[2026-09-28T10:22:17.124574261Z] [INFO] [agent]: Loading Cartesia STT via LiveKit Inference (ink-2)...
+[2026-09-28T10:22:17.125807800Z] [INFO] [agent]: Loading Cartesia TTS via LiveKit Inference (cartesia/sonic-3.6)...
+[2026-09-28T10:22:17.126744012Z] [INFO] [agent]: Creating LiveKit Inference agent (Gemma 4 31B LLM + Cartesia Ink-2 STT + Cartesia Sonic-3.6 TTS + TurnDetector)...
+[2026-09-28T10:22:17.130330561Z] [INFO] {"type":"ailana-context-budget","forceCompactThreshold":6000,"pctOfLimit":"10.6%","label":"voice_static","contextLimit":32000,"event":"prompt_size","estimatedTokens":3397}
+[2026-09-28T10:22:17.130641854Z] [INFO] {"label":"text_full","pctOfLimit":"10.6%","type":"ailana-context-budget","contextLimit":32000,"event":"prompt_size","forceCompactThreshold":6000,"estimatedTokens":3397}
+[2026-09-28T10:22:17.130688822Z] [INFO] [agent]: Expressive mode configured: ✅ ENABLED (Cartesia Sonic-3.6)
+[2026-09-28T10:22:17.223882780Z] [INFO] [agent-startup]: System prompt pre-caching complete.
+[2026-09-28T10:22:17.551909272Z] [ERROR] [livekit-nc] level=info code=200 msg="noise cancellation active" url="https://convergentai-wbatex9o.oashburn1b.production.livekit.cloud"
+[2026-09-28T10:22:17.570Z] [INFO] {"pid":165,"level":20,"hostname":"cta-be-dev-67dfd44c54-422zb","msg":"Connect callback received","name":"lk-rtc"}
+[2026-09-28T10:22:17.578775758Z] [INFO] [agent]: Connected to room: room-1109yvkmb
+[2026-09-28T10:22:17.579652983Z] [INFO] [avatar][10:22:17.578] LemonSlice credentials check: API Key PRESENT (len=41, ends with Gfbs), Agent ID: agent_81e2fba6344a11bc
+[2026-09-28T10:22:17.584053523Z] [INFO] [avatar][10:22:17.583] ┌─────────────────────────────────────────────────────────────┐
+[2026-09-28T10:22:17.585020771Z] [INFO] [avatar][10:22:17.584] │  🔄  ATTEMPT 1/3 — Calling LemonSlice avatarSession.start()   │
+[2026-09-28T10:22:17.585712352Z] [INFO] [avatar][10:22:17.585] │      agentId = agent_81e2fba6344a11bc
+[2026-09-28T10:22:17.586027293Z] [INFO] [avatar][10:22:17.585] │      BLOCKING until LemonSlice responds...                   │
+[2026-09-28T10:22:17.586224193Z] [INFO] [avatar][10:22:17.586] └─────────────────────────────────────────────────────────────┘
+[2026-09-28T10:22:17.591080686Z] [INFO] [10:22:17.590] [34mDEBUG[39m (165): [36mstarting avatar session[39m
+[2026-09-28T10:22:17.591130481Z] [INFO]     plugin: "lemonslice"
+[2026-09-28T10:22:17.617978370Z] [INFO] [agent]: Guest participant connected: guest_3864. Clearing any active Reaper.
+[2026-09-28T10:22:17.618166352Z] [INFO] [avatar][10:22:17.618] Participant Connected: identity=guest_3864
+[2026-09-28T10:22:17.621156436Z] [INFO] [agent]: Channel started (video).
+[2026-09-28T10:22:17.621520406Z] [INFO] [agent]: SYSTEM_CHANNEL_START received before avatar ready. Waiting for avatar initialization...
+[2026-09-28T10:22:17.624460650Z] [INFO] [avatar][10:22:17.624] TrackSubscribed event fired: identity=guest_3864, kind=1, subscribed=true
+[2026-09-28T10:22:17.631397131Z] [ERROR] [avatar][10:22:17.631] LemonSlice API ping FAILED: fetch failed
+[2026-09-28T10:22:18.889214914Z] [INFO] [avatar][10:22:18.888] ┌─────────────────────────────────────────────────────────────┐
+[2026-09-28T10:22:18.889281580Z] [INFO] [avatar][10:22:18.889] │  ✅  LEMONSLICE API RESPONDED — SUCCESS (attempt 1/3)         │
+[2026-09-28T10:22:18.889298594Z] [INFO] [avatar][10:22:18.889] │      avatarSession.start() resolved in 1301ms                  │
+[2026-09-28T10:22:18.889304734Z] [INFO] [avatar][10:22:18.889] │      Starting AgentSession and restoring DataStreamAudioOutput...  │
+[2026-09-28T10:22:18.889309503Z] [INFO] [avatar][10:22:18.889] └─────────────────────────────────────────────────────────────┘
+[2026-09-28T10:22:18.891677333Z] [INFO] [10:22:18.890] [34mDEBUG[39m (165): [36mConfiguring session recording (cloud tracer)[39m
+[2026-09-28T10:22:18.891902886Z] [INFO]     jobId: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:18.891913983Z] [INFO]     roomName: "room-1109yvkmb"
+[2026-09-28T10:22:19.442614629Z] [INFO] [agent-debug]: Agent state: initializing → listening
+[2026-09-28T10:22:19.446708564Z] [INFO] [avatar][10:22:19.446] ▶  Avatar API call succeeded. Sending SYSTEM_AVATAR_CONNECTED to frontend. Waiting for participant...
+[2026-09-28T10:22:19.447855177Z] [INFO] [avatar][10:22:19.447] Checking existing remote participants. Count=1
+[2026-09-28T10:22:19.447964080Z] [INFO] [avatar][10:22:19.447] Found remote participant: identity=guest_3864
+[2026-09-28T10:22:19.447986905Z] [INFO] [agent]: Ready — model=LiveKit Inference (google/gemma-4-31b-it + cartesia/ink-2 + cartesia/sonic-3.6 + LemonSlice Avatar), prompt=mvp-1, compact@6 turns / 6000 tokens
+[2026-09-28T10:22:19.455767148Z] [INFO] [10:22:18.903] [34mDEBUG[39m (165): [36mwaiting for the remote participant[39m
+[2026-09-28T10:22:19.456004404Z] [INFO]     identity: "lemonslice-avatar-agent"
+[2026-09-28T10:22:19.456013672Z] [INFO] [10:22:18.911] [33mWARN[39m (165): [36mtext stream handler for topic "lk.chat" already set, ignoring[39m
+[2026-09-28T10:22:19.456018138Z] [INFO] [10:22:18.916] [34mDEBUG[39m (165): [36mconnection state changed[39m
+[2026-09-28T10:22:19.456022733Z] [INFO]     state: 1
+[2026-09-28T10:22:19.456026500Z] [INFO] [10:22:18.917] [34mDEBUG[39m (165): [36minput stream attached[39m
+[2026-09-28T10:22:19.456030886Z] [INFO]     participant: null
+[2026-09-28T10:22:19.456034588Z] [INFO] [10:22:18.920] [34mDEBUG[39m (165): [36minput stream detached[39m
+[2026-09-28T10:22:19.456038222Z] [INFO]     participant: null
+[2026-09-28T10:22:19.456041864Z] [INFO] [10:22:18.921] [34mDEBUG[39m (165): [36minput stream attached[39m
+[2026-09-28T10:22:19.456045510Z] [INFO]     participant: null
+[2026-09-28T10:22:19.456049712Z] [INFO] [10:22:18.922] [33mWARN[39m (165): [36mrotateSegment called while previous segment is still being rotated[39m
+[2026-09-28T10:22:19.456053755Z] [INFO] [10:22:18.922] [33mWARN[39m (165): [36mrotateSegment called while previous segment is still being rotated[39m
+[2026-09-28T10:22:19.456057478Z] [INFO] [10:22:18.924] [34mDEBUG[39m (165): [36mTask.runTask: task recorder_io_encode_task started[39m
+[2026-09-28T10:22:19.456062100Z] [INFO] [10:22:18.926] [33mWARN[39m (165): [36minterruptionDetection is provided, but it's not compatible with the current configuration and will be disabled[39m
+[2026-09-28T10:22:19.456066181Z] [INFO] [10:22:18.936] [34mDEBUG[39m (165): [36mAgent handoff inserted into chat context[39m
+[2026-09-28T10:22:19.456069868Z] [INFO]     newAgentId: "ailana_voice_agent"
+[2026-09-28T10:22:19.456073692Z] [INFO] [10:22:18.957] [34mDEBUG[39m (165): [36msetting participant[39m
+[2026-09-28T10:22:19.456077340Z] [INFO]     participantIdentity: "guest_3864"
+[2026-09-28T10:22:19.456081066Z] [INFO] [10:22:18.957] [34mDEBUG[39m (165): [36msetting participant audio input[39m
+[2026-09-28T10:22:19.456085439Z] [INFO]     participant: "guest_3864"
+[2026-09-28T10:22:19.456089223Z] [INFO] [10:22:18.958] [32mINFO[39m (165): [36mparticipantValue.trackPublications[39m
+[2026-09-28T10:22:19.456092899Z] [INFO]     participantValue: "guest_3864"
+[2026-09-28T10:22:19.456096627Z] [INFO]     trackPublications: [
+[2026-09-28T10:22:19.456100343Z] [INFO]       {
+[2026-09-28T10:22:19.456103988Z] [INFO]         "info": {
+[2026-09-28T10:22:19.456107763Z] [INFO]           "sid": "TR_AMxhWcxCVTDXkP",
+[2026-09-28T10:22:19.456127114Z] [INFO]           "name": "",
+[2026-09-28T10:22:19.456134132Z] [INFO]           "kind": "KIND_AUDIO",
+[2026-09-28T10:22:19.456138020Z] [INFO]           "source": "SOURCE_MICROPHONE",
+[2026-09-28T10:22:19.456141705Z] [INFO]           "simulcasted": false,
+[2026-09-28T10:22:19.456145218Z] [INFO]           "width": 0,
+[2026-09-28T10:22:19.456148808Z] [INFO]           "height": 0,
+[2026-09-28T10:22:19.456152408Z] [INFO]           "mimeType": "audio/red",
+[2026-09-28T10:22:19.456155967Z] [INFO]           "muted": false,
+[2026-09-28T10:22:19.456159929Z] [INFO]           "remote": true,
+[2026-09-28T10:22:19.456163967Z] [INFO]           "encryptionType": "NONE",
+[2026-09-28T10:22:19.456168381Z] [INFO]           "audioFeatures": [
+[2026-09-28T10:22:19.456172209Z] [INFO]             "TF_AUTO_GAIN_CONTROL",
+[2026-09-28T10:22:19.456175812Z] [INFO]             "TF_ECHO_CANCELLATION"
+[2026-09-28T10:22:19.456179577Z] [INFO]           ],
+[2026-09-28T10:22:19.456183188Z] [INFO]           "frameMetadataFeatures": []
+[2026-09-28T10:22:19.456186977Z] [INFO]         },
+[2026-09-28T10:22:19.456190940Z] [INFO]         "ffiHandle": {},
+[2026-09-28T10:22:19.456194712Z] [INFO]         "subscribed": true,
+[2026-09-28T10:22:19.456198457Z] [INFO]         "track": {
+[2026-09-28T10:22:19.456202418Z] [INFO]           "roomRef": {},
+[2026-09-28T10:22:19.456206020Z] [INFO]           "audioStreams": {},
+[2026-09-28T10:22:19.456209988Z] [INFO]           "info": {
+[2026-09-28T10:22:19.456222797Z] [INFO]             "sid": "TR_AMxhWcxCVTDXkP",
+[2026-09-28T10:22:19.456226763Z] [INFO]             "name": "",
+[2026-09-28T10:22:19.456230740Z] [INFO]             "kind": "KIND_AUDIO",
+[2026-09-28T10:22:19.456234516Z] [INFO]             "streamState": "STATE_ACTIVE",
+[2026-09-28T10:22:19.456238054Z] [INFO]             "muted": false,
+[2026-09-28T10:22:19.456241738Z] [INFO]             "remote": true
+[2026-09-28T10:22:19.456245318Z] [INFO]           },
+[2026-09-28T10:22:19.456249241Z] [INFO]           "ffi_handle": {},
+[2026-09-28T10:22:19.456253012Z] [INFO]           "streamFinalizationRegistry": {}
+[2026-09-28T10:22:19.456256640Z] [INFO]         }
+[2026-09-28T10:22:19.456260748Z] [INFO]       }
+[2026-09-28T10:22:19.456264566Z] [INFO]     ]
+[2026-09-28T10:22:19.456268335Z] [INFO]     lengthOfTrackPublications: 1
+[2026-09-28T10:22:19.456272224Z] [INFO] [10:22:18.960] [34mDEBUG[39m (165): [36monTrackSubscribed in _input[39m
+[2026-09-28T10:22:19.456275748Z] [INFO]     participant: "guest_3864"
+[2026-09-28T10:22:19.456279537Z] [INFO] [10:22:19.426] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity_onEnter started[39m
+[2026-09-28T10:22:19.456283063Z] [INFO] [10:22:19.438] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity_onEnter done[39m
+[2026-09-28T10:22:19.456286786Z] [INFO] [10:22:19.441] [34mDEBUG[39m (165): [36musing audio io: `RecorderAudioInput` -> `AgentSession` -> `RecorderAudioOutput`[39m
+[2026-09-28T10:22:19.456290749Z] [INFO] [10:22:19.441] [34mDEBUG[39m (165): [36musing transcript io: `AgentSession` -> `SyncedTextOutput`[39m
+[2026-09-28T10:22:19.456294472Z] [INFO] [10:22:19.446] [33mWARN[39m (165): [36mrotateSegment called while previous segment is still being rotated[39m
+[2026-09-28T10:22:19.557660651Z] [INFO] [agent]: Channel started (video).
+[2026-09-28T10:22:19.558309700Z] [INFO] [agent]: Reconnect/duplicate SYSTEM_CHANNEL_START received, but avatar still initializing. Waiting...
+[2026-09-28T10:22:19.565197731Z] [INFO] [avatar][10:22:19.565] Sent SYSTEM_AVATAR_CONNECTED to frontend
+[2026-09-28T10:22:19.698331870Z] [INFO] [10:22:19.697] [34mDEBUG[39m (165): [36maudio turn detector initialized[39m
+[2026-09-28T10:22:19.698873950Z] [INFO]     model: "turn-detector-v1"
+[2026-09-28T10:22:19.698913593Z] [INFO]     thresholds: {
+[2026-09-28T10:22:19.698920391Z] [INFO]       "ko": 0.695,
+[2026-09-28T10:22:19.698924988Z] [INFO]       "pt": 0.665,
+[2026-09-28T10:22:19.698930529Z] [INFO]       "tr": 0.65,
+[2026-09-28T10:22:19.698936061Z] [INFO]       "zh": 0.59,
+[2026-09-28T10:22:19.698940301Z] [INFO]       "ar": 0.355,
+[2026-09-28T10:22:19.698945556Z] [INFO]       "de": 0.495,
+[2026-09-28T10:22:19.698950158Z] [INFO]       "en": 0.56,
+[2026-09-28T10:22:19.698954793Z] [INFO]       "fr": 0.575,
+[2026-09-28T10:22:19.698959650Z] [INFO]       "id": 0.47,
+[2026-09-28T10:22:19.698964610Z] [INFO]       "it": 0.64,
+[2026-09-28T10:22:19.698969545Z] [INFO]       "ja": 0.37,
+[2026-09-28T10:22:19.698974398Z] [INFO]       "nl": 0.75,
+[2026-09-28T10:22:19.698979841Z] [INFO]       "es": 0.59,
+[2026-09-28T10:22:19.698985011Z] [INFO]       "hi": 0.575
+[2026-09-28T10:22:19.698989813Z] [INFO]     }
+[2026-09-28T10:22:19.698994702Z] [INFO]     defaultThreshold: 0.56
+[2026-09-28T10:22:20.451743234Z] [INFO] [avatar][10:22:20.451] Participant Connected: identity=lemonslice-avatar-agent
+[2026-09-28T10:22:20.453735366Z] [INFO] [10:22:20.452] [34mDEBUG[39m (165): [36mwaiting for the remote track[39m
+[2026-09-28T10:22:20.453794664Z] [INFO]     identity: "lemonslice-avatar-agent"
+[2026-09-28T10:22:20.453813467Z] [INFO]     kind: 2
+[2026-09-28T10:22:20.617170092Z] [INFO] [avatar][10:22:20.616] 📹  LemonSlice track published — kind=1 source=2
+[2026-09-28T10:22:20.686094028Z] [INFO] [avatar][10:22:20.684] 🎯  TrackSubscribed from avatar — triggering markAvatarFirstFrame() as safety net
+[2026-09-28T10:22:20.686183678Z] [INFO] [avatar][10:22:20.684] TrackSubscribed event fired: identity=lemonslice-avatar-agent, kind=1, subscribed=true
+[2026-09-28T10:22:20.686270056Z] [INFO] [avatar][10:22:20.684] LemonSlice participant track subscribed — kind=1
+[2026-09-28T10:22:20.686277403Z] [INFO] [10:22:20.684] [34mDEBUG[39m (165): [36monTrackSubscribed in _input[39m
+[2026-09-28T10:22:20.686284038Z] [INFO]     participant: "lemonslice-avatar-agent"
+[2026-09-28T10:22:20.686289113Z] [INFO] [avatar][10:22:20.685] 📹  LemonSlice track published — kind=2 source=1
+[2026-09-28T10:22:20.694713749Z] [INFO] [10:22:20.687] [34mDEBUG[39m (165): [36mremote participant ready[39m
+[2026-09-28T10:22:20.694899258Z] [INFO]     identity: "lemonslice-avatar-agent"
+[2026-09-28T10:22:20.844004140Z] [INFO] [avatar][10:22:20.843] 🎯  TrackSubscribed from avatar — triggering markAvatarFirstFrame() as safety net
+[2026-09-28T10:22:20.844389976Z] [INFO] [avatar][10:22:20.844] TrackSubscribed event fired: identity=lemonslice-avatar-agent, kind=2, subscribed=true
+[2026-09-28T10:22:20.844543774Z] [INFO] [avatar][10:22:20.844] LemonSlice participant track subscribed — kind=2
+[2026-09-28T10:22:20.845753450Z] [INFO] [avatar][10:22:20.845] ╔══════════════════════════════════════════════════════════════╗
+[2026-09-28T10:22:20.846324129Z] [INFO] [avatar][10:22:20.845] ║  ✅  AVATAR READY — LemonSlice participant joined the room    ║
+[2026-09-28T10:22:20.847219005Z] [INFO] [avatar][10:22:20.846] ║      Conversation is now unblocked. Greeting will fire.       ║
+[2026-09-28T10:22:20.847255025Z] [INFO] [avatar][10:22:20.846] ╚══════════════════════════════════════════════════════════════╝
+[2026-09-28T10:22:20.847262109Z] [INFO] [10:22:20.846] [34mDEBUG[39m (165): [36monTrackSubscribed in _input[39m
+[2026-09-28T10:22:20.847267525Z] [INFO]     participant: "lemonslice-avatar-agent"
+[2026-09-28T10:22:20.847272637Z] [INFO] [agent]: Avatar ready. Resuming deferred SYSTEM_CHANNEL_START handler.
+[2026-09-28T10:22:20.851602424Z] [INFO] [agent]: Sent SYSTEM_AGENT_READY signal.
+[2026-09-28T10:22:20.855148635Z] [INFO] [agent]: Greeting fired.
+[2026-09-28T10:22:20.873074124Z] [INFO] [agent]: Participant reconnected — Sent SYSTEM_AGENT_READY signal.
+[2026-09-28T10:22:20.898457912Z] [INFO] [10:22:20.852] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.tts_say started[39m
+[2026-09-28T10:22:20.898530498Z] [INFO] [10:22:20.854] [34mDEBUG[39m (165): [36mTask.runTask: task performTextForwarding started[39m
+[2026-09-28T10:22:20.898538606Z] [INFO] [10:22:20.857] [34mDEBUG[39m (165): [36mTask.runTask: task performTTSInference started[39m
+[2026-09-28T10:22:20.898543615Z] [INFO] [10:22:20.861] [34mDEBUG[39m (165): [36mTask.runTask: task performAudioForwarding started[39m
+[2026-09-28T10:22:20.898549234Z] [INFO] [10:22:20.862] [33mWARN[39m (165): [36mTranscriptSynchronizer audio output was detached while text output is still active; transcription sync is disabled. This usually means session.output.audio was replaced after AgentSession.start().[39m
+[2026-09-28T10:22:20.898554941Z] [INFO] [10:22:20.888] [34mDEBUG[39m (165): [36mTask.runTask: task performTextForwarding done[39m
+[2026-09-28T10:22:20.898560190Z] [INFO] [10:22:20.895] [34mDEBUG[39m (165): [36minference.TTS creating new websocket connection (pool miss)[39m
+[2026-09-28T10:22:20.898565486Z] [INFO]     url: "wss://agent-gateway.livekit.cloud/v1/tts"
+[2026-09-28T10:22:20.933293337Z] [INFO] [10:22:20.930] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-input started[39m
+[2026-09-28T10:22:20.942809469Z] [INFO] [10:22:20.931] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-sentence started[39m
+[2026-09-28T10:22:20.942859946Z] [INFO] [10:22:20.932] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-ws-listener started[39m
+[2026-09-28T10:22:20.942867956Z] [INFO] [10:22:20.932] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-recv started[39m
+[2026-09-28T10:22:20.942938364Z] [INFO] [10:22:20.941] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-input done[39m
+[2026-09-28T10:22:20.942943874Z] [INFO] [10:22:20.941] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-sentence done[39m
+[2026-09-28T10:22:21.910409290Z] [INFO] [agent]: Channel started (video).
+[2026-09-28T10:22:21.917015991Z] [INFO] [agent]: Participant reconnected — Sent SYSTEM_AGENT_READY signal.
+[2026-09-28T10:22:22.072377239Z] [INFO] [10:22:22.071] [34mDEBUG[39m (165): [36maec warmup active, disabling interruptions[39m
+[2026-09-28T10:22:22.072434749Z] [INFO]     warmupDurationMs: 3000
+[2026-09-28T10:22:22.072719040Z] [INFO] [agent-debug]: Agent state: listening → speaking
+[2026-09-28T10:22:22.591730228Z] [INFO] [10:22:22.591] [34mDEBUG[39m (165): [36mVAD task: START_OF_SPEECH[39m
+[2026-09-28T10:22:23.015452184Z] [INFO] [10:22:23.014] [34mDEBUG[39m (165): [36mVAD task: END_OF_SPEECH[39m
+[2026-09-28T10:22:23.027678604Z] [INFO] [agent-hook]: Transient noise detected (no words produced). Duration: 224ms.
+[2026-09-28T10:22:23.027926888Z] [INFO] [silent-turn-guard]: Detected transient noise interrupt. Scheduling re-prompt for field="mortgage_goal" in 2s.
+[2026-09-28T10:22:23.027957728Z] [INFO] [10:22:23.021] [34mDEBUG[39m (165): [36mrunning EOU detection[39m
+[2026-09-28T10:22:23.027963952Z] [INFO]     audioTranscript: ""
+[2026-09-28T10:22:23.027968739Z] [INFO] [10:22:23.022] [34mDEBUG[39m (165): [36mskipping EOU detection[39m
+[2026-09-28T10:22:23.328441407Z] [INFO] [10:22:23.327] [34mDEBUG[39m (165): [36mVAD task: START_OF_SPEECH[39m
+[2026-09-28T10:22:23.329065830Z] [INFO] [silent-turn-guard]: User started speaking (VAD). Cancelling pending re-prompt timer immediately.
+[2026-09-28T10:22:23.781748694Z] [INFO] [10:22:23.779] [34mDEBUG[39m (165): [36mVAD task: END_OF_SPEECH[39m
+[2026-09-28T10:22:23.782560240Z] [INFO] [agent-hook]: Transient noise detected (no words produced). Duration: 480ms.
+[2026-09-28T10:22:23.782584029Z] [INFO] [silent-turn-guard]: Detected transient noise interrupt. Scheduling re-prompt for field="mortgage_goal" in 2s.
+[2026-09-28T10:22:23.783483663Z] [INFO] [10:22:23.781] [34mDEBUG[39m (165): [36mrunning EOU detection[39m
+[2026-09-28T10:22:23.783504999Z] [INFO]     audioTranscript: ""
+[2026-09-28T10:22:23.783510980Z] [INFO] [10:22:23.781] [34mDEBUG[39m (165): [36mskipping EOU detection[39m
+[2026-09-28T10:22:23.898588515Z] [INFO] 
+[2026-09-28T10:22:23.898632940Z] [INFO] [pipeline][10:22:23.898] ── TURN 1 METRICS SUMMARY ──
+[2026-09-28T10:22:23.898641038Z] [INFO]   • STT Processing: ?
+[2026-09-28T10:22:23.898646770Z] [INFO]   • EOU Delay (User End → LLM Start): ?
+[2026-09-28T10:22:23.898651731Z] [INFO]   • LLM TTFT (LLM Start → First Token): ?
+[2026-09-28T10:22:23.898656315Z] [INFO]   • LLM Total (LLM Start → Complete): ?
+[2026-09-28T10:22:23.898660725Z] [INFO]   • TTS TTFB (TTS Start → First Audio Byte): ?
+[2026-09-28T10:22:23.898665308Z] [INFO]   • TTS Total (TTS Start → Complete): ?
+[2026-09-28T10:22:23.898670020Z] [INFO]   • LemonSlice Render & Network (TTS TTFB → Avatar Frame): ?
+[2026-09-28T10:22:23.898675020Z] [INFO]   • E2E Latency (User End → Avatar Frame): ?
+[2026-09-28T10:22:23.898681099Z] [INFO] ───────────────────────────────────────────────────
+[2026-09-28T10:22:24.396463518Z] [INFO] [10:22:24.395] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-recv done[39m
+[2026-09-28T10:22:24.408286273Z] [INFO] [10:22:24.398] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-ws-listener done[39m
+[2026-09-28T10:22:24.408337183Z] [INFO] [10:22:24.406] [34mDEBUG[39m (165): [36mTask.runTask: task performTTSInference done[39m
+[2026-09-28T10:22:24.484866790Z] [INFO] [10:22:24.484] [34mDEBUG[39m (165): [36mTask.runTask: task performAudioForwarding done[39m
+[2026-09-28T10:22:25.073110180Z] [INFO] [10:22:25.072] [34mDEBUG[39m (165): [36maec warmup expired, re-enabling interruptions[39m
+[2026-09-28T10:22:25.782956245Z] [INFO] [silent-turn-guard]: Interrupt re-prompt cancelled — agent moved to "speaking".
+[2026-09-28T10:22:27.334383788Z] [INFO] [10:22:27.332] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:27.334463318Z] [INFO]     transcript: "you"
+[2026-09-28T10:22:27.530351290Z] [INFO] [10:22:27.529] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:27.530401935Z] [INFO]     transcript: "you are"
+[2026-09-28T10:22:27.544554100Z] [INFO] [10:22:27.544] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:27.544593829Z] [INFO]     transcript: "you are purchasing from"
+[2026-09-28T10:22:27.550941513Z] [INFO] [10:22:27.549] [34mDEBUG[39m (165): [36mreceived user preflight transcript[39m
+[2026-09-28T10:22:27.550981496Z] [INFO]     user_transcript: "you are purchasing from"
+[2026-09-28T10:22:27.550989906Z] [INFO]     language: "en"
+[2026-09-28T10:22:27.550995541Z] [INFO] [10:22:27.550] [34mDEBUG[39m (165): [36mtriggering preemptive generation (PREFLIGHT_TRANSCRIPT)[39m
+[2026-09-28T10:22:27.551000259Z] [INFO]     transcript: "you are purchasing from"
+[2026-09-28T10:22:28.387198853Z] [INFO] [10:22:28.386] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:28.387253508Z] [INFO]     transcript: "you are purchasing from"
+[2026-09-28T10:22:28.768636475Z] [INFO] [10:22:28.766] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:28.769058628Z] [INFO]     transcript: "you are purchasing from financing"
+[2026-09-28T10:22:28.786227606Z] [INFO] [10:22:28.785] [34mDEBUG[39m (165): [36mreceived user preflight transcript[39m
+[2026-09-28T10:22:28.786273085Z] [INFO]     user_transcript: "you are purchasing from financing"
+[2026-09-28T10:22:28.786280703Z] [INFO]     language: "en"
+[2026-09-28T10:22:28.788042366Z] [INFO] [10:22:28.786] [34mDEBUG[39m (165): [36mtriggering preemptive generation (PREFLIGHT_TRANSCRIPT)[39m
+[2026-09-28T10:22:28.788106034Z] [INFO]     transcript: "you are purchasing from financing"
+[2026-09-28T10:22:30.765621391Z] [INFO] [10:22:30.764] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:30.765710012Z] [INFO]     transcript: "you are purchasing from financing"
+[2026-09-28T10:22:30.772280479Z] [INFO] [10:22:30.768] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:30.772321209Z] [INFO]     transcript: "you are purchasing from financing mortgage"
+[2026-09-28T10:22:30.772328211Z] [INFO] [10:22:30.770] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:30.772333076Z] [INFO]     transcript: "you are purchasing from financing mortgage"
+[2026-09-28T10:22:30.946824112Z] [INFO] [10:22:30.946] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:30.946887962Z] [INFO]     transcript: "you are purchasing from financing mortgage. When"
+[2026-09-28T10:22:31.540545403Z] [INFO] [10:22:31.539] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:31.540940804Z] [INFO]     transcript: "you are purchasing from financing mortgage. When exploring"
+[2026-09-28T10:22:31.560100006Z] [INFO] [10:22:31.559] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:31.560157816Z] [INFO]     transcript: "you are purchasing from financing mortgage. When exploring a home equity"
+[2026-09-28T10:22:31.578262782Z] [INFO] [10:22:31.577] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:31.578313563Z] [INFO]     transcript: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:31.581267753Z] [INFO] [10:22:31.580] [34mDEBUG[39m (165): [36mreceived user preflight transcript[39m
+[2026-09-28T10:22:31.581341542Z] [INFO]     user_transcript: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:31.581348562Z] [INFO]     language: "en"
+[2026-09-28T10:22:31.581392724Z] [INFO] [10:22:31.580] [34mDEBUG[39m (165): [36mtriggering preemptive generation (PREFLIGHT_TRANSCRIPT)[39m
+[2026-09-28T10:22:31.581417812Z] [INFO]     transcript: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:35.148833182Z] [INFO] [pipeline][10:22:35.148] STT final transcript: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:35.149185282Z] [INFO] [pipeline][10:22:35.148] STT complete (?): "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:35.150952825Z] [INFO] [10:22:35.150] [32mINFO[39m (165): [36mspeech interrupted by audio activity[39m
+[2026-09-28T10:22:35.150982981Z] [INFO]     speech id: "speech_a4fd3181-db3"
+[2026-09-28T10:22:35.166256641Z] [INFO] [10:22:35.151] [34mDEBUG[39m (165): [36mreceived user transcript[39m
+[2026-09-28T10:22:35.166371920Z] [INFO]     user_transcript: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:35.166382048Z] [INFO]     language: "en"
+[2026-09-28T10:22:35.166407156Z] [INFO] [10:22:35.152] [34mDEBUG[39m (165): [36mrunning EOU detection on stt FINAL_TRANSCRIPT[39m
+[2026-09-28T10:22:35.166421499Z] [INFO] [10:22:35.152] [34mDEBUG[39m (165): [36mrunning EOU detection[39m
+[2026-09-28T10:22:35.166425839Z] [INFO]     audioTranscript: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:35.166430710Z] [INFO] [10:22:35.157] [34mDEBUG[39m (165): [36mRunning turn detector model[39m
+[2026-09-28T10:22:35.166435830Z] [INFO] [10:22:35.159] [34mDEBUG[39m (165): [36meot prediction[39m
+[2026-09-28T10:22:35.166441099Z] [INFO]     endOfTurnProbability: 0.5606072545051575
+[2026-09-28T10:22:35.166446604Z] [INFO]     unlikelyThreshold: 0.56
+[2026-09-28T10:22:35.166451574Z] [INFO]     endpointingDelay: 100
+[2026-09-28T10:22:35.166456589Z] [INFO]     language: "en"
+[2026-09-28T10:22:35.166460766Z] [INFO]     trigger: "stt"
+[2026-09-28T10:22:35.166465172Z] [INFO]     fromCache: true
+[2026-09-28T10:22:35.245340265Z] [INFO] [10:22:35.243] [32mINFO[39m (165): [36mplayback finished event received[39m
+[2026-09-28T10:22:35.245393352Z] [INFO]     callerIdentity: "lemonslice-avatar-agent"
+[2026-09-28T10:22:35.259587387Z] [INFO] [agent-debug]: Agent state: speaking → listening
+[2026-09-28T10:22:35.281244474Z] [INFO] [agent-hook]: onUserTurnCompleted hook triggered with message: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:35.290305463Z] [INFO] prisma:query SELECT 1
+[2026-09-28T10:22:35.291289593Z] [INFO] [10:22:35.265] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.tts_say done[39m
+[2026-09-28T10:22:35.291308721Z] [INFO] [10:22:35.277] [34mDEBUG[39m (165): [36mend of user turn[39m
+[2026-09-28T10:22:35.291314524Z] [INFO]     transcript: "you are purchasing from financing mortgage. When exploring a home equity loan."
+[2026-09-28T10:22:35.291319668Z] [INFO] [10:22:35.278] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.userTurnCompleted started[39m
+[2026-09-28T10:22:35.291325322Z] [INFO] [10:22:35.286] [34mDEBUG[39m (165): [36mEOU detection task completed[39m
+[2026-09-28T10:22:35.295185857Z] [INFO] prisma:query INSERT INTO "public"."conversations" ("id","application_id","role","text","turn_number","timestamp","audio_url","duration","low_confidence","was_interrupted") VALUES ($1,$2,CAST($3::text AS "public"."message_role"),$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."conversations"."id", "public"."conversations"."application_id", "public"."conversations"."role"::text, "public"."conversations"."text", "public"."conversations"."turn_number", "public"."conversations"."timestamp", "public"."conversations"."audio_url", "public"."conversations"."duration", "public"."conversations"."low_confidence", "public"."conversations"."was_interrupted"
+[2026-09-28T10:22:35.298527105Z] [INFO] prisma:query INSERT INTO "public"."conversations" ("id","application_id","role","text","turn_number","timestamp","audio_url","duration","low_confidence","was_interrupted") VALUES ($1,$2,CAST($3::text AS "public"."message_role"),$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."conversations"."id", "public"."conversations"."application_id", "public"."conversations"."role"::text, "public"."conversations"."text", "public"."conversations"."turn_number", "public"."conversations"."timestamp", "public"."conversations"."audio_url", "public"."conversations"."duration", "public"."conversations"."low_confidence", "public"."conversations"."was_interrupted"
+[2026-09-28T10:22:35.302735372Z] [INFO] [context-manager] Database persistence ENABLED
+[2026-09-28T10:22:35.303587995Z] [INFO] [audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: null, roomName: null, stage: 1, field: mortgage_goal
+[2026-09-28T10:22:35.304860726Z] [INFO] [agent-hook]: Background extraction triggered async (turn=1, field="mortgage_goal"). Pipeline proceeds immediately — 0ms wait.
+[2026-09-28T10:22:35.305408483Z] [INFO] [agent-hook][fallback] Injected sentinel "__pending__" for field "mortgage_goal" — LLM proceeds immediately, extractor will overwrite.
+[2026-09-28T10:22:35.306549716Z] [INFO] [agent-debug]: Static system instructions prepended to session.chatCtx.
+[2026-09-28T10:22:35.306729031Z] [INFO] [agent-debug]: Instructions updated — stage=1, pendingField=mortgage_goal
+[2026-09-28T10:22:35.308346526Z] [INFO] [perf] context-manager handleGlobalConfirmation: 4.2ms (handled=false)
+[2026-09-28T10:22:35.310495911Z] [INFO] [10:22:35.309] [32mINFO[39m (165): [36mCreating speech handle[39m
+[2026-09-28T10:22:35.310522175Z] [INFO]     speech_id: "speech_9316b3a0-8d3"
+[2026-09-28T10:22:35.322144667Z] [INFO] [agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[2026-09-28T10:22:35.326473948Z] [INFO] [perf] context-manager checkForGlobalCorrections: 17.7ms (corrected=false)
+[2026-09-28T10:22:35.327086492Z] [INFO] [context-manager] Attempt count for "mortgage_goal" is 1
+[2026-09-28T10:22:35.327564193Z] [INFO] [audit-debug] 🚀 Starting extraction | stage: 1, field: mortgage_goal
+[2026-09-28T10:22:35.328753671Z] [INFO] [perf] llm-extractor extractProfileField("mortgage_goal"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:35.329479197Z] [INFO] [perf] llm-extractor extractProfileField("occupancy"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:35.329837522Z] [INFO] [perf] llm-extractor extractProfileField("existing_relationship"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:35.330562515Z] [INFO] [perf] llm-extractor extractProfileField("timeline"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:35.330979581Z] [INFO] [perf] llm-extractor extractProfileField("co_borrower"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:35.333417064Z] [INFO] [agent-debug]: Agent state: listening → thinking
+[2026-09-28T10:22:35.371560556Z] [INFO] [10:22:35.310] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply started[39m
+[2026-09-28T10:22:35.371661047Z] [INFO] [10:22:35.314] [34mDEBUG[39m (165): [36mTask.runTask: task performLLMInference started[39m
+[2026-09-28T10:22:35.371671952Z] [INFO] [10:22:35.331] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.userTurnCompleted done[39m
+[2026-09-28T10:22:35.371677720Z] [INFO] [10:22:35.332] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply.produceSegments started[39m
+[2026-09-28T10:22:35.371682912Z] [INFO] [10:22:35.335] [34mDEBUG[39m (165): [36mTask.runTask: task performToolExecutions started[39m
+[2026-09-28T10:22:35.371865586Z] [INFO] prisma:query INSERT INTO "public"."stage1_discovery" ("id","application_id","borrower_name","borrower_name_confirmed","mortgage_goal","mortgage_goal_confirmed","occupancy","occupancy_confirmed","existing_relationship","existing_relationship_confirmed","timeline","timeline_confirmed","co_borrower","co_borrower_confirmed","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) ON CONFLICT ("application_id") DO UPDATE SET "borrower_name" = $17, "borrower_name_confirmed" = $18, "mortgage_goal" = $19, "mortgage_goal_confirmed" = $20, "occupancy" = $21, "occupancy_confirmed" = $22, "existing_relationship" = $23, "existing_relationship_confirmed" = $24, "timeline" = $25, "timeline_confirmed" = $26, "co_borrower" = $27, "co_borrower_confirmed" = $28, "updated_at" = $29 WHERE ("public"."stage1_discovery"."application_id" = $30 AND 1=1) RETURNING "public"."stage1_discovery"."id", "public"."stage1_discovery"."application_id", "public"."stage1_discovery"."borrower_name", "public"."stage1_discovery"."borrower_name_confirmed", "public"."stage1_discovery"."mortgage_goal", "public"."stage1_discovery"."mortgage_goal_confirmed", "public"."stage1_discovery"."occupancy", "public"."stage1_discovery"."occupancy_confirmed", "public"."stage1_discovery"."existing_relationship", "public"."stage1_discovery"."existing_relationship_confirmed", "public"."stage1_discovery"."timeline", "public"."stage1_discovery"."timeline_confirmed", "public"."stage1_discovery"."co_borrower", "public"."stage1_discovery"."co_borrower_confirmed", "public"."stage1_discovery"."created_at", "public"."stage1_discovery"."updated_at"
+[2026-09-28T10:22:35.372034880Z] [INFO] prisma:query INSERT INTO "public"."stage1_discovery" ("id","application_id","borrower_name","borrower_name_confirmed","mortgage_goal","mortgage_goal_confirmed","occupancy","occupancy_confirmed","existing_relationship","existing_relationship_confirmed","timeline","timeline_confirmed","co_borrower","co_borrower_confirmed","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) ON CONFLICT ("application_id") DO UPDATE SET "borrower_name" = $17, "borrower_name_confirmed" = $18, "mortgage_goal" = $19, "mortgage_goal_confirmed" = $20, "occupancy" = $21, "occupancy_confirmed" = $22, "existing_relationship" = $23, "existing_relationship_confirmed" = $24, "timeline" = $25, "timeline_confirmed" = $26, "co_borrower" = $27, "co_borrower_confirmed" = $28, "updated_at" = $29 WHERE ("public"."stage1_discovery"."application_id" = $30 AND 1=1) RETURNING "public"."stage1_discovery"."id", "public"."stage1_discovery"."application_id", "public"."stage1_discovery"."borrower_name", "public"."stage1_discovery"."borrower_name_confirmed", "public"."stage1_discovery"."mortgage_goal", "public"."stage1_discovery"."mortgage_goal_confirmed", "public"."stage1_discovery"."occupancy", "public"."stage1_discovery"."occupancy_confirmed", "public"."stage1_discovery"."existing_relationship", "public"."stage1_discovery"."existing_relationship_confirmed", "public"."stage1_discovery"."timeline", "public"."stage1_discovery"."timeline_confirmed", "public"."stage1_discovery"."co_borrower", "public"."stage1_discovery"."co_borrower_confirmed", "public"."stage1_discovery"."created_at", "public"."stage1_discovery"."updated_at"
+[2026-09-28T10:22:35.372622795Z] [INFO] [agent-debug]: Sent stage update to frontend: 1 with profile data.
+[2026-09-28T10:22:35.390584010Z] [INFO] [db-sync] ✅ Application 2028d965-b947-4e38-b674-023e74cf7822 synced to database
+[2026-09-28T10:22:35.391099773Z] [INFO] [db-sync] ✅ Application 2028d965-b947-4e38-b674-023e74cf7822 synced to database
+[2026-09-28T10:22:35.738185885Z] [INFO] [context-manager]: 🎯 Stage 1 Goal Classified: heloc -> transaction_type=TT-HEQ
+[2026-09-28T10:22:35.739468556Z] [INFO] [perf] context-manager stage1 extraction: 411.8ms
+[2026-09-28T10:22:35.739602098Z] [INFO] [perf] context-manager onUserTurn TOTAL: 435.6ms
+[2026-09-28T10:22:35.739795060Z] [INFO] [reconcile] Turn 1 extraction finished in 436.7ms.
+[2026-09-28T10:22:35.740156541Z] [INFO] [reconcile] Merging Turn 1 background extraction results into state.
+[2026-09-28T10:22:35.740747912Z] [INFO] [reconcile] ✅ Field "mortgage_goal" resolved: __pending__ → "heloc" (extraction succeeded)
+[2026-09-28T10:22:35.741039958Z] [INFO] [reconcile] Field "transaction_type" updated: "null" → "TT-HEQ"
+[2026-09-28T10:22:35.741073143Z] [INFO] [reconcile] Field "mortgage_goal_confirmed" updated: "null" → "true"
+[2026-09-28T10:22:35.741161137Z] [INFO] [reconcile] Transitioning currentPendingField: mortgage_goal -> occupancy
+[2026-09-28T10:22:35.741236761Z] [INFO] [reconcile] Turn 1 sentinel check: all __pending__ values resolved ✅
+[2026-09-28T10:22:35.743988276Z] [INFO] [agent-debug]: Sent stage update to frontend: 1 with profile data.
+[2026-09-28T10:22:35.747425678Z] [INFO] [10:22:35.746] [34mDEBUG[39m (165): [36mTask.runTask: task performTTSInference started[39m
+[2026-09-28T10:22:35.753623500Z] [INFO] [10:22:35.749] [34mDEBUG[39m (165): [36mTask.runTask: task performTextForwarding started[39m
+[2026-09-28T10:22:35.753663689Z] [INFO] [10:22:35.749] [34mDEBUG[39m (165): [36mTask.runTask: task performAudioForwarding started[39m
+[2026-09-28T10:22:35.753675049Z] [INFO] [10:22:35.752] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-input started[39m
+[2026-09-28T10:22:35.753680329Z] [INFO] [10:22:35.752] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-sentence started[39m
+[2026-09-28T10:22:35.753685417Z] [INFO] [10:22:35.752] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-ws-listener started[39m
+[2026-09-28T10:22:35.753690253Z] [INFO] [10:22:35.753] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-recv started[39m
+[2026-09-28T10:22:36.061417610Z] [INFO] [pipeline][10:22:36.061] LLM metrics — TTFT=422ms  prompt_tokens=4114  cached_tokens=0 [CACHE MISS/COLD]  completion_tokens=105
+[2026-09-28T10:22:36.065320359Z] [INFO] [10:22:36.064] [34mDEBUG[39m (165): [36mTask.runTask: task performTextForwarding done[39m
+[2026-09-28T10:22:36.069192111Z] [INFO] [10:22:36.065] [34mDEBUG[39m (165): [36mTask.runTask: task performToolExecutions done[39m
+[2026-09-28T10:22:36.069226397Z] [INFO] [10:22:36.065] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply.produceSegments done[39m
+[2026-09-28T10:22:36.069232523Z] [INFO] [10:22:36.066] [34mDEBUG[39m (165): [36mTask.runTask: task performLLMInference done[39m
+[2026-09-28T10:22:36.069237773Z] [INFO] [10:22:36.067] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-input done[39m
+[2026-09-28T10:22:36.069242962Z] [INFO] [10:22:36.068] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-sentence done[39m
+[2026-09-28T10:22:36.708587099Z] [INFO] [agent-debug]: Agent state: thinking → speaking
+[2026-09-28T10:22:37.510981186Z] [INFO] [10:22:37.510] [34mDEBUG[39m (165): [36mVAD task: START_OF_SPEECH[39m
+[2026-09-28T10:22:37.954204353Z] [INFO] [10:22:37.952] [32mINFO[39m (165): [36mspeech interrupted by audio activity[39m
+[2026-09-28T10:22:37.954263577Z] [INFO]     speech id: "speech_9316b3a0-8d3"
+[2026-09-28T10:22:37.957242744Z] [INFO] [10:22:37.955] [34mDEBUG[39m (165): [36mTask.runTask: task performAudioForwarding done[39m
+[2026-09-28T10:22:37.973680768Z] [INFO] [10:22:37.973] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-ws-listener done[39m
+[2026-09-28T10:22:37.977753268Z] [INFO] [10:22:37.974] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-recv done[39m
+[2026-09-28T10:22:37.977794289Z] [INFO] [10:22:37.974] [34mDEBUG[39m (165): [36mTask.runTask: task performTTSInference done[39m
+[2026-09-28T10:22:38.041275919Z] [INFO] [10:22:38.040] [32mINFO[39m (165): [36mplayback finished event received[39m
+[2026-09-28T10:22:38.041435267Z] [INFO]     callerIdentity: "lemonslice-avatar-agent"
+[2026-09-28T10:22:38.047429542Z] [INFO] [agent-debug]: Agent state: speaking → listening
+[2026-09-28T10:22:38.064237039Z] [INFO] [10:22:38.042] [34mDEBUG[39m (165): [36mAborting all pipeline reply tasks due to interruption[39m
+[2026-09-28T10:22:38.064282331Z] [INFO]     speech_id: "speech_9316b3a0-8d3"
+[2026-09-28T10:22:38.064288917Z] [INFO] [10:22:38.049] [32mINFO[39m (165): [36mplayout completed with interrupt[39m
+[2026-09-28T10:22:38.064293824Z] [INFO]     speech_id: "speech_9316b3a0-8d3"
+[2026-09-28T10:22:38.064299934Z] [INFO]     message: "<expr type=\"expression\" label=\"curious\"/> I'm sorry, <expr type=\"break\" label=\"300ms\"/> I didn't quite catch that. <expr type=\"expression\" label=\"neutral\"/> Just to make sure we're on the right track, <expr type=\"break\" label=\"200ms\"/> are you looking to purchase a new home, refinance a mortgage you already have, or are you interested in a home equity line of credit—a HELOC?"
+[2026-09-28T10:22:38.064323236Z] [INFO] [10:22:38.052] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply done[39m
+[2026-09-28T10:22:38.064426780Z] [INFO] prisma:query INSERT INTO "public"."conversations" ("id","application_id","role","text","turn_number","timestamp","audio_url","duration","low_confidence","was_interrupted") VALUES ($1,$2,CAST($3::text AS "public"."message_role"),$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."conversations"."id", "public"."conversations"."application_id", "public"."conversations"."role"::text, "public"."conversations"."text", "public"."conversations"."turn_number", "public"."conversations"."timestamp", "public"."conversations"."audio_url", "public"."conversations"."duration", "public"."conversations"."low_confidence", "public"."conversations"."was_interrupted"
+[2026-09-28T10:22:38.121826824Z] [INFO] [10:22:38.120] [32mINFO[39m (165): [36mplayback finished event received[39m
+[2026-09-28T10:22:38.121880983Z] [INFO]     callerIdentity: "lemonslice-avatar-agent"
+[2026-09-28T10:22:38.122367440Z] [INFO] [10:22:38.121] [33mWARN[39m (165): [36mplayback_finished called more times than playback segments were captured[39m
+[2026-09-28T10:22:38.209926133Z] [INFO] [10:22:38.209] [34mDEBUG[39m (165): [36mVAD task: END_OF_SPEECH[39m
+[2026-09-28T10:22:38.212208551Z] [INFO] [agent-hook]: Transient noise detected (no words produced). Duration: 512ms.
+[2026-09-28T10:22:38.212275312Z] [INFO] [silent-turn-guard]: Detected transient noise interrupt. Scheduling re-prompt for field="mortgage_goal" in 2s.
+[2026-09-28T10:22:38.212853249Z] [INFO] [10:22:38.210] [34mDEBUG[39m (165): [36mrunning EOU detection[39m
+[2026-09-28T10:22:38.212874668Z] [INFO]     audioTranscript: ""
+[2026-09-28T10:22:38.212880792Z] [INFO] [10:22:38.211] [34mDEBUG[39m (165): [36mskipping EOU detection[39m
+[2026-09-28T10:22:38.298419236Z] [INFO] 
+[2026-09-28T10:22:38.298478515Z] [INFO] [pipeline][10:22:38.298] ── TURN 2 METRICS SUMMARY ──
+[2026-09-28T10:22:38.298486995Z] [INFO]   • STT Processing: ?
+[2026-09-28T10:22:38.298493028Z] [INFO]   • EOU Delay (User End → LLM Start): 170ms
+[2026-09-28T10:22:38.298497882Z] [INFO]   • LLM TTFT (LLM Start → First Token): 422ms
+[2026-09-28T10:22:38.298502821Z] [INFO]   • LLM Total (LLM Start → Complete): 742ms
+[2026-09-28T10:22:38.298507609Z] [INFO]   • TTS TTFB (TTS Start → First Audio Byte): 156ms
+[2026-09-28T10:22:38.298512623Z] [INFO]   • TTS Total (TTS Start → Complete): 2228ms
+[2026-09-28T10:22:38.298518489Z] [INFO]   • LemonSlice Render & Network (TTS TTFB → Avatar Frame): 1394ms
+[2026-09-28T10:22:38.298523054Z] [INFO]   • E2E Latency (User End → Avatar Frame): 2148ms
+[2026-09-28T10:22:38.298528702Z] [INFO] ───────────────────────────────────────────────────
+[2026-09-28T10:22:38.324676885Z] [INFO] [10:22:38.323] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:38.324758728Z] [INFO]     transcript: "I'"
+[2026-09-28T10:22:38.324782407Z] [INFO] [silent-turn-guard]: User speech transcribed. Cancelling pending re-prompt timer immediately.
+[2026-09-28T10:22:38.343335278Z] [INFO] [10:22:38.342] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:38.343411128Z] [INFO]     transcript: "I'm"
+[2026-09-28T10:22:38.527211834Z] [INFO] [10:22:38.525] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:38.527265314Z] [INFO]     transcript: "I'm sorry"
+[2026-09-28T10:22:38.543848567Z] [INFO] [10:22:38.543] [34mDEBUG[39m (165): [36minterim transcript[39m
+[2026-09-28T10:22:38.543917036Z] [INFO]     transcript: "I'm sorry."
+[2026-09-28T10:22:38.548253346Z] [INFO] [10:22:38.545] [34mDEBUG[39m (165): [36mreceived user preflight transcript[39m
+[2026-09-28T10:22:38.548312445Z] [INFO]     user_transcript: "I'm sorry."
+[2026-09-28T10:22:38.548320620Z] [INFO]     language: "en"
+[2026-09-28T10:22:38.548326561Z] [INFO] [10:22:38.546] [34mDEBUG[39m (165): [36mtriggering preemptive generation (PREFLIGHT_TRANSCRIPT)[39m
+[2026-09-28T10:22:38.548332295Z] [INFO]     transcript: "I'm sorry."
+[2026-09-28T10:22:38.917164938Z] [INFO] [pipeline][10:22:38.916] STT final transcript: "I'm sorry."
+[2026-09-28T10:22:38.917225287Z] [INFO] [pipeline][10:22:38.917] STT complete (?): "I'm sorry."
+[2026-09-28T10:22:38.918987414Z] [INFO] [10:22:38.918] [34mDEBUG[39m (165): [36mreceived user transcript[39m
+[2026-09-28T10:22:38.919032612Z] [INFO]     user_transcript: "I'm sorry."
+[2026-09-28T10:22:38.919040364Z] [INFO]     language: "en"
+[2026-09-28T10:22:38.925147296Z] [INFO] [agent-hook]: onUserTurnCompleted hook triggered with message: "I'm sorry."
+[2026-09-28T10:22:38.928585032Z] [INFO] [10:22:38.918] [34mDEBUG[39m (165): [36mrunning EOU detection on stt FINAL_TRANSCRIPT[39m
+[2026-09-28T10:22:38.928621673Z] [INFO] [10:22:38.919] [34mDEBUG[39m (165): [36mrunning EOU detection[39m
+[2026-09-28T10:22:38.928629658Z] [INFO]     audioTranscript: "I'm sorry."
+[2026-09-28T10:22:38.928634739Z] [INFO] [10:22:38.920] [34mDEBUG[39m (165): [36mRunning turn detector model[39m
+[2026-09-28T10:22:38.928639743Z] [INFO] [10:22:38.921] [34mDEBUG[39m (165): [36meot prediction[39m
+[2026-09-28T10:22:38.928644084Z] [INFO]     endOfTurnProbability: 0.468801349401474
+[2026-09-28T10:22:38.928649609Z] [INFO]     unlikelyThreshold: 0.56
+[2026-09-28T10:22:38.928654356Z] [INFO]     endpointingDelay: 500
+[2026-09-28T10:22:38.928659161Z] [INFO]     language: "en"
+[2026-09-28T10:22:38.928663633Z] [INFO]     trigger: "stt"
+[2026-09-28T10:22:38.928668241Z] [INFO]     fromCache: true
+[2026-09-28T10:22:38.928673212Z] [INFO] [10:22:38.923] [34mDEBUG[39m (165): [36mend of user turn[39m
+[2026-09-28T10:22:38.928677947Z] [INFO]     transcript: "I'm sorry."
+[2026-09-28T10:22:38.928683416Z] [INFO] [10:22:38.923] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.userTurnCompleted started[39m
+[2026-09-28T10:22:38.928688731Z] [INFO] [10:22:38.926] [34mDEBUG[39m (165): [36mEOU detection task completed[39m
+[2026-09-28T10:22:38.935884660Z] [INFO] [context-manager] Database persistence ENABLED
+[2026-09-28T10:22:38.936248736Z] [INFO] [audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: null, roomName: null, stage: 1, field: mortgage_goal
+[2026-09-28T10:22:38.936344400Z] [INFO] [agent-hook]: Background extraction triggered async (turn=2, field="mortgage_goal"). Pipeline proceeds immediately — 0ms wait.
+[2026-09-28T10:22:38.936784643Z] [INFO] [agent-debug]: Static system instructions prepended to session.chatCtx.
+[2026-09-28T10:22:38.936803459Z] [INFO] [agent-debug]: Instructions updated — stage=1, pendingField=mortgage_goal
+[2026-09-28T10:22:38.937333071Z] [INFO] [perf] context-manager handleGlobalConfirmation: 1.3ms (handled=false)
+[2026-09-28T10:22:38.940685690Z] [INFO] [agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[2026-09-28T10:22:38.942355952Z] [INFO] [perf] context-manager checkForGlobalCorrections: 4.8ms (corrected=false)
+[2026-09-28T10:22:38.942489057Z] [INFO] [context-manager] Attempt count for "mortgage_goal" is 1
+[2026-09-28T10:22:38.942662877Z] [INFO] [audit-debug] 🚀 Starting extraction | stage: 1, field: mortgage_goal
+[2026-09-28T10:22:38.942678156Z] [INFO] [perf] llm-extractor extractProfileField("occupancy"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:38.943060917Z] [INFO] [perf] llm-extractor extractProfileField("existing_relationship"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:38.943527904Z] [INFO] [perf] llm-extractor extractProfileField("timeline"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:38.943650231Z] [INFO] [perf] llm-extractor extractProfileField("co_borrower"): START (running concurrent with main LLM if race not yet resolved)
+[2026-09-28T10:22:38.945346076Z] [INFO] [agent-debug]: Agent state: listening → thinking
+[2026-09-28T10:22:38.957228206Z] [INFO] prisma:query INSERT INTO "public"."conversations" ("id","application_id","role","text","turn_number","timestamp","audio_url","duration","low_confidence","was_interrupted") VALUES ($1,$2,CAST($3::text AS "public"."message_role"),$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."conversations"."id", "public"."conversations"."application_id", "public"."conversations"."role"::text, "public"."conversations"."text", "public"."conversations"."turn_number", "public"."conversations"."timestamp", "public"."conversations"."audio_url", "public"."conversations"."duration", "public"."conversations"."low_confidence", "public"."conversations"."was_interrupted"
+[2026-09-28T10:22:38.957283995Z] [INFO] [10:22:38.937] [32mINFO[39m (165): [36mCreating speech handle[39m
+[2026-09-28T10:22:38.957292376Z] [INFO]     speech_id: "speech_bd04e6f9-f38"
+[2026-09-28T10:22:38.957297462Z] [INFO] [10:22:38.937] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply started[39m
+[2026-09-28T10:22:38.957302745Z] [INFO] [10:22:38.938] [34mDEBUG[39m (165): [36mTask.runTask: task performLLMInference started[39m
+[2026-09-28T10:22:38.957307598Z] [INFO] [10:22:38.943] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.userTurnCompleted done[39m
+[2026-09-28T10:22:38.957312948Z] [INFO] [10:22:38.944] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply.produceSegments started[39m
+[2026-09-28T10:22:38.957317649Z] [INFO] [10:22:38.946] [34mDEBUG[39m (165): [36mTask.runTask: task performToolExecutions started[39m
+[2026-09-28T10:22:38.958686162Z] [INFO] [agent-debug]: Sent stage update to frontend: 1 with profile data.
+[2026-09-28T10:22:39.252565874Z] [INFO] [10:22:39.248] [34mDEBUG[39m (165): [36mTask.runTask: task performTTSInference started[39m
+[2026-09-28T10:22:39.317603717Z] [INFO] [10:22:39.253] [34mDEBUG[39m (165): [36mTask.runTask: task performTextForwarding started[39m
+[2026-09-28T10:22:39.318868870Z] [INFO] [10:22:39.254] [34mDEBUG[39m (165): [36mTask.runTask: task performAudioForwarding started[39m
+[2026-09-28T10:22:39.318892762Z] [INFO] [10:22:39.294] [34mDEBUG[39m (165): [36minference.TTS creating new websocket connection (pool miss)[39m
+[2026-09-28T10:22:39.318898685Z] [INFO]     url: "wss://agent-gateway.livekit.cloud/v1/tts"
+[2026-09-28T10:22:39.429956530Z] [INFO] [perf] context-manager stage1 extraction: 487.3ms
+[2026-09-28T10:22:39.433014802Z] [INFO] [perf] context-manager onUserTurn TOTAL: 495.0ms
+[2026-09-28T10:22:39.433055055Z] [INFO] [reconcile] Turn 2 extraction finished in 495.4ms.
+[2026-09-28T10:22:39.433062570Z] [INFO] [reconcile] Merging Turn 2 background extraction results into state.
+[2026-09-28T10:22:39.433067283Z] [INFO] [reconcile] Turn 2 sentinel check: all __pending__ values resolved ✅
+[2026-09-28T10:22:39.446076511Z] [INFO] [agent-debug]: Sent stage update to frontend: 1 with profile data.
+[2026-09-28T10:22:39.486809270Z] [INFO] [pipeline][10:22:39.486] LLM metrics — TTFT=306ms  prompt_tokens=4232  cached_tokens=2496 [CACHE HIT: 2496 tokens]  completion_tokens=89
+[2026-09-28T10:22:39.489678944Z] [INFO] [10:22:39.489] [34mDEBUG[39m (165): [36mTask.runTask: task performToolExecutions done[39m
+[2026-09-28T10:22:39.492657960Z] [INFO] [10:22:39.489] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply.produceSegments done[39m
+[2026-09-28T10:22:39.492736614Z] [INFO] [10:22:39.490] [34mDEBUG[39m (165): [36mTask.runTask: task performLLMInference done[39m
+[2026-09-28T10:22:39.524143631Z] [INFO] [10:22:39.523] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-input started[39m
+[2026-09-28T10:22:39.527974594Z] [INFO] [10:22:39.523] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-sentence started[39m
+[2026-09-28T10:22:39.528040476Z] [INFO] [10:22:39.524] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-ws-listener started[39m
+[2026-09-28T10:22:39.528064530Z] [INFO] [10:22:39.524] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-recv started[39m
+[2026-09-28T10:22:39.528068916Z] [INFO] [10:22:39.527] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-input done[39m
+[2026-09-28T10:22:39.528072330Z] [INFO] [10:22:39.527] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-sentence done[39m
+[2026-09-28T10:22:39.533601730Z] [INFO] [10:22:39.533] [34mDEBUG[39m (165): [36mTask.runTask: task performTextForwarding done[39m
+[2026-09-28T10:22:40.591297900Z] [INFO] [agent-debug]: Agent state: thinking → speaking
+[2026-09-28T10:22:41.252435793Z] [INFO] [10:22:41.250] [34mDEBUG[39m (165): [36mVAD task: START_OF_SPEECH[39m
+[2026-09-28T10:22:41.450186356Z] [ERROR] [agent]: Participant disconnected: guest_3864
+[2026-09-28T10:22:41.450678964Z] [INFO] [agent]: 🛑 Human guest left (guest_3864) and room "room-1109yvkmb" is now empty. Initiating zero-buffer immediate teardown.
+[2026-09-28T10:22:41.462305187Z] [INFO] [10:22:41.455] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity_onExit started[39m
+[2026-09-28T10:22:41.508063202Z] [INFO] [10:22:41.506] [34mDEBUG[39m (15): [36mjob exiting[39m
+[2026-09-28T10:22:41.512281765Z] [ERROR] [agent-error] Unhandled Promise Rejection: DOMException [AbortError]: This operation was aborted
+[2026-09-28T10:22:41.512326116Z] [ERROR]     at new DOMException (node:internal/per_context/domexception:76:18)
+[2026-09-28T10:22:41.512333426Z] [ERROR]     at AbortController.abort (node:internal/abort_controller:504:18)
+[2026-09-28T10:22:41.512339463Z] [ERROR]     at Room.cleanupOnDisconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:707:31)
+[2026-09-28T10:22:41.512344152Z] [ERROR]     at Room.disconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:636:10)
+[2026-09-28T10:22:41.514339463Z] [ERROR] [agent-error] Unhandled Promise Rejection: DOMException [AbortError]: This operation was aborted
+[2026-09-28T10:22:41.514369347Z] [ERROR]     at new DOMException (node:internal/per_context/domexception:76:18)
+[2026-09-28T10:22:41.514615424Z] [ERROR]     at AbortController.abort (node:internal/abort_controller:504:18)
+[2026-09-28T10:22:41.514627886Z] [ERROR]     at Room.cleanupOnDisconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:707:31)
+[2026-09-28T10:22:41.514633612Z] [ERROR]     at Room.disconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:636:10)
+[2026-09-28T10:22:41.515061388Z] [ERROR] [agent-error] Unhandled Promise Rejection: DOMException [AbortError]: This operation was aborted
+[2026-09-28T10:22:41.515081165Z] [ERROR]     at new DOMException (node:internal/per_context/domexception:76:18)
+[2026-09-28T10:22:41.515086571Z] [ERROR]     at AbortController.abort (node:internal/abort_controller:504:18)
+[2026-09-28T10:22:41.515091529Z] [ERROR]     at Room.cleanupOnDisconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:707:31)
+[2026-09-28T10:22:41.515096216Z] [ERROR]     at Room.disconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:636:10)
+[2026-09-28T10:22:41.516462725Z] [INFO] [10:22:41.461] [34mDEBUG[39m (165): [36mskipping mainTask self-await during drain to avoid a deadlock[39m
+[2026-09-28T10:22:41.516487049Z] [INFO]     reentrant: false
+[2026-09-28T10:22:41.516492544Z] [INFO]     allZombie: true
+[2026-09-28T10:22:41.516497131Z] [INFO]     pending: [
+[2026-09-28T10:22:41.516502350Z] [INFO]       "AgentActivity.pipelineReply"
+[2026-09-28T10:22:41.516507199Z] [INFO]     ]
+[2026-09-28T10:22:41.516512345Z] [INFO] [10:22:41.461] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity_onExit done[39m
+[2026-09-28T10:22:41.516517298Z] [INFO] [10:22:41.498] [34mDEBUG[39m (165): [36mTask.runTask: task performAudioForwarding done[39m
+[2026-09-28T10:22:41.516521998Z] [INFO] [10:22:41.499] [34mDEBUG[39m (165): [36mAborting all pipeline reply tasks due to interruption[39m
+[2026-09-28T10:22:41.516529335Z] [INFO]     speech_id: "speech_bd04e6f9-f38"
+[2026-09-28T10:22:41.516535733Z] [INFO] [10:22:41.504] [34mDEBUG[39m (165): [36mconnection state changed[39m
+[2026-09-28T10:22:41.516628602Z] [INFO]     state: 0
+[2026-09-28T10:22:41.516634692Z] [INFO] [10:22:41.506] [34mDEBUG[39m (165): [36mshutting down[39m
+[2026-09-28T10:22:41.516638860Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:41.516642836Z] [INFO] [10:22:41.507] [34mDEBUG[39m (165): [36mUser turn commit task cancelled[39m
+[2026-09-28T10:22:41.516646516Z] [INFO] [10:22:41.512] [34mDEBUG[39m (165): [36mUnhandled promise rejection[39m
+[2026-09-28T10:22:41.516649945Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:41.516653936Z] [INFO]     error: {
+[2026-09-28T10:22:41.516657594Z] [INFO]       "type": "DOMException",
+[2026-09-28T10:22:41.516661388Z] [INFO]       "message": "This operation was aborted",
+[2026-09-28T10:22:41.516664837Z] [INFO]       "stack":
+[2026-09-28T10:22:41.516668279Z] [INFO]           AbortError: This operation was aborted
+              at new DOMException (node:internal/per_context/domexception:76:18)
+              at AbortController.abort (node:internal/abort_controller:504:18)
+              at Room.cleanupOnDisconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:707:31)
+              at Room.disconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:636:10)
+[2026-09-28T10:22:41.516686488Z] [INFO]       "name": "AbortError",
+[2026-09-28T10:22:41.516690585Z] [INFO]       "code": 20,
+[2026-09-28T10:22:41.516694065Z] [INFO]       "INDEX_SIZE_ERR": 1,
+[2026-09-28T10:22:41.516697639Z] [INFO]       "DOMSTRING_SIZE_ERR": 2,
+[2026-09-28T10:22:41.516700956Z] [INFO]       "HIERARCHY_REQUEST_ERR": 3,
+[2026-09-28T10:22:41.516704434Z] [INFO]       "WRONG_DOCUMENT_ERR": 4,
+[2026-09-28T10:22:41.516708321Z] [INFO]       "INVALID_CHARACTER_ERR": 5,
+[2026-09-28T10:22:41.516711908Z] [INFO]       "NO_DATA_ALLOWED_ERR": 6,
+[2026-09-28T10:22:41.516715858Z] [INFO]       "NO_MODIFICATION_ALLOWED_ERR": 7,
+[2026-09-28T10:22:41.516719591Z] [INFO]       "NOT_FOUND_ERR": 8,
+[2026-09-28T10:22:41.516723315Z] [INFO]       "NOT_SUPPORTED_ERR": 9,
+[2026-09-28T10:22:41.516726961Z] [INFO]       "INUSE_ATTRIBUTE_ERR": 10,
+[2026-09-28T10:22:41.516730402Z] [INFO]       "INVALID_STATE_ERR": 11,
+[2026-09-28T10:22:41.516733774Z] [INFO]       "SYNTAX_ERR": 12,
+[2026-09-28T10:22:41.516737384Z] [INFO]       "INVALID_MODIFICATION_ERR": 13,
+[2026-09-28T10:22:41.516740795Z] [INFO]       "NAMESPACE_ERR": 14,
+[2026-09-28T10:22:41.516744376Z] [INFO]       "INVALID_ACCESS_ERR": 15,
+[2026-09-28T10:22:41.516748161Z] [INFO]       "VALIDATION_ERR": 16,
+[2026-09-28T10:22:41.516752006Z] [INFO]       "TYPE_MISMATCH_ERR": 17,
+[2026-09-28T10:22:41.516755807Z] [INFO]       "SECURITY_ERR": 18,
+[2026-09-28T10:22:41.516759399Z] [INFO]       "NETWORK_ERR": 19,
+[2026-09-28T10:22:41.516763029Z] [INFO]       "ABORT_ERR": 20,
+[2026-09-28T10:22:41.516766415Z] [INFO]       "URL_MISMATCH_ERR": 21,
+[2026-09-28T10:22:41.516770013Z] [INFO]       "QUOTA_EXCEEDED_ERR": 22,
+[2026-09-28T10:22:41.516773451Z] [INFO]       "TIMEOUT_ERR": 23,
+[2026-09-28T10:22:41.516777546Z] [INFO]       "INVALID_NODE_TYPE_ERR": 24,
+[2026-09-28T10:22:41.516780986Z] [INFO]       "DATA_CLONE_ERR": 25
+[2026-09-28T10:22:41.516784669Z] [INFO]     }
+[2026-09-28T10:22:41.516788424Z] [INFO] [10:22:41.514] [34mDEBUG[39m (165): [36mUnhandled promise rejection[39m
+[2026-09-28T10:22:41.516791792Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:41.516795527Z] [INFO]     error: {
+[2026-09-28T10:22:41.516799864Z] [INFO]       "type": "DOMException",
+[2026-09-28T10:22:41.516803388Z] [INFO]       "message": "This operation was aborted",
+[2026-09-28T10:22:41.516807514Z] [INFO]       "stack":
+[2026-09-28T10:22:41.516811114Z] [INFO]           AbortError: This operation was aborted
+              at new DOMException (node:internal/per_context/domexception:76:18)
+              at AbortController.abort (node:internal/abort_controller:504:18)
+              at Room.cleanupOnDisconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:707:31)
+              at Room.disconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:636:10)
+[2026-09-28T10:22:41.516915924Z] [INFO]       "name": "AbortError",
+[2026-09-28T10:22:41.516919515Z] [INFO]       "code": 20,
+[2026-09-28T10:22:41.516923135Z] [INFO]       "INDEX_SIZE_ERR": 1,
+[2026-09-28T10:22:41.516926537Z] [INFO]       "DOMSTRING_SIZE_ERR": 2,
+[2026-09-28T10:22:41.516930926Z] [INFO]       "HIERARCHY_REQUEST_ERR": 3,
+[2026-09-28T10:22:41.516934860Z] [INFO]       "WRONG_DOCUMENT_ERR": 4,
+[2026-09-28T10:22:41.516938350Z] [INFO]       "INVALID_CHARACTER_ERR": 5,
+[2026-09-28T10:22:41.516941844Z] [INFO]       "NO_DATA_ALLOWED_ERR": 6,
+[2026-09-28T10:22:41.516945518Z] [INFO]       "NO_MODIFICATION_ALLOWED_ERR": 7,
+[2026-09-28T10:22:41.516949118Z] [INFO]       "NOT_FOUND_ERR": 8,
+[2026-09-28T10:22:41.517050466Z] [INFO]       "NOT_SUPPORTED_ERR": 9,
+[2026-09-28T10:22:41.517056248Z] [INFO]       "INUSE_ATTRIBUTE_ERR": 10,
+[2026-09-28T10:22:41.517060154Z] [INFO]       "INVALID_STATE_ERR": 11,
+[2026-09-28T10:22:41.517063746Z] [INFO]       "SYNTAX_ERR": 12,
+[2026-09-28T10:22:41.517067548Z] [INFO]       "INVALID_MODIFICATION_ERR": 13,
+[2026-09-28T10:22:41.517071556Z] [INFO]       "NAMESPACE_ERR": 14,
+[2026-09-28T10:22:41.517075057Z] [INFO]       "INVALID_ACCESS_ERR": 15,
+[2026-09-28T10:22:41.517078609Z] [INFO]       "VALIDATION_ERR": 16,
+[2026-09-28T10:22:41.517081926Z] [INFO]       "TYPE_MISMATCH_ERR": 17,
+[2026-09-28T10:22:41.517085385Z] [INFO]       "SECURITY_ERR": 18,
+[2026-09-28T10:22:41.517089021Z] [INFO]       "NETWORK_ERR": 19,
+[2026-09-28T10:22:41.517092552Z] [INFO]       "ABORT_ERR": 20,
+[2026-09-28T10:22:41.517096301Z] [INFO]       "URL_MISMATCH_ERR": 21,
+[2026-09-28T10:22:41.517100103Z] [INFO]       "QUOTA_EXCEEDED_ERR": 22,
+[2026-09-28T10:22:41.517103693Z] [INFO]       "TIMEOUT_ERR": 23,
+[2026-09-28T10:22:41.517107255Z] [INFO]       "INVALID_NODE_TYPE_ERR": 24,
+[2026-09-28T10:22:41.517123366Z] [INFO]       "DATA_CLONE_ERR": 25
+[2026-09-28T10:22:41.517130909Z] [INFO]     }
+[2026-09-28T10:22:41.517135168Z] [INFO] [10:22:41.514] [34mDEBUG[39m (165): [36mUnhandled promise rejection[39m
+[2026-09-28T10:22:41.517138942Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:41.517142741Z] [INFO]     error: {
+[2026-09-28T10:22:41.517146671Z] [INFO]       "type": "DOMException",
+[2026-09-28T10:22:41.517150585Z] [INFO]       "message": "This operation was aborted",
+[2026-09-28T10:22:41.517154356Z] [INFO]       "stack":
+[2026-09-28T10:22:41.517158075Z] [INFO]           AbortError: This operation was aborted
+              at new DOMException (node:internal/per_context/domexception:76:18)
+              at AbortController.abort (node:internal/abort_controller:504:18)
+              at Room.cleanupOnDisconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:707:31)
+              at Room.disconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:636:10)
+[2026-09-28T10:22:41.517195767Z] [INFO]       "name": "AbortError",
+[2026-09-28T10:22:41.517199614Z] [INFO]       "code": 20,
+[2026-09-28T10:22:41.517203101Z] [INFO]       "INDEX_SIZE_ERR": 1,
+[2026-09-28T10:22:41.517206611Z] [INFO]       "DOMSTRING_SIZE_ERR": 2,
+[2026-09-28T10:22:41.517210760Z] [INFO]       "HIERARCHY_REQUEST_ERR": 3,
+[2026-09-28T10:22:41.517214497Z] [INFO]       "WRONG_DOCUMENT_ERR": 4,
+[2026-09-28T10:22:41.517218317Z] [INFO]       "INVALID_CHARACTER_ERR": 5,
+[2026-09-28T10:22:41.517221901Z] [INFO]       "NO_DATA_ALLOWED_ERR": 6,
+[2026-09-28T10:22:41.517225548Z] [INFO]       "NO_MODIFICATION_ALLOWED_ERR": 7,
+[2026-09-28T10:22:41.517229206Z] [INFO]       "NOT_FOUND_ERR": 8,
+[2026-09-28T10:22:41.517232859Z] [INFO]       "NOT_SUPPORTED_ERR": 9,
+[2026-09-28T10:22:41.517245081Z] [INFO]       "INUSE_ATTRIBUTE_ERR": 10,
+[2026-09-28T10:22:41.517249242Z] [INFO]       "INVALID_STATE_ERR": 11,
+[2026-09-28T10:22:41.517252813Z] [INFO]       "SYNTAX_ERR": 12,
+[2026-09-28T10:22:41.517256526Z] [INFO]       "INVALID_MODIFICATION_ERR": 13,
+[2026-09-28T10:22:41.517260226Z] [INFO]       "NAMESPACE_ERR": 14,
+[2026-09-28T10:22:41.517263791Z] [INFO]       "INVALID_ACCESS_ERR": 15,
+[2026-09-28T10:22:41.517267241Z] [INFO]       "VALIDATION_ERR": 16,
+[2026-09-28T10:22:41.517270876Z] [INFO]       "TYPE_MISMATCH_ERR": 17,
+[2026-09-28T10:22:41.517274445Z] [INFO]       "SECURITY_ERR": 18,
+[2026-09-28T10:22:41.517278127Z] [INFO]       "NETWORK_ERR": 19,
+[2026-09-28T10:22:41.517281819Z] [INFO]       "ABORT_ERR": 20,
+[2026-09-28T10:22:41.517285646Z] [INFO]       "URL_MISMATCH_ERR": 21,
+[2026-09-28T10:22:41.517289354Z] [INFO]       "QUOTA_EXCEEDED_ERR": 22,
+[2026-09-28T10:22:41.517293026Z] [INFO]       "TIMEOUT_ERR": 23,
+[2026-09-28T10:22:41.517296760Z] [INFO]       "INVALID_NODE_TYPE_ERR": 24,
+[2026-09-28T10:22:41.517300434Z] [INFO]       "DATA_CLONE_ERR": 25
+[2026-09-28T10:22:41.517304120Z] [INFO]     }
+[2026-09-28T10:22:41.537828183Z] [INFO] [10:22:41.537] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-ws-listener done[39m
+[2026-09-28T10:22:41.540823299Z] [INFO] [agent-debug]: Agent state: speaking → listening
+[2026-09-28T10:22:41.543481234Z] [ERROR] [agent]: Failed to publish assistant message as chat: DOMException [AbortError]: This operation was aborted
+[2026-09-28T10:22:41.543524359Z] [ERROR]     at new DOMException (node:internal/per_context/domexception:76:18)
+[2026-09-28T10:22:41.543532012Z] [ERROR]     at AbortController.abort (node:internal/abort_controller:504:18)
+[2026-09-28T10:22:41.543536934Z] [ERROR]     at Room.cleanupOnDisconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:707:31)
+[2026-09-28T10:22:41.543542065Z] [ERROR]     at Room.disconnect (/app/backend/node_modules/@livekit/rtc-node/dist/room.cjs:636:10)
+[2026-09-28T10:22:41.569627490Z] [INFO] [10:22:41.537] [34mDEBUG[39m (165): [36mTask.runTask: task inference-tts-recv done[39m
+[2026-09-28T10:22:41.569848619Z] [INFO] [10:22:41.538] [34mDEBUG[39m (165): [36mTask.runTask: task performTTSInference done[39m
+[2026-09-28T10:22:41.569867267Z] [INFO] [10:22:41.541] [32mINFO[39m (165): [36mplayout completed with interrupt[39m
+[2026-09-28T10:22:41.569889057Z] [INFO]     speech_id: "speech_bd04e6f9-f38"
+[2026-09-28T10:22:41.569897409Z] [INFO]     message: "<expr type=\"expression\" label=\"happy\"/> A home equity line of credit is a great way to put your equity to work. <expr type=\"break\" label=\"300ms\"/> <expr type=\"expression\" label=\"curious\"/> Just to make sure we explore the right options — are you looking for a flexible line of credit you can draw from as needed, or a fixed loan amount with a set monthly payment?"
+[2026-09-28T10:22:41.569903808Z] [INFO] [10:22:41.543] [34mDEBUG[39m (165): [36mTask.runTask: task AgentActivity.pipelineReply done[39m
+[2026-09-28T10:22:41.569908859Z] [INFO] [10:22:41.543] [32mINFO[39m (165): [36mmainTask: scheduling paused and no more speech tasks to wait[39m
+[2026-09-28T10:22:41.569913627Z] [INFO] [10:22:41.544] [32mINFO[39m (165): [36mAgentActivity mainTask: exiting[39m
+[2026-09-28T10:22:41.569918290Z] [INFO] [10:22:41.545] [34mDEBUG[39m (165): [36mFFmpeg encoding finished[39m
+[2026-09-28T10:22:41.569923118Z] [INFO] [10:22:41.546] [34mDEBUG[39m (165): [36mTask.runTask: task recorder_io_encode_task done[39m
+[2026-09-28T10:22:41.569928347Z] [INFO] [10:22:41.546] [34mDEBUG[39m (165): [36minput stream detached[39m
+[2026-09-28T10:22:41.569936761Z] [INFO]     participant: "guest_3864"
+[2026-09-28T10:22:41.569941536Z] [INFO] [10:22:41.548] [34mDEBUG[39m (165): [36mUser turn commit task cancelled[39m
+[2026-09-28T10:22:41.569946767Z] [INFO] [10:22:41.558] [34mDEBUG[39m (165): [36mVAD task closed[39m
+[2026-09-28T10:22:41.569951789Z] [INFO] [10:22:41.562] [34mDEBUG[39m (165): [36muserTranscriptWriter already closed or errored[39m
+[2026-09-28T10:22:41.569976838Z] [INFO]     error: {
+[2026-09-28T10:22:41.569980872Z] [INFO]       "type": "TypeError",
+[2026-09-28T10:22:41.569984362Z] [INFO]       "message": "Invalid state: WritableStream is closed",
+[2026-09-28T10:22:41.569988211Z] [INFO]       "stack":
+[2026-09-28T10:22:41.569991691Z] [INFO]           TypeError [ERR_INVALID_STATE]: Invalid state: WritableStream is closed
+[2026-09-28T10:22:41.569995292Z] [INFO]               at writableStreamClose (node:internal/webstreams/writablestream:724:7)
+[2026-09-28T10:22:41.569998841Z] [INFO]               at writableStreamDefaultWriterClose (node:internal/webstreams/writablestream:1101:10)
+[2026-09-28T10:22:41.570002296Z] [INFO]               at WritableStreamDefaultWriter.close (node:internal/webstreams/writablestream:426:12)
+[2026-09-28T10:22:41.570006117Z] [INFO]               at RoomIO.close (file:///app/backend/node_modules/@livekit/agents/dist/voice/room_io/room_io.js:449:39)
+[2026-09-28T10:22:41.570009516Z] [INFO]               at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[2026-09-28T10:22:41.570013656Z] [INFO]               at async AgentSession.closeImplInner (file:///app/backend/node_modules/@livekit/agents/dist/voice/agent_session.js:1236:5)
+[2026-09-28T10:22:41.570017432Z] [INFO]               at async file:///app/backend/node_modules/@livekit/agents/dist/voice/agent_session.js:1173:9
+[2026-09-28T10:22:41.570021155Z] [INFO]               at async AgentSession.close (file:///app/backend/node_modules/@livekit/agents/dist/voice/agent_session.js:958:5)
+[2026-09-28T10:22:41.570024554Z] [INFO]               at async file:///app/backend/node_modules/@livekit/agents/dist/ipc/job_proc_lazy_main.js:136:9
+[2026-09-28T10:22:41.570028106Z] [INFO]       "code": "ERR_INVALID_STATE"
+[2026-09-28T10:22:41.570031673Z] [INFO]     }
+[2026-09-28T10:22:41.570035373Z] [INFO] [10:22:41.563] [32mINFO[39m (165): [36mAgentSession closed[39m
+[2026-09-28T10:22:41.570038983Z] [INFO]     reason: "user_initiated"
+[2026-09-28T10:22:41.570042592Z] [INFO]     error: null
+[2026-09-28T10:22:41.570046822Z] [INFO] [10:22:41.563] [32mINFO[39m (165): [36mAgentSession closed[39m
+[2026-09-28T10:22:41.570050221Z] [INFO]     reason: "user_initiated"
+[2026-09-28T10:22:41.570053577Z] [INFO]     error: null
+[2026-09-28T10:22:41.570163766Z] [INFO] prisma:query INSERT INTO "public"."conversations" ("id","application_id","role","text","turn_number","timestamp","audio_url","duration","low_confidence","was_interrupted") VALUES ($1,$2,CAST($3::text AS "public"."message_role"),$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."conversations"."id", "public"."conversations"."application_id", "public"."conversations"."role"::text, "public"."conversations"."text", "public"."conversations"."turn_number", "public"."conversations"."timestamp", "public"."conversations"."audio_url", "public"."conversations"."duration", "public"."conversations"."low_confidence", "public"."conversations"."was_interrupted"
+[2026-09-28T10:22:41.570190343Z] [INFO] prisma:query INSERT INTO "public"."stage1_discovery" ("id","application_id","borrower_name","borrower_name_confirmed","mortgage_goal","mortgage_goal_confirmed","occupancy","occupancy_confirmed","existing_relationship","existing_relationship_confirmed","timeline","timeline_confirmed","co_borrower","co_borrower_confirmed","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) ON CONFLICT ("application_id") DO UPDATE SET "borrower_name" = $17, "borrower_name_confirmed" = $18, "mortgage_goal" = $19, "mortgage_goal_confirmed" = $20, "occupancy" = $21, "occupancy_confirmed" = $22, "existing_relationship" = $23, "existing_relationship_confirmed" = $24, "timeline" = $25, "timeline_confirmed" = $26, "co_borrower" = $27, "co_borrower_confirmed" = $28, "updated_at" = $29 WHERE ("public"."stage1_discovery"."application_id" = $30 AND 1=1) RETURNING "public"."stage1_discovery"."id", "public"."stage1_discovery"."application_id", "public"."stage1_discovery"."borrower_name", "public"."stage1_discovery"."borrower_name_confirmed", "public"."stage1_discovery"."mortgage_goal", "public"."stage1_discovery"."mortgage_goal_confirmed", "public"."stage1_discovery"."occupancy", "public"."stage1_discovery"."occupancy_confirmed", "public"."stage1_discovery"."existing_relationship", "public"."stage1_discovery"."existing_relationship_confirmed", "public"."stage1_discovery"."timeline", "public"."stage1_discovery"."timeline_confirmed", "public"."stage1_discovery"."co_borrower", "public"."stage1_discovery"."co_borrower_confirmed", "public"."stage1_discovery"."created_at", "public"."stage1_discovery"."updated_at"
+[2026-09-28T10:22:41.571192109Z] [INFO] [db-sync] ✅ Application 2028d965-b947-4e38-b674-023e74cf7822 synced to database
+[2026-09-28T10:22:41.575658562Z] [INFO] prisma:query INSERT INTO "public"."stage1_discovery" ("id","application_id","borrower_name","borrower_name_confirmed","mortgage_goal","mortgage_goal_confirmed","occupancy","occupancy_confirmed","existing_relationship","existing_relationship_confirmed","timeline","timeline_confirmed","co_borrower","co_borrower_confirmed","created_at","updated_at") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) ON CONFLICT ("application_id") DO UPDATE SET "borrower_name" = $17, "borrower_name_confirmed" = $18, "mortgage_goal" = $19, "mortgage_goal_confirmed" = $20, "occupancy" = $21, "occupancy_confirmed" = $22, "existing_relationship" = $23, "existing_relationship_confirmed" = $24, "timeline" = $25, "timeline_confirmed" = $26, "co_borrower" = $27, "co_borrower_confirmed" = $28, "updated_at" = $29 WHERE ("public"."stage1_discovery"."application_id" = $30 AND 1=1) RETURNING "public"."stage1_discovery"."id", "public"."stage1_discovery"."application_id", "public"."stage1_discovery"."borrower_name", "public"."stage1_discovery"."borrower_name_confirmed", "public"."stage1_discovery"."mortgage_goal", "public"."stage1_discovery"."mortgage_goal_confirmed", "public"."stage1_discovery"."occupancy", "public"."stage1_discovery"."occupancy_confirmed", "public"."stage1_discovery"."existing_relationship", "public"."stage1_discovery"."existing_relationship_confirmed", "public"."stage1_discovery"."timeline", "public"."stage1_discovery"."timeline_confirmed", "public"."stage1_discovery"."co_borrower", "public"."stage1_discovery"."co_borrower_confirmed", "public"."stage1_discovery"."created_at", "public"."stage1_discovery"."updated_at"
+[2026-09-28T10:22:41.576190333Z] [INFO] [db-sync] ✅ Application 2028d965-b947-4e38-b674-023e74cf7822 synced to database
+[2026-09-28T10:22:41.896210127Z] [INFO] 
+[2026-09-28T10:22:41.896412197Z] [INFO] [pipeline][10:22:41.895] ── TURN 3 METRICS SUMMARY ──
+[2026-09-28T10:22:41.896424919Z] [INFO]   • STT Processing: ?
+[2026-09-28T10:22:41.896430759Z] [INFO]   • EOU Delay (User End → LLM Start): 22ms
+[2026-09-28T10:22:41.896435673Z] [INFO]   • LLM TTFT (LLM Start → First Token): 306ms
+[2026-09-28T10:22:41.896440437Z] [INFO]   • LLM Total (LLM Start → Complete): 547ms
+[2026-09-28T10:22:41.896444021Z] [INFO]   • TTS TTFB (TTS Start → First Audio Byte): 448ms
+[2026-09-28T10:22:41.896448652Z] [INFO]   • TTS Total (TTS Start → Complete): 2296ms
+[2026-09-28T10:22:41.896453809Z] [INFO]   • LemonSlice Render & Network (TTS TTFB → Avatar Frame): 1200ms
+[2026-09-28T10:22:41.896458729Z] [INFO]   • E2E Latency (User End → Avatar Frame): 1979ms
+[2026-09-28T10:22:41.896464821Z] [INFO] ───────────────────────────────────────────────────
+[2026-09-28T10:22:42.967011376Z] [INFO] [10:22:42.966] [32mINFO[39m (165): [36mSession report uploaded to LiveKit Cloud[39m
+[2026-09-28T10:22:42.967063309Z] [INFO]     jobId: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:42.967071450Z] [INFO]     roomName: "room-1109yvkmb"
+[2026-09-28T10:22:42.967076509Z] [INFO]     roomId: "RM_JhSrrzZUx7nB"
+[2026-09-28T10:22:42.969156847Z] [INFO] [10:22:42.966] [34mDEBUG[39m (165): [36mSession ended, report generated[39m
+[2026-09-28T10:22:42.969189449Z] [INFO]     jobId: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:42.969212415Z] [INFO]     roomName: "room-1109yvkmb"
+[2026-09-28T10:22:42.969216976Z] [INFO]     roomId: "RM_JhSrrzZUx7nB"
+[2026-09-28T10:22:42.969221557Z] [INFO]     eventsCount: 81
+[2026-09-28T10:22:42.988858174Z] [INFO] [10:22:42.988] [34mDEBUG[39m (165): [36mdisconnected from room[39m
+[2026-09-28T10:22:42.988905921Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:42.990882049Z] [INFO] [10:22:42.990] [34mDEBUG[39m (165): [36mnative resources disposed[39m
+[2026-09-28T10:22:42.991196589Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"
+[2026-09-28T10:22:42.991915253Z] [INFO] [10:22:42.990] [34mDEBUG[39m (165): [36mJob process shutdown[39m
+[2026-09-28T10:22:42.991935126Z] [INFO]     jobID: "AJ_NqeQeycVqbQL"

@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/tests
 /.pnp
 .pnp.*
 .yarn/*
@@ -67,3 +68,5 @@ livekit-fspbx-bridge
 # local data / privacy
 whitepaper-leads.json
 service-account.json
+
+be.env_github

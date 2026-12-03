@@ -10,9 +10,17 @@ import { inference, llm } from '@livekit/agents';
 // const EXTRACTION_MODEL = 'gpt-oss-120b';
 
 // ── LiveKit Inference Extractor LLM ──────────────────────────────────────
-const extractorLlm = new inference.LLM({
-  model: 'google/gemma-4-31b-it',
-});
+let extractorLlm: inference.LLM | null = null;
+
+function getExtractorLlm(): inference.LLM {
+  if (extractorLlm) return extractorLlm;
+
+  const client = new inference.LLM({
+    model: 'google/gemma-4-31b-it',
+  });
+  extractorLlm = client;
+  return client;
+}
 
 export interface ExtractionResult {
   value: string | number | null;
@@ -54,27 +62,20 @@ User input: "${userInput}"`;
   const _perfExtractSingle_start = performance.now();
   console.log(`[perf] llm-extractor extractProfileField("${fieldName}"): START (running concurrent with main LLM if race not yet resolved)`);
 
+
   try {
-    const _perfCallStart = performance.now();
     const chatCtx = new llm.ChatContext();
     chatCtx.addMessage({ role: 'system', content: systemPrompt });
     chatCtx.addMessage({ role: 'user', content: userPrompt });
 
-    const stream = extractorLlm.chat({ chatCtx });
+    const stream = getExtractorLlm().chat({ chatCtx });
     const collected = await stream.collect();
     content = collected.text || null;
-
-    const _perfCallMs = (performance.now() - _perfCallStart).toFixed(1);
-    console.log(`[perf] llm-extractor extractProfileField("${fieldName}"): LiveKit Inference call took ${_perfCallMs}ms`);
-    console.log(`[llm-extractor] Extracted "${fieldName}" raw JSON:`, content);
   } catch (error: any) {
     const statusCode = error?.status ?? error?.statusCode;
     console.error(`[llm-extractor] LiveKit Inference failed for "${fieldName}" (status: ${statusCode}):`, error?.message ?? error);
     // content stays null; caller receives { value: null, declined: false }
   }
-
-  const _perfExtractSingle_ms = (performance.now() - _perfExtractSingle_start).toFixed(1);
-  console.log(`[perf] llm-extractor extractProfileField("${fieldName}"): TOTAL ${_perfExtractSingle_ms}ms (content=${content ? 'ok' : 'null'})`);
 
   if (!content) {
     return { value: null, declined: false };
@@ -154,8 +155,6 @@ export async function extractMultipleFields(
   }
 
   const _fieldNames = fields.map(f => f.name).join(', ');
-  const _perfExtractMulti_start = performance.now();
-  console.log(`[perf] llm-extractor extractMultipleFields([${_fieldNames}]): START (Concurrent Promises)`);
 
   const results: Record<string, ExtractionResult> = {};
   
@@ -188,9 +187,6 @@ export async function extractMultipleFields(
     console.error(`[llm-extractor] Fatal error during concurrent extraction [${_fieldNames}]:`, error);
   }
 
-  const _perfExtractMulti_ms = (performance.now() - _perfExtractMulti_start).toFixed(1);
-  console.log(`[perf] llm-extractor extractMultipleFields([${_fieldNames}]): TOTAL ${_perfExtractMulti_ms}ms (Concurrent)`);
-
   return results;
 }
 
@@ -207,14 +203,20 @@ export async function extractMultipleFields(
 export async function classifyAuthorization(
   userInput: string,
   lastAssistantUtterance: string | null,
+  explanationAttempts: number = 0,
 ): Promise<'yes' | 'no' | 'needs_explanation'> {
   const lowerText = userInput.toLowerCase().trim();
 
-  // ── Tier 0: Leftover Audio Guard ──────────────────────────────────────────
-  // Guard against legacy audio from the OTP modal entry bleeding into this step.
-  // Common phrases spoken while typing/entering the code: "done", "submitted", "okay", "entered", "all set", "finished"
-  if (/\b(done|entered|submitted|typed|sent|got it|ok(ay)?|all set|finished|completed|that'?s it)\b/i.test(lowerText) && !/\b(yes|authorize|consent|agree|proceed|pull|review|go ahead)\b/i.test(lowerText)) {
-    console.log(`[classifyAuthorization] Intercepted likely OTP leftover text ("${userInput}"). Ignoring.`);
+  // ── Tier 0: Synthetic System Trigger Prompt Guard ─────────────────────────
+  // Guard against synthetic system / trigger prompts being classified as user authorization
+  if (
+    lowerText.includes('the borrower has entered') ||
+    lowerText.includes('otp code') ||
+    lowerText.includes('modal') ||
+    lowerText.includes('system_') ||
+    lowerText.includes('please verify it and proceed')
+  ) {
+    console.log(`[classifyAuthorization] Intercepted synthetic trigger prompt ("${userInput}"). Ignoring.`);
     return 'needs_explanation';
   }
 
@@ -223,8 +225,23 @@ export async function classifyAuthorization(
     /\byes\b/, /\bauthorize\b/, /\bconsent\b/, /\bagree\b/, /\bapprove\b/,
     /\bgo ahead\b/, /\bproceed\b/, /\bsure\b/, /\bfine\b/, /\bok(ay)?\b/,
     /\ballow\b/, /\bthat('s| is) fine\b/, /\bi('m| am) ok\b/, /\bdo it\b/,
-    /\brun it\b/, /\blet('s| us) go\b/, /\bsounds good\b/, /\bno problem\b/,
+    /\brun it\b/, /\blet('s| us) (go|proceed|do it|run it)\b/, /\bsounds good\b/, /\bno problem\b/,
+    /\bdone\b/, /\ball set\b/, /\bfinished\b/, /\bcompleted\b/, /\bplease do\b/,
+    /\bentered\b/, /\bsubmitted\b/, /\bi did\b/, /\byep\b/, /\byeah\b/, /\bready\b/,
+    /\bcertainly\b/, /\babsolutely\b/, /\bdefinitely\b/,
   ];
+
+  if (explanationAttempts >= 1) {
+    AUTHORIZE_PATTERNS.push(
+      /\blet('s| us)\b/,
+      /\bgo\b/,
+      /\bdo\b/,
+      /\b(already|just) (asked|said|told|answered)\b/,
+      /\b(same thing|like i said)\b/,
+      /\b(sounds great|sure thing)\b/
+    );
+  }
+
   const DECLINE_PATTERNS = [
     /\bno\b/, /\bdecline\b/, /\brefuse\b/, /\bdon'?t\b/, /\bdo not\b/,
     /\bnot (now|yet|today)\b/, /\bskip\b/, /\bwithout\b/, /\bprefer not\b/,
@@ -235,7 +252,7 @@ export async function classifyAuthorization(
   // If both match (e.g., "no, that's okay"), prioritize authorization unless
   // "no" appears at the very start (e.g., "no, thank you").
   if (isAuthorized && (!isDeclined || lowerText.search(/\bno\b/) > 5)) {
-    console.log(`[classifyAuthorization] Regex fast-path → YES`);
+    console.log(`[classifyAuthorization] Regex fast-path → YES (explanationAttempts=${explanationAttempts})`);
     return 'yes';
   }
   if (isDeclined && !isAuthorized) {
@@ -244,7 +261,11 @@ export async function classifyAuthorization(
   }
 
   // ── Tier 2: LiveKit Inference fallback (handles questions, indirect phrasing) ─────────
-  console.log(`[classifyAuthorization] Regex inconclusive (auth=${isAuthorized}, dec=${isDeclined}) → falling back to LiveKit Inference`);
+  console.log(`[classifyAuthorization] Regex inconclusive (auth=${isAuthorized}, dec=${isDeclined}, attempts=${explanationAttempts}) → falling back to LiveKit Inference`);
+
+  const explanationGuidance = explanationAttempts >= 1
+    ? `\nNOTE: The assistant has already explained the soft credit inquiry. If the user indicates acquiescence, mild agreement, readiness, or frustration that they were asked again, classify as "yes". Only classify as "needs_explanation" if they are asking an explicit new question.`
+    : '';
 
   const systemPrompt = `You are analyzing a user's response to a soft credit inquiry authorization request.
 The mortgage assistant asked the user to authorize a soft credit inquiry (which does NOT affect credit score).
@@ -253,6 +274,7 @@ The user responded. Classify their response into one of three categories:
 - "yes": They clearly authorize, consent, agree, or want to proceed.
 - "no": They clearly decline, refuse, or don't want to proceed.  
 - "needs_explanation": They are asking a question, requesting more information, or are uncertain.
+${explanationGuidance}
 
 Return a JSON object with a single key:
 - "decision": one of "yes", "no", or "needs_explanation"
@@ -261,6 +283,7 @@ Examples:
 - "yes I authorize" → "yes"
 - "go ahead" → "yes"
 - "sounds good" → "yes"
+- "let's proceed" → "yes"
 - "no thank you" → "no"
 - "I'd rather not" → "no"
 - "what does this involve?" → "needs_explanation"
@@ -277,7 +300,7 @@ User response: "${userInput}"`;
     chatCtx.addMessage({ role: 'system', content: systemPrompt });
     chatCtx.addMessage({ role: 'user', content: userPrompt });
 
-    const stream = extractorLlm.chat({ chatCtx });
+    const stream = getExtractorLlm().chat({ chatCtx });
     const collected = await stream.collect();
     const content = collected.text || null;
 
@@ -304,9 +327,6 @@ export async function classifyConfirmation(
   fieldName: string,
   pendingValue: string,
 ): Promise<'yes' | 'no' | 'ambiguous' | 'no_content'> {
-  const _perfClassify_start = performance.now();
-  console.log(`[perf] llm-extractor classifyConfirmation("${fieldName}"): START`);
-
   // Remove punctuation (commas, periods, exclamation points, question marks) to simplify regex
   const cleanInput = userInput.toLowerCase().trim().replace(/[,.!\?]/g, '');
   
@@ -360,7 +380,6 @@ export async function classifyConfirmation(
 
   if ((hasAffirmation && !hasCorrection) || isBroadAffirmation) {
     console.log(`[llm-extractor] Fast-path matched 'yes' for confirmation of "${fieldName}" (hasAffirmation=${hasAffirmation}, hasCorrection=${hasCorrection}, isBroad=${isBroadAffirmation})`);
-    console.log(`[perf] llm-extractor classifyConfirmation("${fieldName}"): TOTAL ${(performance.now() - _perfClassify_start).toFixed(1)}ms (content=fast-path)`);
     return 'yes';
   }
 
@@ -377,26 +396,18 @@ User response: "${userInput}"`;
   let content: string | null = null;
 
   try {
-    const _perfCallStart = performance.now();
     const chatCtx = new llm.ChatContext();
     chatCtx.addMessage({ role: 'system', content: systemPrompt });
     chatCtx.addMessage({ role: 'user', content: userPrompt });
 
-    const stream = extractorLlm.chat({ chatCtx });
+    const stream = getExtractorLlm().chat({ chatCtx });
     const collected = await stream.collect();
     content = collected.text || null;
-
-    const _perfCallMs = (performance.now() - _perfCallStart).toFixed(1);
-    console.log(`[perf] llm-extractor classifyConfirmation("${fieldName}"): LiveKit Inference call took ${_perfCallMs}ms`);
-    console.log(`[llm-extractor] Classified confirmation for "${fieldName}" raw JSON:`, content);
   } catch (error: any) {
     const statusCode = error?.status ?? error?.statusCode;
     console.error(`[llm-extractor] LiveKit Inference classify failed for "${fieldName}" (status: ${statusCode}):`, error?.message ?? error);
     // content stays null; caller receives 'no_content'
   }
-
-  const _perfClassify_ms = (performance.now() - _perfClassify_start).toFixed(1);
-  console.log(`[perf] llm-extractor classifyConfirmation("${fieldName}"): TOTAL ${_perfClassify_ms}ms (content=${content ? 'ok' : 'null'})`);
 
   if (!content) {
     console.warn(`[llm-extractor] classifyConfirmation("${fieldName}"): LiveKit Inference returned null content -> 'no_content'`);
@@ -433,4 +444,76 @@ User response: "${userInput}"`;
   }
 
   return 'no_content';
+}
+
+/**
+ * Classifies whether the user is requesting an immediate live transfer to a Loan Officer.
+ * Uses LLM to handle any phrasing — direct requests, affirmatives after an offer, etc.
+ *
+ * Returns:
+ *   'yes'        — user wants to be transferred now
+ *   'no'         — user declined / wants to stay / wants to schedule instead
+ *   'uncertain'  — unclear, let the LLM handle it naturally
+ */
+export async function classifyLoanOfficerTransferIntent(
+  userInput: string,
+  lastAssistantUtterance: string | null,
+): Promise<'yes' | 'no' | 'uncertain'> {
+  const systemPrompt = `You are a classification agent for a mortgage AI assistant named Ailana.
+Your job is to determine whether the user's latest message is requesting an IMMEDIATE live transfer to a human Loan Officer.
+
+Rules:
+- Answer "yes" if the user clearly wants to be connected/transferred to a loan officer right now, or is affirming an offer Ailana just made to connect them to one.
+- Answer "no" if the user is declining the transfer, wants to stay with Ailana, wants to schedule a callback for later instead, or is asking a hypothetical/clarification question (e.g. "will you connect me now?", "what happens if I connect?", "how does connecting work?", "what do they do?").
+- Answer "uncertain" if you genuinely cannot tell from the message alone.
+
+Only return a JSON object with a single key "intent" set to "yes", "no", or "uncertain".
+
+Examples:
+- "yes please connect me" → "yes"
+- "connect me to a loan officer" → "yes"
+- "I'd like to speak with someone" → "yes"
+- "yes, go ahead" (after Ailana offers the loan officer) → "yes"
+- "sure, connect me" → "yes"
+- "let's do that" (in response to Ailana's offer) → "yes"
+- "I ask you to connect topic" (STT anomaly) → "yes"
+- "Let's go with the connection" → "yes"
+- "connect me now" → "yes"
+- "will you connect me now?" → "no"
+- "what happens if I connect to a loan officer?" → "no"
+- "how do you connect me?" → "no"
+- "no, I'll think about it" → "no"
+- "maybe later" → "no"
+- "can you schedule a call for tomorrow?" → "no"
+- "what is a loan officer?" → "uncertain"
+
+You MUST reply with a JSON object only. Example: {"intent": "yes"}`;
+
+  const userPrompt = `Ailana's last message: ${lastAssistantUtterance ?? '(not available)'}
+User's response: "${userInput}"`;
+
+  try {
+    const chatCtx = new llm.ChatContext();
+    chatCtx.addMessage({ role: 'system', content: systemPrompt });
+    chatCtx.addMessage({ role: 'user', content: userPrompt });
+
+    const stream = getExtractorLlm().chat({ chatCtx });
+    const collected = await stream.collect();
+    const content = collected.text || null;
+
+    console.log(`[classifyLoanOfficerTransferIntent] LLM raw response:`, content);
+
+    if (content) {
+      const cleanJson = content.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      const parsed = JSON.parse(cleanJson);
+      const intent = parsed.intent;
+      if (intent === 'yes' || intent === 'no' || intent === 'uncertain') {
+        return intent;
+      }
+    }
+  } catch (err: any) {
+    console.error(`[classifyLoanOfficerTransferIntent] LLM call failed:`, err?.message ?? err);
+  }
+
+  return 'uncertain';
 }

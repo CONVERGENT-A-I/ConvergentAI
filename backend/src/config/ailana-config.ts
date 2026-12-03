@@ -11,16 +11,24 @@ export const ailanaConfig = {
   summarizationModel: process.env.SUMMARIZATION_MODEL ?? 'gpt-4o-mini',
   textModel: process.env.TEXT_MODEL ?? 'gpt-4o-mini',
   promptVersion: process.env.PROMPT_VERSION ?? 'mvp-1',
+  expressiveMode: process.env.EXPRESSIVE_MODE !== 'false', // Enabled by default unless explicitly disabled
+
+  /**
+   * Section 0 (generic intent & fact capture). OFF unless SECTION_0_ENABLED=true.
+   * Off = today's demo build exactly. See Section0_GenericImplementationPlan.md §6.15.
+   * Getter so tests can toggle the env var at runtime.
+   */
+  get section0Enabled() { return process.env.SECTION_0_ENABLED === 'true'; },
 
   /** Compaction triggers — tuned for latency, not just 32k limit */
   compactEveryNTurns: envInt('AILANA_COMPACT_EVERY_N_TURNS', 6),
   compactEveryMs: envInt('AILANA_COMPACT_EVERY_MS', 3 * 60 * 1000),
-  keepRecentTurns: envInt('AILANA_KEEP_RECENT_TURNS', 4),
+  keepRecentTurns: envInt('AILANA_KEEP_RECENT_TURNS', 8),
   rotateSessionMs: envInt('AILANA_ROTATE_SESSION_MS', 10 * 60 * 1000),
   rotateEveryNTurns: envInt('AILANA_ROTATE_EVERY_N_TURNS', 20),
 
   /** Force compact when Realtime reports input tokens above this (latency-safe threshold) */
-  forceCompactInputTokens: envInt('AILANA_FORCE_COMPACT_INPUT_TOKENS', 6000),
+  forceCompactInputTokens: envInt('AILANA_FORCE_COMPACT_INPUT_TOKENS', 4000),
 
   vadMinSilenceMs: envInt('AILANA_VAD_MIN_SILENCE_MS', 400),
   vadEndpointMinDelayMs: envInt('AILANA_VAD_ENDPOINT_MIN_DELAY_MS', 350),
@@ -31,6 +39,7 @@ export const ailanaConfig = {
   get openaiApiKey() { return process.env.OPENAI_API_KEY ?? ''; },
   get cartesiaKey() { return process.env.CARTESIA_KEY ?? ''; },
   get cartesiaVoiceId() { return process.env.AILANA_VOICE_ID ?? 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4'; },
+  cartesiaModel: process.env.CARTESIA_MODEL ?? 'cartesia/sonic-3.6',
   get elevenlabsApiKey() { return process.env.ELEVENLABS_API_KEY ?? ''; },
   get elevenlabsVoiceId() { return process.env.ELEVENLABS_VOICE_ID ?? 'EST9Ui6982FZPSi7gCHi'; },
   get lemonsliceApiKey() { return process.env.LEMONSLICE_API_KEY ?? ''; },
@@ -48,9 +57,9 @@ export const ailanaConfig = {
   incomeBandThreshold: parseFloat(process.env.INCOME_BAND_THRESHOLD ?? '0.28'),
   dtiBandThreshold: parseFloat(process.env.DTI_BAND_THRESHOLD ?? '0.45'),
   dtiHardCeiling: parseFloat(process.env.DTI_HARD_CEILING ?? '0.50'),
-  propertyTaxRate: parseFloat(process.env.PROPERTY_TAX_RATE ?? '0.012'),
+  propertyTaxRate: parseFloat(process.env.PROPERTY_TAX_RATE ?? '0.0084'),
+  homeownersInsFlat: parseFloat(process.env.HOMEOWNERS_INS_FLAT ?? '130'),
   homeownersInsRate: parseFloat(process.env.HOMEOWNERS_INS_RATE ?? '0.005'),
-  conventionalPmiRate: parseFloat(process.env.CONVENTIONAL_PMI_RATE ?? '0.0085'),
   fhaMipRate: parseFloat(process.env.FHA_MIP_RATE ?? '0.0055'),
   usdaAnnualFeeRate: parseFloat(process.env.USDA_ANNUAL_FEE_RATE ?? '0.0035'),
 };

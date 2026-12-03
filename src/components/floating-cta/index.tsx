@@ -22,6 +22,7 @@ import {
   Sparkles,
   Check,
   SlidersHorizontal,
+  Minus,
 } from "lucide-react";
 import "@livekit/components-styles";
 
@@ -29,6 +30,7 @@ import "@livekit/components-styles";
 import { FlowPhase, PendingMode } from "./types";
 import { ActionButton } from "./action-button";
 import { ComplianceGate } from "./compliance-gate";
+import { ChannelCards, Section0Footer, type Section0Lender } from "./channel-cards";
 import { RoomControls } from "./room-controls";
 import { InRoomChatPanel } from "./in-room-chat-panel";
 import { TranscriptOverlay } from "./transcript-overlay";
@@ -36,19 +38,41 @@ import { SuggestedCommands } from "./suggested-commands";
 import { ContextualHelp } from "./contextual-help";
 import { ActivityTracker } from "./activity-tracker";
 import { MloDetector } from "./mlo-detector";
+import { MloFailureListener } from "./mlo-failure-listener";
+import { GoogleCalendarScheduler } from "./google-calendar-scheduler";
 import { AgentReadinessCheck } from "./agent-readiness-check";
 import { AvatarStatusListener, type AvatarStatus } from "./avatar-status-listener";
 import { ChannelStartTrigger } from "./channel-start-trigger";
+import { ChatTranscriptRecorder } from "./chat-transcript-recorder";
 import { MediaGuard } from "./media-guard";
-import { LoanOfficerLiveUI, LoanOfficerQueueUI } from "./loan-officer-queue";
+import { LoanOfficerLiveUI, LoanOfficerQueueUI, parseLoanOfficerQueueDisplay } from "./loan-officer-queue";
 import { NetworkQualityBanner } from "./network-quality-banner";
+import { NetworkStrengthBars } from "./network-strength-bars";
 import { LogoLoader } from "./logo-loader";
+import { playConnectingSound, stopConnectingSound } from "../../utils/ui-sounds";
 
 import { StageListener } from "./stage-listener";
-import { AffordabilityPanel } from "../affordability-panel";
-import { AffordabilityModal } from "./affordability-modal";
+import {
+  AffordabilityPanelNew,
+  type DataMode as AffordabilityDataMode,
+  type TransactionType,
+  type PanelValuesPayload,
+} from "../affordability-panel-new";
+import { AffordabilityPanelV2 } from "../affordability-panel-v2";
 import { OtpVerificationModal } from "./otp-verification-modal";
+import { ContactConfirmCard } from "./contact-confirm-card";
 import VideoStage from "../video-stage";
+import {
+  saveSession,
+  loadSession,
+  clearSession,
+  clearStaleOnRefresh,
+  markTabAlive,
+  isSessionRecoverable,
+  type ChatEntry,
+  type AilanaSessionSnapshot,
+} from "../../lib/session-storage";
+import { SessionRecoveryBanner } from "./session-recovery-banner";
 
 export default function FloatingCTA() {
   const [isOpen, setIsOpen] = useState(false);
@@ -60,6 +84,15 @@ export default function FloatingCTA() {
   const [isLkConnected, setIsLkConnected] = useState(false);
   const [isAgentReady, setIsAgentReady] = useState(false);
   const [pendingMode, setPendingMode] = useState<PendingMode>("video");
+  // Section 0 first screen (S0-24/25/26) — set only when the backend runs with SECTION_0_ENABLED (from /api/get-token).
+  const [section0Ui, setSection0Ui] = useState<{ lender: Section0Lender | null } | null>(null);
+  const [awaitingChannel, setAwaitingChannel] = useState(false); // channel cards showing, mic off
+  const [micOnAfterCard, setMicOnAfterCard] = useState(false); // Voice / Video card tapped → mic on
+  const freshStartRef = useRef(false); // a brand-new conversation (Ailana button / Start fresh), not a restore
+  const awaitingChannelRef = useRef(false);
+  useEffect(() => {
+    awaitingChannelRef.current = awaitingChannel;
+  }, [awaitingChannel]);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [roomName, setRoomName] = useState<string>("");
   const [isVideoReady, setIsVideoReady] = useState(false);
@@ -70,21 +103,112 @@ export default function FloatingCTA() {
   const [activeStage, setActiveStage] = useState<string>("1");
   const [borrowerProfile, setBorrowerProfile] = useState<any>(null);
   const [isAffordabilityPanelOpen, setIsAffordabilityPanelOpen] = useState<boolean>(false);
+  const [hasSubmittedAus, setHasSubmittedAus] = useState<boolean>(false);
   const [isOtpModalOpen, setIsOtpModalOpen] = useState<boolean>(false);
+  const [isContactConfirmVisible, setIsContactConfirmVisible] = useState<boolean>(false);
   const [panelClosedByUser, setPanelClosedByUser] = useState<boolean>(false);
   const isSubmittingAfterOtpRef = useRef<boolean>(false);
+
+  // ── Session Persistence ──
+  // hasRecoverableSession: shows the "Continue Session" banner when the user reopens the CTA
+  const [hasRecoverableSession, setHasRecoverableSession] = useState<boolean>(false);
+  const [recoverySnapshot, setRecoverySnapshot] = useState<AilanaSessionSnapshot | null>(null);
+  const [activeRestoreSnapshot, setActiveRestoreSnapshot] = useState<AilanaSessionSnapshot | null>(null);
+  const [restoredTranscript, setRestoredTranscript] = useState<ChatEntry[]>([]);
+  // Accumulates all live chat turns so they can be saved with each snapshot
+  const chatTranscriptRef = useRef<ChatEntry[]>([]);
+
+  // ── Stable Affordability Panel Program Selections (PUR, REF, HEL) ──
+  const apEligiblePrograms = useMemo<('conventional' | 'fha' | 'va' | 'usda')[]>(() => {
+    const progs: ('conventional' | 'fha' | 'va' | 'usda')[] = ['conventional', 'fha'];
+    const mr = borrowerProfile?.military_rural || borrowerProfile?.militaryRural;
+    if (mr === 'military' || mr === 'both') progs.push('va');
+    if (mr === 'rural' || mr === 'both') progs.push('usda');
+
+    const mortgageType = (
+      borrowerProfile?.current_mortgage_type ||
+      borrowerProfile?.currentMortgageType ||
+      borrowerProfile?.preferred_program ||
+      ''
+    ).toLowerCase();
+
+    if (mortgageType.includes('va') && !progs.includes('va')) progs.push('va');
+    if (mortgageType.includes('usda') && !progs.includes('usda')) progs.push('usda');
+    return progs;
+  }, [
+    borrowerProfile?.military_rural,
+    borrowerProfile?.militaryRural,
+    borrowerProfile?.current_mortgage_type,
+    borrowerProfile?.currentMortgageType,
+    borrowerProfile?.preferred_program,
+  ]);
+
+  const apDefaultProgram = useMemo<'conventional' | 'fha' | 'va' | 'usda'>(() => {
+    const mortgageType = (
+      borrowerProfile?.current_mortgage_type ||
+      borrowerProfile?.currentMortgageType ||
+      borrowerProfile?.preferred_program ||
+      ''
+    ).toLowerCase();
+
+    if (mortgageType.includes('fha')) return 'fha';
+    if (mortgageType.includes('va')) return 'va';
+    if (mortgageType.includes('usda')) return 'usda';
+    if (mortgageType.includes('conv')) return 'conventional';
+
+    const mr = borrowerProfile?.military_rural || borrowerProfile?.militaryRural;
+    if (mr === 'military' || mr === 'both') return 'va';
+    if (mr === 'rural' || mr === 'both') return 'usda';
+
+    // Credit score fallback for Purchase / general: scores under 620 route to FHA
+    const creditStr = String(borrowerProfile?.credit_range || borrowerProfile?.creditRange || borrowerProfile?.stated_credit_score || '');
+    const scoreMatch = creditStr.match(/\d+/);
+    if (scoreMatch) {
+      const scoreNum = parseInt(scoreMatch[0], 10);
+      if (scoreNum > 300 && scoreNum < 620) return 'fha';
+    }
+
+    return 'conventional';
+  }, [
+    borrowerProfile?.current_mortgage_type,
+    borrowerProfile?.currentMortgageType,
+    borrowerProfile?.preferred_program,
+    borrowerProfile?.military_rural,
+    borrowerProfile?.militaryRural,
+    borrowerProfile?.credit_range,
+    borrowerProfile?.creditRange,
+    borrowerProfile?.stated_credit_score,
+  ]);
 
   const [isFallbackMode, setIsFallbackMode] = useState(false);
   const [avatarFallbackReason, setAvatarFallbackReason] = useState<"capacity" | "failed" | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<string>("");
   const [isOffline, setIsOffline] = useState(false);
   const [showEndCallConfirm, setShowEndCallConfirm] = useState(false);
-  const [showLoanOfficerConfirm, setShowLoanOfficerConfirm] = useState(false);
   const [showInactivityPrompt, setShowInactivityPrompt] = useState(false);
   const [inactivityCountdown, setInactivityCountdown] = useState(10);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLoanOfficerComingSoon, setShowLoanOfficerComingSoon] =
     useState(false);
+
+  // --- Loan Officer zip routing + early-alert ---
+  const [loanOfficerZip, setLoanOfficerZip] = useState<string>("");
+  const [loanOfficerCity, setLoanOfficerCity] = useState<string>("");
+  const [zipDetecting, setZipDetecting] = useState(false);
+  const [zipAutoFailed, setZipAutoFailed] = useState(false);
+  const [zipError, setZipError] = useState<string | null>(null);
+  const [zipChecking, setZipChecking] = useState(false);
+  const [zipStatus, setZipStatus] = useState<{ ok: boolean; state: string | null; count: number; location: string | null } | null>(null);
+  const [mloUnsupported, setMloUnsupported] = useState(false);
+  const [showCalendarScheduler, setShowCalendarScheduler] = useState(false);
+  const [scheduleQueue, setScheduleQueue] = useState<{ queueName: string | null; queueNumber: string | null } | null>(null);
+  const [showScheduleNotice, setShowScheduleNotice] = useState(false);
+  const [mloAvailabilityChecking, setMloAvailabilityChecking] = useState(false);
+  const [conversationalScheduling, setConversationalScheduling] = useState(false);
+
+  const autoDetectedZipRef = useRef<string>("");
+  const lastManualZipAlertRef = useRef<string>("");
+  const zipWasManuallyEditedRef = useRef<boolean>(false);
   const introVideoRef = useRef<HTMLVideoElement>(null);
   const connectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -141,6 +265,7 @@ export default function FloatingCTA() {
   const participantIdentityRef = useRef<string | null>(null);
   // Track current phase in a ref so async callbacks (fetchToken) always read the latest value
   const flowPhaseRef = useRef<FlowPhase>("idle");
+  const pendingRestoreRef = useRef<AilanaSessionSnapshot | null>(null);
 
   const [mloClosingCountdown, setMloClosingCountdown] = useState<number | null>(
     null
@@ -150,6 +275,11 @@ export default function FloatingCTA() {
   const [mloParticipantName, setMloParticipantName] = useState<string | null>(null);
   const [mloCallSeconds, setMloCallSeconds] = useState(0);
   const hasMloJoinedRef = useRef(false);
+  const unavailableQueueDisplay = parseLoanOfficerQueueDisplay(
+    scheduleQueue?.queueNumber
+      ? `${scheduleQueue.queueName || "Assigned Loan Officer Queue"} (${scheduleQueue.queueNumber})`
+      : scheduleQueue?.queueName || null,
+  );
 
   useEffect(() => {
     if (mloParticipantJoined) {
@@ -170,6 +300,180 @@ export default function FloatingCTA() {
     if (name) {
       setMloParticipantName(name);
     }
+  }, []);
+
+  // SIP transfer couldn't be routed (zip not served / no agent) — surface a
+  // clear error instead of leaving the caller stuck on the queue screen.
+  const handleMloFailure = useCallback((reason: string) => {
+    console.warn(`[ui-loan-officer]: MLO transfer failed (${reason}).`);
+    setMloParticipantJoined(false);
+    hasMloJoinedRef.current = false;
+    const isSchedulingRecovery =
+      reason === "no_agent_available" ||
+      reason === "queue_timeout" ||
+      reason === "transfer_failed";
+    if (isSchedulingRecovery) {
+      // Backend restored the same avatar and started voice-first scheduling.
+      // This is an expected business flow, not an avatar/provider failure.
+      setMloUnsupported(false);
+      setConversationalScheduling(true);
+      setPendingMode("video");
+      setFlowPhase("live");
+      flowPhaseRef.current = "live";
+      setIsOpen(true);
+      setShowEndCallConfirm(false);
+      setIsFallbackMode(false);
+      setAvatarFallbackReason(null);
+      setConnectionStatus(
+        reason === "no_agent_available"
+          ? "No Loan Officer is currently available. Ailana can schedule a callback now."
+          : "No Loan Officer answered. Ailana can schedule a callback now."
+      );
+      setTimeout(() => setConnectionStatus(""), 6000);
+      return;
+    } else {
+      setPendingMode("loan-officer");
+      setMloUnsupported(true);
+    }
+    setConnectionStatus(
+      reason === "unsupported_area"
+        ? "We don't currently have a Loan Officer available for your area. Please try again shortly."
+        : reason === "sip_forbidden"
+          ? "The Loan Officer phone system rejected the call. The avatar session has ended."
+          : "We couldn't connect you with a Loan Officer. The avatar session has ended."
+    );
+    setTimeout(() => setConnectionStatus(""), 7000);
+  }, []);
+
+  const detectZip = async (): Promise<string> => {
+    zipWasManuallyEditedRef.current = false;
+    setZipDetecting(true);
+    setZipAutoFailed(false);
+    setZipError(null);
+    setLoanOfficerZip("");
+    setLoanOfficerCity("");
+    let gotZip = false;
+    let chosenZip = "";
+
+    const setCityLabel = (city: string, state: string) => {
+      const label = city ? (state ? `${city}, ${state}` : city) : state || "";
+      if (label) setLoanOfficerCity(label);
+    };
+    const setZipIfValid = (zipRaw: string) => {
+      const zip = String(zipRaw || "").replace(/\D/g, "").slice(0, 5);
+      if (/^\d{5}$/.test(zip)) {
+        setLoanOfficerZip(zip);
+        gotZip = true;
+        return true;
+      }
+      return false;
+    };
+
+    const fetchJson = async (url: string, ms: number, opts?: RequestInit) => {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const r = await fetch(url, { ...(opts || {}), signal: ctrl.signal });
+        clearTimeout(to);
+        return await r.json();
+      } catch {
+        clearTimeout(to);
+        return null;
+      }
+    };
+
+    const backendUrl =
+      process.env.NEXT_PUBLIC_BACKEND_URL ||
+      (process.env.NODE_ENV === "development"
+        ? "http://localhost:3001"
+        : "https://lab-be.convergentai.tech");
+
+    const ipProviders: Array<() => Promise<{ zip: string; city: string; state: string } | null>> = [
+      async () => {
+        const d = await fetchJson(`${backendUrl}/api/detect-zip`, 6000);
+        return d?.ok ? { zip: d.zip, city: d.city || "", state: d.region || "" } : null;
+      },
+      async () => {
+        const d = await fetchJson("https://ipwho.is/", 6000);
+        return d && d.success !== false
+          ? { zip: d.postal || "", city: d.city || "", state: d.region || "" }
+          : null;
+      },
+    ];
+
+    try {
+      let chosen: { zip: string; city: string; state: string } | null = null;
+      try {
+        chosen = await Promise.any(
+          ipProviders.map(async (fn) => {
+            const result = await fn();
+            const zip = String(result?.zip || "").replace(/\D/g, "").slice(0, 5);
+            if (!result || !/^\d{5}$/.test(zip)) throw new Error("no_valid_zip");
+            return { ...result, zip };
+          })
+        );
+      } catch {
+        chosen = null;
+      }
+      if (chosen) setCityLabel(chosen.city, chosen.state);
+      if (chosen) {
+        setZipIfValid(chosen.zip);
+        chosenZip = String(chosen.zip || "").replace(/\D/g, "").slice(0, 5);
+        autoDetectedZipRef.current = chosenZip;
+      }
+      if (!gotZip) setZipAutoFailed(true);
+    } finally {
+      setZipDetecting(false);
+    }
+    return chosenZip;
+  };
+
+  const fireEarlyQueueAlert = async (zipArg?: string): Promise<boolean> => {
+    try {
+      const zip = (zipArg ?? loanOfficerZip ?? "").replace(/\D/g, "").slice(0, 5);
+      if (!/^\d{5}$/.test(zip)) return false;
+      const backendUrl =
+        process.env.NEXT_PUBLIC_BACKEND_URL ||
+        (process.env.NODE_ENV === "development"
+          ? "http://localhost:3001"
+          : "https://lab-be.convergentai.tech");
+      const response = await fetch(`${backendUrl}/api/early-alert`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zip: zip || "" }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const fireManualZipAlert = async (zip: string): Promise<boolean> => {
+    try {
+      const backendUrl =
+        process.env.NEXT_PUBLIC_BACKEND_URL ||
+        (process.env.NODE_ENV === "development"
+          ? "http://localhost:3001"
+          : "https://lab-be.convergentai.tech");
+      const response = await fetch(`${backendUrl}/api/early-alert`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zip, alertType: "manual_zip_change" }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  // Auto-detect property zip on initial mount and send early alert
+  useEffect(() => {
+    void (async () => {
+      const detected = await detectZip();
+      if (detected) {
+        void fireEarlyQueueAlert(detected);
+      }
+    })();
   }, []);
 
   useEffect(() => {
@@ -195,7 +499,11 @@ export default function FloatingCTA() {
     return () => clearTimeout(timer);
   }, [mloClosingCountdown]);
 
-  const fetchToken = async (mode?: PendingMode, forceNewRoom = false) => {
+  const fetchToken = async (
+    mode?: PendingMode,
+    forceNewRoom = false,
+    roomOverride?: string
+  ) => {
     // Prevent concurrent duplicate calls (e.g. compliance agree + mode button)
     if (isFetchingRef.current) return;
     isFetchingRef.current = true;
@@ -228,11 +536,11 @@ export default function FloatingCTA() {
 
       const urlRoom = searchParams.get("room");
       const activeMode = mode ?? pendingMode;
+      const effectiveRoom = roomOverride || (!forceNewRoom ? roomName : null);
       const generatedRoomName =
         urlRoom ||
-        (!forceNewRoom && roomName
-          ? roomName
-          : `room-${Math.random().toString(36).substring(2, 11)}`);
+        effectiveRoom ||
+        `room-${Math.random().toString(36).substring(2, 11)}`;
 
       if (!roomName || roomName !== generatedRoomName) {
         setRoomName(generatedRoomName);
@@ -253,7 +561,10 @@ export default function FloatingCTA() {
         body: JSON.stringify({
           roomName: generatedRoomName,
           participantName: participantIdentityRef.current,
-          metadata: JSON.stringify({ mode: activeMode }),
+          metadata: JSON.stringify({
+            mode: activeMode,
+            isRestore: Boolean(pendingRestoreRef.current),
+          }),
           mode: activeMode,
         }),
       });
@@ -278,6 +589,15 @@ export default function FloatingCTA() {
       }
 
       tokenFetchedAtRef.current = Date.now();
+      // Section 0: only a brand-new conversation shows the channel cards (never a restore or a retry).
+      if (data.section0?.enabled) {
+        setSection0Ui({ lender: data.section0.lender ?? null });
+        setAwaitingChannel(freshStartRef.current && activeMode !== "loan-officer");
+      } else {
+        setSection0Ui(null);
+        setAwaitingChannel(false);
+      }
+      freshStartRef.current = false;
       setToken(data.token);
       setLkUrl(data.serverUrl);
 
@@ -295,6 +615,7 @@ export default function FloatingCTA() {
         clearTimeout(connectionTimeoutRef.current);
         connectionTimeoutRef.current = null;
       }
+      stopConnectingSound();
       console.error("Error connecting to LiveKit:", err);
       setFlowPhase("error");
       flowPhaseRef.current = "error";
@@ -305,11 +626,47 @@ export default function FloatingCTA() {
     }
   };
 
-  const confirmLoanOfficerTransfer = () => {
-    setShowLoanOfficerConfirm(false);
+
+  const confirmLoanOfficerTransfer = async () => {
+    const zip = (loanOfficerZip || "").trim();
+    if (!/^\d{5}$/.test(zip)) {
+      setZipError("Please enter a valid 5-digit zip code.");
+      return;
+    }
+    if (!zipStatus?.ok) {
+      setZipError("We don't serve this area yet.");
+      return;
+    }
+    setMloAvailabilityChecking(true);
+    try {
+      const backendUrl =
+        process.env.NEXT_PUBLIC_BACKEND_URL ||
+        (process.env.NODE_ENV === "development"
+          ? "http://localhost:3001"
+          : "https://lab-be.convergentai.tech");
+      const response = await fetch(
+        `${backendUrl}/api/mlo-availability?zip=${encodeURIComponent(zip)}`,
+        { cache: "no-store" },
+      );
+      const availability = await response.json().catch(() => ({}));
+      if (!response.ok || !availability.available) {
+        setScheduleQueue({
+          queueName: typeof availability.queueName === "string" ? availability.queueName : null,
+          queueNumber: availability.queueNumber ? String(availability.queueNumber) : null,
+        });
+        // Continue into the existing room. The backend performs the
+        // authoritative ESL check and starts conversational scheduling.
+      }
+    } catch {
+      // A browser-side precheck failure must not bypass backend ESL handling.
+    } finally {
+      setMloAvailabilityChecking(false);
+    }
     const mode = "loan-officer";
     setIsOpen(true);
     setPendingMode(mode);
+    setIsAffordabilityPanelOpen(false);
+    setPanelClosedByUser(true);
     if (!hasAgreed) {
       console.log(
         `[ui-loan-officer]: 📝 User hasn't agreed to terms yet. Showing compliance gate.`
@@ -340,10 +697,12 @@ export default function FloatingCTA() {
   const handleAIAction = (mode: PendingMode) => {
     if (mode === "loan-officer") {
       console.log(
-        `[ui-loan-officer]: 🔘 User clicked 'Loan Officer' button. Current mode: ${pendingMode}, flowPhase: ${flowPhase}`
+        `[ui-loan-officer]: 🔘 Loan Officer transfer triggered. Current mode: ${pendingMode}, flowPhase: ${flowPhase}`
       );
       if (pendingMode !== "loan-officer") {
-        setShowLoanOfficerConfirm(true);
+        // Skip modal — transfer directly to the Loan Officer channel
+        console.log("[ui-loan-officer]: ⚡ Auto-transferring to Loan Officer (no confirmation modal).");
+        confirmLoanOfficerTransfer();
         return;
       }
     }
@@ -375,6 +734,7 @@ export default function FloatingCTA() {
         else
           console.log(`[ui] Switching channel mode to ${mode} without reconnect.`);
         setPendingMode(mode);
+        saveSessionSnapshot({ mode });
         return;
       }
       if (mode === "loan-officer")
@@ -384,6 +744,7 @@ export default function FloatingCTA() {
 
       // Not connected — always fetch a fresh token + room for a new session.
       console.log("[ui] Fetching fresh token and room session.");
+      playConnectingSound();
       setToken(null);
       setLkUrl(null);
       setRoomName("");
@@ -405,9 +766,126 @@ export default function FloatingCTA() {
     // Left empty intentionally to prevent pre-fetch timeouts/expiration
   }, []);
 
+  // ── Session Persistence: mount-time setup ────────────────────────────────────
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    // 1. Clear localStorage if this is a page refresh (sessionStorage flag absent)
+    clearStaleOnRefresh();
+    // 2. Mark this tab as alive so future reconnects know it wasn't a refresh
+    markTabAlive();
+    // 3. Check for a recoverable session and surface the banner on next CTA open
+    if (isSessionRecoverable()) {
+      const snap = loadSession();
+      if (snap) {
+        setHasRecoverableSession(true);
+        setRecoverySnapshot(snap);
+      }
+    }
+    // 4. Clear session when the user closes the browser tab / window
+    const handleTabClose = () => clearSession();
+    window.addEventListener("beforeunload", handleTabClose);
+    return () => window.removeEventListener("beforeunload", handleTabClose);
+  }, []);
+
+  /**
+   * Build and persist a full session snapshot to localStorage.
+   * Called after every meaningful state change (stage update, AUS submit, etc.)
+   * Uses closure over current state — must be called inside a React event or effect.
+   */
+  const saveSessionSnapshot = useCallback((
+    overrides: Partial<{
+      stage: string;
+      profile: any;
+      flowPh: string;
+      mode: string;
+      panelOpen: boolean;
+      ausSubmitted: boolean;
+      panelClosed: boolean;
+    }> = {}
+  ) => {
+    const rn = roomName;
+    if (!rn) return; // Don't save until we have a room
+    // Section 0: nothing to resume before a channel card is tapped (no consent yet) — a refresh starts over.
+    if (awaitingChannelRef.current && !overrides.mode) return;
+    const snap: AilanaSessionSnapshot = {
+      sessionId: rn,
+      roomName: rn,
+      activeStage: overrides.stage ?? activeStage,
+      flowPhase: overrides.flowPh ?? (flowPhaseRef.current === "idle" ? "live" : flowPhaseRef.current),
+      pendingMode: overrides.mode ?? pendingMode,
+      borrowerProfile: overrides.profile !== undefined ? overrides.profile : borrowerProfile,
+      isAffordabilityPanelOpen: overrides.panelOpen ?? isAffordabilityPanelOpen,
+      hasSubmittedAus: overrides.ausSubmitted ?? hasSubmittedAus,
+      panelClosedByUser: overrides.panelClosed ?? panelClosedByUser,
+      chatTranscript: chatTranscriptRef.current,
+      timestamp: Date.now(),
+    };
+    saveSession(snap);
+  }, [roomName, activeStage, flowPhaseRef, pendingMode, borrowerProfile, isAffordabilityPanelOpen, hasSubmittedAus, panelClosedByUser]);
+
+  /**
+   * Restore a session snapshot: hydrate all UI state from the stored snapshot
+   * and reconnect to the same LiveKit room.
+   */
+  const restoreSessionSnapshot = useCallback((snap: AilanaSessionSnapshot) => {
+    console.log("[session-restore]: ♻️ Restoring session from localStorage", snap);
+    playConnectingSound();
+    setActiveStage(snap.activeStage);
+    setBorrowerProfile(snap.borrowerProfile);
+    setIsAffordabilityPanelOpen(snap.isAffordabilityPanelOpen);
+    setHasSubmittedAus(snap.hasSubmittedAus);
+    setPanelClosedByUser(snap.panelClosedByUser);
+    setRestoredTranscript(snap.chatTranscript || []);
+    chatTranscriptRef.current = snap.chatTranscript || [];
+    pendingRestoreRef.current = snap;
+    setActiveRestoreSnapshot(snap);
+    setHasRecoverableSession(false);
+    setRecoverySnapshot(null);
+
+    // Explicitly force-skip intro + compliance (user already completed these)
+    setHasAgreed(true);
+    setIsIntroComplete(true);
+    setComplianceChecked(true);
+    setIsIntroBlurring(false);
+
+    // Reset LiveKit connection flags for clean reconnect
+    setToken(null);
+    setLkUrl(null);
+    setIsLkConnected(false);
+    setIsAgentReady(false);
+    setIsVideoReady(false);
+    setIsOffline(false);
+    setConnectionStatus("Connection restored. Continuing your session…");
+    setFlowPhase("connecting");
+    flowPhaseRef.current = "connecting";
+
+    // If the session was left off in Loan Officer mode, force them back to Ailana.
+    // We cannot resume a SIP call, and they should speak to Ailana to continue their flow.
+    let mode = (snap.pendingMode as PendingMode) ?? "video";
+    if (mode === "loan-officer") {
+      mode = "video";
+    }
+    setPendingMode(mode);
+    setRoomName("");
+    setSessionKey((k) => k + 1);
+
+    setTimeout(() => {
+      fetchToken(mode, true);
+    }, 50);
+  }, []);
+
   // Centralised session reset — nukes all LiveKit / flow state so the
   // intro → compliance → live flow can replay cleanly.
+  // On closing or end call, it clears local storage and recovery state.
   const resetSession = () => {
+    // We intentionally DO NOT clearSession() here anymore, 
+    // so the user can resume if they simply closed/minimized the widget.
+    setHasRecoverableSession(false);
+    setRecoverySnapshot(null);
+    chatTranscriptRef.current = [];
+    setRestoredTranscript([]);
+
+    stopConnectingSound();
     setFlowPhase("idle");
     flowPhaseRef.current = "idle";
     setToken(null);
@@ -433,8 +911,37 @@ export default function FloatingCTA() {
     setMloCallSeconds(0);
     hasMloJoinedRef.current = false;
     setPanelClosedByUser(false);
+    setAwaitingChannel(false);
+    setMicOnAfterCard(false);
     // Bump key so LiveKitRoom remounts fresh on next open
     setSessionKey((k) => k + 1);
+  };
+
+  /** Explicitly wipes the saved session (Start Fresh / End Session button). */
+  const clearSessionAndReset = () => {
+    if ((window as any).lkPublishData) {
+      const payload = new TextEncoder().encode(JSON.stringify({ message: "SYSTEM_END_SESSION" }));
+      (window as any).lkPublishData(payload, { topic: "lk-chat", reliable: true }).catch(() => {});
+      console.log("[ui]: 🛑 Sent SYSTEM_END_SESSION to backend to explicitly terminate agent.");
+    }
+    clearSession();
+    setHasRecoverableSession(false);
+    setRecoverySnapshot(null);
+    setActiveRestoreSnapshot(null);
+    pendingRestoreRef.current = null;
+    chatTranscriptRef.current = [];
+    setRestoredTranscript([]);
+    setActiveStage("1");
+    setBorrowerProfile(null);
+    setIsAffordabilityPanelOpen(false);
+    setHasSubmittedAus(false);
+    setIsOtpModalOpen(false);
+    setIsContactConfirmVisible(false);
+    setPanelClosedByUser(false);
+    // Section 0: "Start fresh" is a new conversation → channel cards again (video stage behind them).
+    freshStartRef.current = true;
+    setMicOnAfterCard(false);
+    restartSession(section0Ui ? "video" : undefined);
   };
 
   // Full restart: tear down the broken connection and establish a fresh one.
@@ -481,6 +988,14 @@ export default function FloatingCTA() {
   useEffect(() => {
     if (isOpen) {
       hasOpenedRef.current = true;
+      // Re-check local storage when opening the widget in the same tab
+      if (isSessionRecoverable()) {
+        const snap = loadSession();
+        if (snap) {
+          setHasRecoverableSession(true);
+          setRecoverySnapshot(snap);
+        }
+      }
     } else if (!isOpen && hasOpenedRef.current) {
       resetSession();
       hasOpenedRef.current = false;
@@ -489,6 +1004,23 @@ export default function FloatingCTA() {
       // (the LiveKitRoom connects but no backend agent is running for it).
     }
   }, [isOpen]);
+
+  // Section 0 (S0-25): a channel card was tapped (consent already announced by the cards).
+  const handleChannelChosen = (mode: PendingMode) => {
+    setAwaitingChannel(false);
+    if (mode === "loan-officer") {
+      handleAIAction("loan-officer");
+      return;
+    }
+    if (mode === "video" || mode === "voice") setMicOnAfterCard(true);
+    setPendingMode(mode);
+    saveSessionSnapshot({ mode });
+  };
+
+  const handleTranscriptUpdate = useCallback((entries: ChatEntry[]) => {
+    chatTranscriptRef.current = entries;
+    saveSessionSnapshot({});
+  }, [saveSessionSnapshot]);
 
   // Browser network state guard: show a clear alert when connectivity drops.
   useEffect(() => {
@@ -508,13 +1040,19 @@ export default function FloatingCTA() {
     const handleOnline = () => {
       setIsOffline(false);
       if (flowPhaseRef.current === "error") {
-        // Connection was lost and is now back — auto-restart the session
-        // since the old LiveKit room / agent is dead anyway.
-        setConnectionStatus("Connection restored. Restarting session…");
-        // Small delay so the user sees the "restored" message briefly
-        setTimeout(() => {
-          restartSession();
-        }, 1200);
+        const savedSnap = loadSession();
+        if (savedSnap) {
+          console.log("[session-restore]: 🌐 Network back online — continuing session from snapshot:", savedSnap);
+          setConnectionStatus("Connection restored. Continuing your session…");
+          setTimeout(() => {
+            restoreSessionSnapshot(savedSnap);
+          }, 600);
+        } else {
+          setConnectionStatus("Connection restored. Restarting session…");
+          setTimeout(() => {
+            restartSession();
+          }, 1200);
+        }
       }
     };
 
@@ -686,7 +1224,11 @@ export default function FloatingCTA() {
     };
   }, [isOpen]);
 
-
+  useEffect(() => {
+    if (isAgentReady || flowPhase === "error" || flowPhase === "idle") {
+      stopConnectingSound();
+    }
+  }, [isAgentReady, flowPhase]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -721,11 +1263,13 @@ export default function FloatingCTA() {
           >
             <AnimatePresence mode="wait">
               <motion.div
-                key="main-stage"
+                layout
                 initial={{ scale: 1.05, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="relative w-[96vw] sm:w-[90vw] max-w-7xl h-[85dvh] sm:h-[92vh] min-h-0 sm:min-h-[500px] max-h-none sm:max-h-[960px] bg-[#0B0F19] rounded-2xl sm:rounded-3xl shadow-[0_8px_60px_rgba(0,180,216,0.25),0_0_0_1px_rgba(0,180,216,0.08)] flex flex-col overflow-hidden border border-white/20"
+                style={{ maxWidth: isAffordabilityPanelOpen ? '1800px' : '80rem' }}
+                transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                className="relative w-[96vw] sm:w-[90vw] h-[85dvh] sm:h-[92vh] min-h-0 sm:min-h-[500px] max-h-none sm:max-h-[960px] bg-[#0B0F19] rounded-2xl sm:rounded-3xl shadow-[0_8px_60px_rgba(0,180,216,0.25),0_0_0_1px_rgba(0,180,216,0.08)] flex flex-col overflow-hidden border border-white/20"
               >
                 {isOffline && (
                   <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[220] px-4 py-2 rounded-full bg-red-500/90 text-white text-xs font-bold tracking-wide border border-white/20 shadow-[0_8px_25px_rgba(239,68,68,0.35)]">
@@ -801,60 +1345,51 @@ export default function FloatingCTA() {
                     </div>
                   </div>
                 )}
-                {showLoanOfficerConfirm && (
-                  <div className="absolute inset-0 z-[240] flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+                <GoogleCalendarScheduler
+                  open={showCalendarScheduler}
+                  zipCode={loanOfficerZip}
+                  roomName={roomName}
+                  initialName={String(borrowerProfile?.legal_name || borrowerProfile?.borrower_name || "")}
+                  initialEmail={String(borrowerProfile?.contact_email || "")}
+                  initialPhone={String(borrowerProfile?.contact_mobile || "")}
+                  queueName={scheduleQueue?.queueName || undefined}
+                  queueNumber={scheduleQueue?.queueNumber || undefined}
+                  onClose={() => setShowCalendarScheduler(false)}
+                />
+                {showScheduleNotice && (
+                  <div className="absolute inset-0 z-[255] flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
                     <motion.div
                       initial={{ scale: 0.95, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.95, opacity: 0 }}
-                      className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#0A0D18]/95 p-6 md:p-8 shadow-[0_20px_50px_rgba(0,180,216,0.15)] backdrop-blur-xl"
+                      className="w-full max-w-lg rounded-3xl border border-amber-400/20 bg-[#0A0D18]/95 p-6 shadow-[0_20px_60px_rgba(245,158,11,0.12)]"
                     >
-                      <div className="flex flex-col items-center text-center">
-                        {/* Header Pulse Icon */}
-                        <div className="relative mb-6">
-                          <div className="absolute inset-0 rounded-full bg-[#00b4d8]/10 animate-pulse scale-125" />
-                          <div className="h-16 w-16 rounded-full border border-[#00b4d8]/30 bg-black/40 flex items-center justify-center backdrop-blur-md shadow-[0_0_20px_rgba(0,180,216,0.15)]">
-                            <Headset className="w-7 h-7 text-[#00b4d8]" />
-                          </div>
-                        </div>
-
-                        <h4 className="text-white text-xl font-bold tracking-tight">
-                          Connect with Loan Officer?
-                        </h4>
-
-                        <p className="text-gray-300 text-xs md:text-sm mt-4 leading-relaxed max-w-sm">
-                          You are about to transfer your call directly to a live human **Mortgage Loan Officer**.
-                        </p>
-
-                        {/* Alert Box */}
-                        <div className="w-full mt-5 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-left flex gap-3 items-start">
-                          <div className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                            <span className="text-xs font-bold font-sans">!</span>
-                          </div>
-                          <div>
-                            <h5 className="text-amber-400 text-xs font-bold">Important Notice</h5>
-                            <p className="text-gray-300 text-[11px] md:text-xs mt-1 leading-normal">
-                              Once transferred, Ailana (your AI guide) will hibernate and **you will not be able to return to the AI session** until you end this call.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
-                          <button
-                            onClick={() => setShowLoanOfficerConfirm(false)}
-                            className="w-full sm:w-auto px-6 py-2.5 rounded-xl border border-white/10 text-gray-300 text-xs md:text-sm font-semibold hover:bg-white/10 hover:text-white transition-all cursor-pointer whitespace-nowrap"
-                          >
-                            Stay with Ailana
-                          </button>
-                          <button
-                            onClick={confirmLoanOfficerTransfer}
-                            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00b4d8] to-[#023e8a] hover:from-[#00c5eb] hover:to-[#0353b3] text-white text-xs md:text-sm font-bold shadow-lg shadow-[#00b4d8]/20 transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
-                          >
-                            <span>Yes, Connect Officer</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 ring-1 ring-amber-400/25">
+                        <Clock className="h-7 w-7 text-amber-300" />
+                      </div>
+                      <h3 className="mt-5 text-center text-xl font-bold text-white">Live Loan Officer Unavailable</h3>
+                      <p className="mt-3 text-center text-sm leading-relaxed text-gray-300">
+                        The <span className="font-semibold text-white">{unavailableQueueDisplay.queueName}</span>
+                        {unavailableQueueDisplay.queueNumber && <> queue (<span className="font-mono text-white">{unavailableQueueDisplay.queueNumber}</span>)</>} currently has no available Loan Officers.
+                      </p>
+                      <p className="mt-2 text-center text-sm leading-relaxed text-gray-400">
+                        We can open the meeting scheduler so you can choose a convenient date and time to discuss your mortgage needs with a licensed Loan Officer.
+                      </p>
+                      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
+                        <button
+                          onClick={() => setShowScheduleNotice(false)}
+                          className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/5"
+                        >
+                          Stay with Ailana
+                        </button>
+                        <button
+                          onClick={() => {
+                            setShowScheduleNotice(false);
+                            setShowCalendarScheduler(true);
+                          }}
+                          className="rounded-xl bg-gradient-to-r from-[#00b4d8] to-[#0757ad] px-5 py-2.5 text-sm font-bold text-white"
+                        >
+                          Choose a Meeting Time
+                        </button>
                       </div>
                     </motion.div>
                   </div>
@@ -880,7 +1415,7 @@ export default function FloatingCTA() {
                     </div>
 
                     {/* Center: Mode Switcher + Separate Affordability Circle (live phase only) */}
-                    {flowPhase === "live" && isLkConnected && isAgentReady && (
+                    {flowPhase === "live" && isLkConnected && isAgentReady && !awaitingChannel && (
                       <div className="flex-1 flex items-center justify-center gap-2 sm:gap-3 min-w-0">
                         {/* 4 Mode Switcher Pill */}
                         <div className="flex items-center bg-white/5 rounded-full p-0.5 sm:p-1 border border-white/10 shadow-sm backdrop-blur-md">
@@ -979,7 +1514,13 @@ export default function FloatingCTA() {
                             <button
                               type="button"
                               disabled={!isAffordabilityAvailable}
-                              onClick={() => setIsAffordabilityPanelOpen((prev) => !prev)}
+                              onClick={() => {
+                                setIsAffordabilityPanelOpen((prev) => {
+                                  const next = !prev;
+                                  setPanelClosedByUser(!next);
+                                  return next;
+                                });
+                              }}
                               title={
                                 isAffordabilityAvailable
                                   ? (isAffordabilityPanelOpen ? "Close Affordability Summary" : "Open Affordability Summary")
@@ -1011,8 +1552,18 @@ export default function FloatingCTA() {
                     </div>
                   </div>
 
-                  {/* ── Main Content ── */}
-                  <div className="flex-1 min-h-0 relative w-full flex flex-col items-center justify-center overflow-hidden bg-transparent">
+                  {/* ── Main Content — split row when affordability panel is open ── */}
+                  <div className="flex-1 min-h-0 relative flex flex-col lg:flex-row overflow-hidden bg-transparent">
+                    {/* ── LEFT column: Ailana session (shrinks when panel is open) ── */}
+                    <motion.div
+                      layout
+                      className={`relative flex flex-col items-center justify-center min-h-0 shrink-0 order-1 ${
+                        isAffordabilityPanelOpen
+                          ? 'w-full h-1/2 lg:flex-1 lg:min-w-0 lg:h-full'
+                          : 'w-full h-full'
+                      }`}
+                      transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                    >
                     <AnimatePresence>
                       {flowPhase === "idle" && (
                         <motion.div
@@ -1020,36 +1571,53 @@ export default function FloatingCTA() {
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="flex flex-col items-center justify-center"
+                          className="flex flex-col items-center justify-center w-full px-4"
                         >
-                          <motion.div
-                            animate={{
-                              y: [0, -8, 0],
-                              rotate: [0, 0, -15, 15, -10, 10, 0, 0],
-                            }}
-                            transition={{
-                              duration: 4,
-                              repeat: Infinity,
-                              ease: "easeInOut",
-                            }}
-                            className="origin-bottom relative z-10 w-32 h-32 md:w-44 md:h-44 mb-8 rounded-full overflow-hidden border-[6px] md:border-8 border-[#0B0F19] shadow-[0_0_40px_rgba(0,180,216,0.3)]"
-                          >
-                            <Image
-                              src={friendlyAvatar}
-                              alt="AI Assistant"
-                              fill
-                              sizes="(max-width: 768px) 128px, 176px"
-                              className="object-cover"
-                            />
-                          </motion.div>
-                          <button
-                            onClick={() => { }}
-                            className="relative z-10 bg-[#0B0F19]/80 backdrop-blur-sm px-6 md:px-8 py-3 md:py-4 rounded-2xl shadow-lg border border-white/10 transform -translate-y-4 max-w-[280px] md:max-w-sm text-center cursor-pointer hover:bg-white/5 transition-colors"
-                          >
-                            <p className="text-gray-200 font-medium text-sm md:text-lg">
-                              Get instant answers to your mortgage questions...
-                            </p>
-                          </button>
+                          {/* Session Recovery Banner — shown when a saved session exists */}
+                          {hasRecoverableSession && recoverySnapshot ? (
+                            <div className="w-full max-w-sm">
+                              <SessionRecoveryBanner
+                                snapshot={recoverySnapshot}
+                                onContinue={() => {
+                                  restoreSessionSnapshot(recoverySnapshot);
+                                }}
+                                onStartFresh={() => {
+                                  clearSessionAndReset();
+                                }}
+                              />
+                            </div>
+                          ) : (
+                            <>
+                              <motion.div
+                                animate={{
+                                  y: [0, -8, 0],
+                                  rotate: [0, 0, -15, 15, -10, 10, 0, 0],
+                                }}
+                                transition={{
+                                  duration: 4,
+                                  repeat: Infinity,
+                                  ease: "easeInOut",
+                                }}
+                                className="origin-bottom relative z-10 w-32 h-32 md:w-44 md:h-44 mb-8 rounded-full overflow-hidden border-[6px] md:border-8 border-[#0B0F19] shadow-[0_0_40px_rgba(0,180,216,0.3)]"
+                              >
+                                <Image
+                                  src={friendlyAvatar}
+                                  alt="AI Assistant"
+                                  fill
+                                  sizes="(max-width: 768px) 128px, 176px"
+                                  className="object-cover"
+                                />
+                              </motion.div>
+                              <button
+                                onClick={() => { }}
+                                className="relative z-10 bg-[#0B0F19]/80 backdrop-blur-sm px-6 md:px-8 py-3 md:py-4 rounded-2xl shadow-lg border border-white/10 transform -translate-y-4 max-w-[280px] md:max-w-sm text-center cursor-pointer hover:bg-white/5 transition-colors"
+                              >
+                                <p className="text-gray-200 font-medium text-sm md:text-lg">
+                                  Get instant answers to your mortgage questions...
+                                </p>
+                              </button>
+                            </>
+                          )}
                         </motion.div>
                       )}
 
@@ -1158,10 +1726,20 @@ export default function FloatingCTA() {
                             <LiveKitRoom
                               key={`${sessionKey}-${roomName}`}
                               video={false}
-                              audio={{
-                                noiseSuppression: true,
+                              audio={awaitingChannel ? false : {
+                                // noiseSuppression is handled server-side by LiveKit BVC (BackgroundVoiceCancellation)
+                                // wired into every session.start() call in agent.ts.
+                                // Keeping it on client-side simultaneously causes double-processing artifacts.
+                                noiseSuppression: false,
                                 echoCancellation: true,
                                 autoGainControl: true,
+                              }}
+                              options={{
+                                audioCaptureDefaults: {
+                                  echoCancellation: true,
+                                  noiseSuppression: false,
+                                  autoGainControl: true,
+                                },
                               }}
                               token={token || ""}
                               serverUrl={lkUrl || ""}
@@ -1202,12 +1780,28 @@ export default function FloatingCTA() {
                                   setActiveStage(stage);
                                   if (profile) setBorrowerProfile(profile);
 
-                                  // Open affordability panel ONLY when stage is 2.5, rendered is true, and user hasn't closed or submitted it
-                                  const isPanelClosed = panelClosedByUser || (profile as any)?.affordability_panel_closed || Boolean(profile?.aus_status);
-                                  if (stage === "2.5" && profile?.affordability_panel_rendered && !isPanelClosed) {
+                                  // Auto-OPEN the panel at Stage 2.5 — only if not already submitted and not closed by user
+                                  const isAusSubmitted = Boolean(
+                                    hasSubmittedAus ||
+                                    profile?.affordability_submitted ||
+                                    profile?.affordability_aus_status ||
+                                    profile?.aus_status
+                                  );
+
+                                  if (
+                                    stage === "2.5" &&
+                                    pendingMode !== "loan-officer" &&
+                                    profile?.affordability_panel_rendered &&
+                                    !(profile as any)?.affordability_panel_closed &&
+                                    !panelClosedByUser &&
+                                    !isAusSubmitted
+                                  ) {
                                     setIsAffordabilityPanelOpen(true);
-                                  } else {
+                                  }
+                                  // Auto-close when transferring to MLO, in stage 5, or after AUS submission completes
+                                  if ((isAusSubmitted || stage === "5" || pendingMode === "loan-officer") && isAffordabilityPanelOpen) {
                                     setIsAffordabilityPanelOpen(false);
+                                    setPanelClosedByUser(true);
                                   }
 
                                   // Open OTP modal ONLY when:
@@ -1216,6 +1810,17 @@ export default function FloatingCTA() {
                                   // 3. otp_sent=true OR current_pending_field='otp_verification'
                                   const otpAlreadyVerified = profile?.otp_verified || profile?.session_login_complete;
                                   const hasBothContacts = Boolean(profile?.contact_email && profile?.contact_mobile);
+
+                                  // Show contact confirmation card (keeps card visible during confirmation and field correction for real-time updates)
+                                  const isContactConfirmActive =
+                                    profile?.current_pending_field === 'contact_confirm_display' ||
+                                    profile?.current_pending_field === 'contact_confirm_correction';
+                                  if (isContactConfirmActive && !otpAlreadyVerified) {
+                                    setIsContactConfirmVisible(true);
+                                  } else {
+                                    setIsContactConfirmVisible(false);
+                                  }
+
                                   if (!otpAlreadyVerified && hasBothContacts) {
                                     if (
                                       profile?.otp_sent === true ||
@@ -1224,49 +1829,73 @@ export default function FloatingCTA() {
                                       setIsOtpModalOpen(true);
                                     }
                                   }
+
+                                  // Persist the updated state to localStorage on every stage update
+                                  // Use setTimeout(0) so state setters above have flushed before we read them
+                                  setTimeout(() => {
+                                    saveSessionSnapshot({ stage, profile: profile ?? undefined });
+                                  }, 0);
+                                }}
+                                onTriggerMloTransfer={() => {
+                                  console.log("[ui-stage]: 📞 Voice-triggered automatic Loan Officer handoff — showing confirmation popup!");
+                                  handleAIAction("loan-officer");
                                 }}
                               />
-                              <AffordabilityModal
-                                isOpen={isAffordabilityPanelOpen}
-                                onClose={() => {
-                                  setIsAffordabilityPanelOpen(false);
-                                  setPanelClosedByUser(true);
-                                }}
-                                mode={borrowerProfile?.affordability_mode ?? 'verified'}
-                                borrowerProfile={borrowerProfile}
-                                onUpgrade={async () => {
-                                  setIsAffordabilityPanelOpen(false);
-                                  setPanelClosedByUser(true);
-                                  if ((window as any).lkPublishData) {
+                              {/* AffordabilityModal removed — panel is now inline split-screen */}
+                              <ContactConfirmCard
+                                isVisible={isContactConfirmVisible}
+                                isDiscreteMode={pendingMode === 'avatar-chat'}
+                                fullName={
+                                  borrowerProfile?.contact_name ||
+                                  borrowerProfile?.borrowerName ||
+                                  borrowerProfile?.legal_name ||
+                                  [
+                                    (borrowerProfile as any)?.contact_first_name || (borrowerProfile as any)?.contactFirstName,
+                                    (borrowerProfile as any)?.contact_last_name || (borrowerProfile as any)?.contactLastName,
+                                  ].filter(Boolean).join(' ') ||
+                                  ''
+                                }
+                                email={borrowerProfile?.contact_email}
+                                mobile={borrowerProfile?.contact_mobile}
+                                onConfirm={async () => {
+                                  setIsContactConfirmVisible(false);
+                                  console.log('[ui-contact-confirm]: Confirmed — sending contact_info_confirmed to backend.');
+                                  try {
                                     const encoder = new TextEncoder();
-                                    const payload = encoder.encode(JSON.stringify({
-                                      message: 'SYSTEM_STAGE_UPDATE_UPGRADE'
-                                    }));
-                                    await (window as any).lkPublishData(payload, {
-                                      topic: "lk-chat",
-                                      reliable: true,
-                                    });
+                                    const payload = encoder.encode(JSON.stringify({ type: 'contact_info_confirmed' }));
+                                    if ((window as any).lkPublishData) {
+                                      await (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });
+                                    }
+                                  } catch (err) {
+                                    console.warn('[ui-contact-confirm]: Failed to send confirmation:', err);
                                   }
                                 }}
-                                onSubmitSuccess={async (status) => {
-                                  // Close panel on submit click
-                                  setIsAffordabilityPanelOpen(false);
-                                  setPanelClosedByUser(true);
-
-                                  console.log('[ui-affordability]: Submitted AUS status:', status);
+                                onCorrect={async () => {
+                                  console.log('[ui-contact-confirm]: Correction requested — sending contact_info_needs_correction.');
+                                  try {
+                                    const encoder = new TextEncoder();
+                                    const payload = encoder.encode(JSON.stringify({ type: 'contact_info_needs_correction' }));
+                                    if ((window as any).lkPublishData) {
+                                      await (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });
+                                    }
+                                  } catch (err) {
+                                    console.warn('[ui-contact-confirm]: Failed to send correction signal:', err);
+                                  }
+                                }}
+                                onFieldCorrect={async (field, newValue) => {
+                                  console.log(`[ui-contact-confirm]: Field correction: ${field} = ${newValue}`);
                                   try {
                                     const encoder = new TextEncoder();
                                     const payload = encoder.encode(JSON.stringify({
-                                      message: `SYSTEM_AUS_SUBMITTED:${status}`
+                                      type: 'contact_ui_field_correction',
+                                      field,
+                                      value: newValue,
                                     }));
                                     if ((window as any).lkPublishData) {
-                                      await (window as any).lkPublishData(payload, {
-                                        topic: "lk-chat",
-                                        reliable: true,
-                                      });
+                                      await (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });
                                     }
                                   } catch (err) {
-                                    console.warn("[ui]: Failed to publish AUS submission event:", err);
+                                    console.warn('[ui-contact-confirm]: Failed to send field correction:', err);
                                   }
                                 }}
                               />
@@ -1274,6 +1903,8 @@ export default function FloatingCTA() {
                                 isOpen={isOtpModalOpen}
                                 onClose={() => setIsOtpModalOpen(false)}
                                 targetDestination={borrowerProfile?.contact_mobile || borrowerProfile?.contact_email || 'your phone'}
+                                contactEmail={borrowerProfile?.contact_email}
+                                contactMobile={borrowerProfile?.contact_mobile}
                                 onVerifySuccess={async (code) => {
                                   setIsOtpModalOpen(false);
                                   console.log('[ui-otp]: OTP Verified with code:', code);
@@ -1295,6 +1926,13 @@ export default function FloatingCTA() {
                                       isSubmittingAfterOtpRef.current = false;
                                       setIsAffordabilityPanelOpen(false);
                                       setPanelClosedByUser(true);
+                                      const startPayload = encoder.encode(JSON.stringify({ message: 'SYSTEM_AUS_SUBMIT_STARTED' }));
+                                      if ((window as any).lkPublishData) {
+                                        await (window as any).lkPublishData(startPayload, {
+                                          topic: "lk-chat",
+                                          reliable: true,
+                                        });
+                                      }
                                       const submitPayload = encoder.encode(JSON.stringify({
                                         message: `SYSTEM_AUS_SUBMITTED:approve_eligible`
                                       }));
@@ -1310,13 +1948,31 @@ export default function FloatingCTA() {
                                   }
                                 }}
                               />
+                              <ChatTranscriptRecorder
+                                initialTranscript={restoredTranscript}
+                                onTranscriptUpdate={handleTranscriptUpdate}
+                              />
                               <MloDetector onMloStatusChange={handleMloStatusChange} />
-                              <MediaGuard mode={pendingMode} />
+                              <MloFailureListener onFailure={handleMloFailure} />
+                              <MediaGuard
+                                mode={pendingMode}
+                                loanOfficerConnected={mloParticipantJoined}
+                                conversationalScheduling={conversationalScheduling}
+                                micOnAfterCard={micOnAfterCard}
+                              />
                               <ActivityTracker />
                               <NetworkQualityBanner />
                               <ChannelStartTrigger
                                 isLivePhase={flowPhase === "live"}
                                 mode={pendingMode}
+                                awaitingChannel={awaitingChannel}
+                                zip={loanOfficerZip}
+                                restoreSnapshot={activeRestoreSnapshot}
+                                onRestoreSent={() => {
+                                  console.log("[session-restore]: ✅ SYSTEM_RESTORE_STATE sent. Clearing active snapshot.");
+                                  setActiveRestoreSnapshot(null);
+                                  pendingRestoreRef.current = null;
+                                }}
                               />
 
                               {/* Fallback Notification Overlay — shown only for capacity limits or connection failures */}
@@ -1376,16 +2032,20 @@ export default function FloatingCTA() {
                                             {formatTime(recordingSeconds)}
                                           </span>
                                         </div>
+                                        {/* Network strength signal bars */}
+                                        <div className="flex items-center bg-black/50 backdrop-blur-md px-2 py-1.5 rounded-full border border-white/10">
+                                          <NetworkStrengthBars />
+                                        </div>
                                       </div>
                                     )}
 
                                     {/* Contextual help overlay */}
-                                    {isLkConnected && isAgentReady && (
+                                    {isLkConnected && isAgentReady && pendingMode !== "loan-officer" && (
                                       <ContextualHelp />
                                     )}
 
                                     {/* Suggested commands cycling text */}
-                                    {isLkConnected && isAgentReady && (
+                                    {isLkConnected && isAgentReady && pendingMode !== "loan-officer" && (
                                       <SuggestedCommands />
                                     )}
 
@@ -1416,17 +2076,29 @@ export default function FloatingCTA() {
                                     </div>
 
                                     {/* Real-time transcript subtitles */}
-                                    {isLkConnected && isAgentReady && (
+                                    {isLkConnected && isAgentReady && pendingMode !== "loan-officer" && (
                                       <TranscriptOverlay />
                                     )}
 
-                                    {/* Custom Controls */}
-                                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-50">
-                                      <RoomControls
-                                        onEnd={requestEndCall}
-                                        mode={pendingMode}
-                                      />
-                                    </div>
+                                    {/* Section 0 first screen: channel cards + consent line (mic off until a tap) */}
+                                    <AnimatePresence>
+                                      {awaitingChannel && isLkConnected && isAgentReady && (
+                                        <ChannelCards
+                                          lender={section0Ui?.lender ?? null}
+                                          onChosen={handleChannelChosen}
+                                        />
+                                      )}
+                                    </AnimatePresence>
+
+                                    {/* Custom Controls (hidden on the card screen — the mic must stay off until a tap) */}
+                                    {!awaitingChannel && (
+                                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-50">
+                                        <RoomControls
+                                          onEnd={requestEndCall}
+                                          mode={pendingMode}
+                                        />
+                                      </div>
+                                    )}
                                   </div>
 
                                   {/* Right: Chat Panel — always mounted so useChat() & transcripts survive channel switches.
@@ -1441,12 +2113,23 @@ export default function FloatingCTA() {
                                     }}
                                   >
                                     <InRoomChatPanel
+                                      section0={!!section0Ui}
                                       isActive={pendingMode === "avatar-chat"}
+                                      onTriggerLoanOfficer={() => handleAIAction("loan-officer")}
+                                      initialTranscript={restoredTranscript.length > 0 ? restoredTranscript : undefined}
+                                      onNewMessage={(entry) => {
+                                        chatTranscriptRef.current = [...chatTranscriptRef.current, entry];
+                                        // Persist updated transcript with current state
+                                        saveSessionSnapshot({});
+                                      }}
                                     />
                                   </div>
                                 </div>
 
-                                {/* Trust Footer */}
+                                {/* Trust Footer — Section 0 footer with the flag on, the demo footer otherwise */}
+                                {section0Ui ? (
+                                  <Section0Footer lender={section0Ui.lender} showOtherWays={!awaitingChannel} />
+                                ) : (
                                 <div className="shrink-0 px-3 py-1.5 md:py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[9px] sm:text-[10px] md:text-xs text-gray-400 bg-[#07090f] border-t border-white/15">
                                   <span className="flex items-center gap-1">
                                     <Lock className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-emerald-400" />
@@ -1464,6 +2147,7 @@ export default function FloatingCTA() {
                                     AI-Powered. Human-Focused. 24/7.
                                   </span>
                                 </div>
+                                )}
                               </div>
 
                               <RoomAudioRenderer />
@@ -1491,12 +2175,19 @@ export default function FloatingCTA() {
                             "We're having trouble reaching our AI services. Please check your connection and try again."}
                         </p>
                         <button
-                          onClick={() => restartSession()}
+                          onClick={() => {
+                            const saved = loadSession();
+                            if (saved) {
+                              restoreSessionSnapshot(saved);
+                            } else {
+                              restartSession();
+                            }
+                          }}
                           disabled={isOffline}
                           className="flex items-center gap-2 bg-white text-black px-8 py-3 rounded-xl font-bold hover:bg-[#00b4d8] hover:text-white transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <RefreshCw className="h-4 w-4" />
-                          {isOffline ? "Waiting for Internet..." : "Start New Session"}
+                          {isOffline ? "Waiting for Internet..." : loadSession() ? "Continue Session" : "Start New Session"}
                         </button>
                       </motion.div>
                     )}
@@ -1507,8 +2198,10 @@ export default function FloatingCTA() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="flex flex-col items-center justify-center px-4 sm:px-6 w-full h-full max-w-md mx-auto overflow-y-auto py-4 sm:py-0"
+                        transition={{ type: "spring", damping: 20, stiffness: 220 }}
+                        className="flex flex-col items-center justify-center px-4 sm:px-6 w-full h-full max-w-md mx-auto overflow-y-auto py-6 relative"
                       >
+                        {/* Glowing Checkmark Badge */}
                         <motion.div
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
@@ -1518,27 +2211,28 @@ export default function FloatingCTA() {
                             stiffness: 200,
                             delay: 0.1,
                           }}
-                          className="relative mb-4 sm:mb-6"
+                          className="relative mb-3 sm:mb-5"
                         >
                           <div className="absolute inset-0 rounded-full bg-[#00b4d8] blur-xl opacity-30 animate-pulse" />
-                          <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#00b4d8] to-[#023e8a] flex items-center justify-center shadow-lg border-4 border-[#0B0F19] relative z-10">
-                            <Check className="w-7 h-7 sm:w-10 sm:h-10 text-white stroke-[3px]" />
+                          <div className="w-14 h-14 sm:w-18 sm:h-18 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-[#00b4d8] to-[#023e8a] flex items-center justify-center shadow-[0_0_30px_rgba(0,180,216,0.35)] border-4 border-[#0B0F19] relative z-10">
+                            <Check className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 text-white stroke-[3px]" />
                           </div>
                         </motion.div>
 
-                        <h3 className="text-2xl sm:text-3xl font-black text-white mb-1 sm:mb-2 tracking-tight">
+                        <h3 className="text-2xl sm:text-3xl font-black text-white mb-1 sm:mb-1.5 tracking-tight text-center">
                           Call Complete
                         </h3>
-                        <p className="text-gray-400 text-xs sm:text-sm mb-4 sm:mb-8 text-center">
+                        <p className="text-gray-400 text-xs sm:text-sm mb-4 sm:mb-6 text-center max-w-xs">
                           Thank you for speaking with our Loan Officer.
                         </p>
 
-                        <div className="w-full bg-white/5 border border-white/10 rounded-2xl p-3.5 sm:p-5 mb-4 sm:mb-8 backdrop-blur-md">
+                        {/* Call Summary Card */}
+                        <div className="w-full bg-[#131b2e]/80 border border-white/10 rounded-2xl p-4 sm:p-5 mb-4 sm:mb-6 backdrop-blur-md shadow-lg">
                           <div className="flex justify-between items-center mb-2.5 sm:mb-3">
                             <span className="text-gray-400 text-[10px] sm:text-xs font-medium uppercase tracking-wider">
                               Duration
                             </span>
-                            <span className="text-white font-mono text-sm sm:text-base font-medium">
+                            <span className="text-white font-mono tabular-nums text-sm sm:text-base font-bold text-[#00b4d8]">
                               {formatTime(mloCallSeconds)}
                             </span>
                           </div>
@@ -1546,13 +2240,13 @@ export default function FloatingCTA() {
                             <span className="text-gray-400 text-[10px] sm:text-xs font-medium uppercase tracking-wider">
                               Officer
                             </span>
-                            <span className="text-white text-sm sm:text-base font-medium">
+                            <span className="text-white text-sm sm:text-base font-semibold">
                               {mloParticipantName
                                 ? mloParticipantName.replace("sip_", "")
                                 : "Assigned Expert"}
                             </span>
                           </div>
-                          <div className="w-full h-px bg-white/10 mb-3 sm:mb-4" />
+                          <div className="w-full h-px bg-white/10 mb-3 sm:mb-3.5" />
                           <p className="text-[9px] sm:text-[10px] text-gray-500 text-center uppercase tracking-widest font-semibold leading-relaxed">
                             This conversation was recorded
                             <br />
@@ -1560,30 +2254,39 @@ export default function FloatingCTA() {
                           </p>
                         </div>
 
+                        {/* Action Buttons */}
                         <div className="flex flex-col gap-2.5 sm:gap-3 w-full">
                           <button
-                            onClick={() => {
-                              setMloClosingCountdown(0);
-                              setIsOpen(false);
-                            }}
-                            className="w-full py-2.5 sm:py-3.5 rounded-xl border border-white/20 text-white text-sm sm:text-base font-bold hover:bg-white/10 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                            Close Now
-                          </button>
-
-                          <div className="flex items-center justify-center gap-3 my-1 sm:my-2">
-                            <div className="h-px bg-white/10 flex-1" />
-                            <span className="text-[10px] sm:text-xs text-gray-500 font-medium uppercase tracking-widest">
-                              Or
-                            </span>
-                            <div className="h-px bg-white/10 flex-1" />
-                          </div>
-
-                          <button
-                            onClick={() => {
+                            onClick={async () => {
                               setMloClosingCountdown(null);
-                              restartSession("video");
+                              // Restore session snapshot so Stage 5 profile & panel state are correct
+                              const savedSnap = loadSession();
+                              if (savedSnap) {
+                                console.log("[ui]: ♻️ Hydrating Stage 5 context from localStorage before returning to Ailana.");
+                                setActiveStage(savedSnap.activeStage);
+                                setBorrowerProfile(savedSnap.borrowerProfile);
+                                setIsAffordabilityPanelOpen(savedSnap.isAffordabilityPanelOpen);
+                                setHasSubmittedAus(savedSnap.hasSubmittedAus);
+                                setPanelClosedByUser(savedSnap.panelClosedByUser);
+                              }
+                              if (isLkConnected) {
+                                console.log("[ui]: ☀️ Returning to Ailana from Loan Officer call. Waking up agent in existing session...");
+                                setFlowPhase("live");
+                                setPendingMode("video");
+                                try {
+                                  const payload = new TextEncoder().encode(JSON.stringify({ message: "SYSTEM_RESUME_AGENT" }));
+                                  await (window as any).lkPublishData?.(payload, { topic: "lk-chat", reliable: true });
+                                } catch (e) {
+                                  console.warn("[ui]: Failed to send SYSTEM_RESUME_AGENT", e);
+                                }
+                              } else {
+                                const saved = loadSession();
+                                if (saved) {
+                                  restoreSessionSnapshot(saved);
+                                } else {
+                                  restartSession("video");
+                                }
+                              }
                             }}
                             className="w-full py-2.5 sm:py-3.5 rounded-xl bg-gradient-to-r from-[#00b4d8] to-[#023e8a] text-white text-sm sm:text-base font-bold hover:shadow-[0_0_20px_rgba(0,180,216,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer relative overflow-hidden group"
                           >
@@ -1591,42 +2294,405 @@ export default function FloatingCTA() {
                             <Bot className="w-4 h-4 sm:w-5 sm:h-5 relative z-10" />
                             <span className="relative z-10">Return to Ailana</span>
                           </button>
+
+                          <button
+                            onClick={() => {
+                              setMloClosingCountdown(0);
+                              setIsOpen(false);
+                            }}
+                            className="w-full py-2.5 sm:py-3 rounded-xl border border-white/20 text-gray-300 hover:text-white hover:bg-white/10 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            Close Session
+                          </button>
                         </div>
 
-                        {/* Circular progress countdown */}
+                        {/* Circular progress countdown indicator */}
                         {mloClosingCountdown !== null && mloClosingCountdown > 0 && (
-                          <div className="absolute top-3 right-3 sm:top-6 sm:right-6 flex items-center gap-1.5 sm:gap-2 opacity-50">
-                            <svg className="w-4 h-4 sm:w-5 sm:h-5 transform -rotate-90">
+                          <div className="absolute top-2 right-2 sm:top-4 sm:right-4 flex items-center gap-1.5 opacity-60 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 backdrop-blur-sm">
+                            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 transform -rotate-90">
                               <circle
-                                cx="10"
-                                cy="10"
-                                r="8"
+                                cx="8"
+                                cy="8"
+                                r="6"
                                 fill="transparent"
                                 stroke="currentColor"
                                 strokeWidth="2"
                                 className="text-white/20"
                               />
                               <circle
-                                cx="10"
-                                cy="10"
-                                r="8"
+                                cx="8"
+                                cy="8"
+                                r="6"
                                 fill="transparent"
                                 stroke="currentColor"
                                 strokeWidth="2"
-                                className="text-white"
-                                strokeDasharray="50"
+                                className="text-[#00b4d8]"
+                                strokeDasharray="37.7"
                                 strokeDashoffset={
-                                  50 - (mloClosingCountdown / 10) * 50
+                                  37.7 - (mloClosingCountdown / 10) * 37.7
                                 }
                               />
                             </svg>
-                            <span className="text-[10px] sm:text-xs font-mono font-medium text-white">
+                            <span className="text-[9px] sm:text-[11px] font-mono font-medium text-white">
                               {mloClosingCountdown}s
                             </span>
                           </div>
                         )}
                       </motion.div>
                     )}
+                  </motion.div>
+
+                    {/* ── Affordability Panel: Desktop Inline Split (lg+) ── */}
+                    <AnimatePresence>
+                      {isAffordabilityPanelOpen && pendingMode !== 'loan-officer' && (() => {
+                        // apEligiblePrograms and apDefaultProgram are memoized at component top-level
+                        // to prevent unstable references and premature tab reversions
+
+
+                        // Map borrowerProfile → AffordabilityPanelNew props
+                        const apRawMode = borrowerProfile?.affordability_mode ?? 'stated';
+                        const apDataMode: AffordabilityDataMode = apRawMode === 'pulled' ? 'pulled' : apRawMode === 'verified' ? 'pulled' : 'stated';
+                        const apMonthlyIncome = (() => {
+                          const annual = borrowerProfile?.gross_annual_income ?? borrowerProfile?.grossAnnualIncome ?? 120000;
+                          return Math.round(annual / 12);
+                        })();
+                        const apMonthlyDebts = borrowerProfile?.monthly_debt ?? borrowerProfile?.totalMonthlyDebt ?? 500;
+                        const apTargetPrice = borrowerProfile?.target_price ?? borrowerProfile?.targetPrice ?? borrowerProfile?.affordability_purchase_price ?? 350000;
+                        const apDownPayment = borrowerProfile?.down_payment ?? borrowerProfile?.downPayment ?? borrowerProfile?.affordability_down_payment ?? 70000;
+                        const apDownPct = apTargetPrice > 0 ? Math.round((apDownPayment / apTargetPrice) * 100 * 10) / 10 : 20;
+
+                        const apCreditScore = (() => {
+                          if (borrowerProfile?.verified_credit_score) return Number(borrowerProfile.verified_credit_score);
+                          if (borrowerProfile?.verifiedCreditScore)   return Number(borrowerProfile.verifiedCreditScore);
+                          if (borrowerProfile?.stated_credit_score)   return Number(borrowerProfile.stated_credit_score);
+                          if (borrowerProfile?.statedCreditScore)     return Number(borrowerProfile.statedCreditScore);
+                          if (borrowerProfile?.credit_score)          return Number(borrowerProfile.credit_score);
+                          if (borrowerProfile?.creditScore)           return Number(borrowerProfile.creditScore);
+                          const rawRange = borrowerProfile?.credit_range || borrowerProfile?.creditRange;
+                          if (rawRange) {
+                            const match = String(rawRange).match(/\d+/);
+                            if (match) return parseInt(match[0], 10);
+                          }
+                          return undefined; // panel shows N/A — no fabrication
+                        })();
+
+                        // ── Phase 3: Dynamic transaction type derivation ──
+                        const apTransactionType: TransactionType =
+                          borrowerProfile?.transaction_type ||
+                          (borrowerProfile?.mortgage_goal === 'refinance' ? 'TT-REF' :
+                           borrowerProfile?.transaction_type === 'TT-HEQ' ? 'TT-HEQ' :
+                           borrowerProfile?.mortgage_goal === 'equity' || borrowerProfile?.mortgage_goal === 'heloc' ? 'TT-HEL' :
+                           'TT-PUR');
+                        const apCashOutIntent = borrowerProfile?.refinance_type === 'cash_out';
+
+                        // ── Phase 3: Build mode-appropriate initial assumptions ──
+                        const apInitialAssumptions = (() => {
+                          if (apTransactionType === 'TT-REF') {
+                            const homeValue = borrowerProfile?.property_value ?? 500000;
+                            const payoff = borrowerProfile?.first_mortgage_balance ?? 300000;
+                            const currentPayment = borrowerProfile?.current_mortgage_payment ?? 2204;
+                            const rate = borrowerProfile?.current_mortgage_rate ?? 6.125;
+                            const termYears = borrowerProfile?.remaining_term_years ?? 30;
+                            if (apCashOutIntent) {
+                              return {
+                                refiCO: {
+                                  homeValue,
+                                  payoff,
+                                  cashOut: borrowerProfile?.cash_out_amount ?? 30000,
+                                  rate,
+                                  term: termYears,
+                                  currentPayment,
+                                },
+                              };
+                            }
+                            return {
+                              refiRT: {
+                                homeValue,
+                                payoff,
+                                rate,
+                                term: termYears,
+                                currentPayment,
+                              },
+                            };
+                          }
+                          if (apTransactionType === 'TT-HEL') {
+                            return {
+                              heloc: {
+                                homeValue: borrowerProfile?.property_value ?? 500000,
+                                firstBalance: borrowerProfile?.first_mortgage_balance ?? 300000,
+                                lineAmount: borrowerProfile?.heloc_line_amount ?? 50000,
+                                drawRate: 8.5,
+                              },
+                            };
+                          }
+                          if (apTransactionType === 'TT-HEQ') {
+                            return {
+                              heq: {
+                                homeValue: borrowerProfile?.property_value ?? 500000,
+                                firstBalance: borrowerProfile?.first_mortgage_balance ?? 300000,
+                                lineAmount: borrowerProfile?.heloc_line_amount ?? 50000,
+                                rate: 7.5,
+                                term: 15,
+                              },
+                            };
+                          }
+                          // Default: Purchase
+                          return {
+                            purchase: {
+                              price: apTargetPrice,
+                              downPct: apDownPct,
+                            },
+                          };
+                        })();
+
+                        // ── Phase 3: Track-specific header label ──
+                        const apHeaderLabel =
+                          apTransactionType === 'TT-REF'
+                            ? (apCashOutIntent ? 'Cash-Out Refinance Summary' : 'Refinance Summary')
+                            : apTransactionType === 'TT-HEL'
+                              ? 'HELOC Summary'
+                              : apTransactionType === 'TT-HEQ'
+                                ? 'Home Equity Loan Summary'
+                                : 'Affordability Summary';
+
+                        const apIsSubmitted = !!(
+                          hasSubmittedAus ||
+                          borrowerProfile?.affordability_submitted ||
+                          borrowerProfile?.affordability_aus_status ||
+                          borrowerProfile?.stage === '3B' ||
+                          borrowerProfile?.stage === '4' ||
+                          activeStage === '3B' ||
+                          activeStage === '4'
+                        );
+
+                        const handleClose = () => {
+                          setIsAffordabilityPanelOpen(false);
+                          setPanelClosedByUser(true);
+                        };
+
+                        const handleSoftPull = async () => {
+                          handleClose();
+                          if ((window as any).lkPublishData) {
+                            const encoder = new TextEncoder();
+                            const payload = encoder.encode(JSON.stringify({ message: 'SYSTEM_STAGE_UPDATE_UPGRADE' }));
+                            await (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });
+                          }
+                        };
+
+                        const handleSubmitReview = async () => {
+                          setHasSubmittedAus(true);
+                          setIsAffordabilityPanelOpen(false);
+                          setPanelClosedByUser(true);
+                          console.log('[ui-affordability]: Submitted review via new panel');
+                          try {
+                            const encoder = new TextEncoder();
+                            if ((window as any).lkPublishData) {
+                              const startPayload = encoder.encode(JSON.stringify({ message: 'SYSTEM_AUS_SUBMIT_STARTED' }));
+                              await (window as any).lkPublishData(startPayload, { topic: 'lk-chat', reliable: true });
+                            }
+                            const payload = encoder.encode(JSON.stringify({ message: 'SYSTEM_AUS_SUBMITTED:approve_eligible' }));
+                            if ((window as any).lkPublishData) {
+                              await (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });
+                            }
+                          } catch (err) {
+                            console.warn('[ui]: Failed to publish AUS submission event:', err);
+                          }
+                        };
+
+
+
+                        const useV2 = apTransactionType === 'TT-PUR';
+
+                        const handleEditData = async () => {
+                          if ((window as any).lkPublishData) {
+                            const encoder = new TextEncoder();
+                            const payload = encoder.encode(JSON.stringify({ message: 'I need to correct my income or monthly debts' }));
+                            await (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });
+                          }
+                        };
+
+                        const panelNode = useV2 ? (
+                          <AffordabilityPanelV2
+                            transactionType={apTransactionType}
+                            dataMode={apDataMode}
+                            income={apMonthlyIncome}
+                            monthlyDebts={apMonthlyDebts}
+                            eligiblePrograms={apEligiblePrograms}
+                            initialAssumptions={apInitialAssumptions}
+                            onRequestSoftPull={handleSoftPull}
+                            onEditData={handleEditData}
+                            showAilanaLine={false}
+                            ailanaLine={`Here is what your numbers look like at $${apTargetPrice.toLocaleString('en-US')}.`}
+                          />
+                        ) : (
+                          <AffordabilityPanelNew
+                            transactionType={apTransactionType}
+                            cashOutIntent={apCashOutIntent}
+                            dataMode={apDataMode}
+                            income={apMonthlyIncome}
+                            monthlyDebts={apMonthlyDebts}
+                            creditScore={apCreditScore}
+                            statedDownPaymentDollars={apDownPayment}
+                            lockedMode={true}
+                            eligiblePrograms={apEligiblePrograms}
+                            defaultProgram={apDefaultProgram}
+                            isSubmitted={apIsSubmitted}
+                            initialAssumptions={apInitialAssumptions}
+                            onRequestSoftPull={handleSoftPull}
+                            onSubmitReview={handleSubmitReview}
+                          />
+                        );
+
+                        return (
+                          <>
+                            {/* Desktop: inline split panel (lg+) */}
+                            <motion.div
+                              key="affordability-panel-inline"
+                              layout
+                              initial={{ opacity: 0, x: 50 }}
+                              animate={{ opacity: 1, x: 0, transition: { delay: 0.08, type: 'spring', stiffness: 280, damping: 26 } }}
+                              exit={{ opacity: 0, x: 50, transition: { type: 'spring', stiffness: 300, damping: 30 } }}
+                              className={`hidden lg:flex w-[45%] xl:w-[42%] min-w-[390px] max-w-[560px] h-full flex-col shrink-0 border-l z-10 order-2 overflow-hidden ${
+                                useV2 ? 'border-gray-200 bg-[#F7F8FC]' : 'border-white/10 bg-[#080c14]/80'
+                              }`}
+                            >
+                              {/* Panel header */}
+                              <div className={`flex items-center justify-between px-5 py-3.5 shrink-0 ${
+                                useV2 ? 'bg-white border-b border-gray-200' : 'bg-[#131b2e]/90 border-b border-gray-800/80'
+                              }`}>
+                                <div className="flex items-center gap-2.5">
+                                  {!useV2 && <SlidersHorizontal className="w-4 h-4 text-[#00b4d8]" />}
+                                  <span className={`text-sm font-bold tracking-wide ${useV2 ? 'text-[#061234]' : 'text-white'}`}>{apHeaderLabel}</span>
+                                  {useV2 ? (
+                                    <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold border border-gray-300 text-gray-500 bg-gray-50">
+                                      {apRawMode === 'stated' ? 'Your estimates' : 'Verified'}
+                                    </span>
+                                  ) : (
+                                    <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                                      apRawMode === 'stated'
+                                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                        : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                    }`}>
+                                      {apRawMode === 'stated' ? 'Stated' : 'Verified'}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={handleClose}
+                                    title="Minimize"
+                                    className={`p-1.5 rounded-lg transition cursor-pointer ${
+                                      useV2 ? 'text-gray-400 hover:text-gray-700 hover:bg-gray-100' : 'text-gray-400 hover:text-white hover:bg-white/10'
+                                    }`}
+                                  >
+                                    <Minus className="w-4 h-4" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={handleClose}
+                                    title="Close"
+                                    className={`p-1.5 rounded-lg transition cursor-pointer ${
+                                      useV2 ? 'text-gray-400 hover:text-gray-700 hover:bg-gray-100' : 'text-gray-400 hover:text-white hover:bg-white/10'
+                                    }`}
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                              {/* Panel body */}
+                              <div className={`flex-1 overflow-y-auto ${useV2 ? 'p-3 bg-[#F7F8FC]' : ''}`}>
+                                {panelNode}
+                              </div>
+                            </motion.div>
+
+                            {/* Mobile: popup modal (< lg) */}
+                            <motion.div
+                              key="affordability-panel-mobile-backdrop"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.18 }}
+                              className="lg:hidden fixed inset-0 z-[300] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md"
+                              onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
+                            >
+                              <motion.div
+                                key="affordability-panel-mobile-modal"
+                                initial={{ opacity: 0, scale: 0.94, y: 15 }}
+                                animate={{ opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 340, damping: 28 } }}
+                                exit={{ opacity: 0, scale: 0.94, y: 15, transition: { duration: 0.18 } }}
+                                className={`relative w-full max-w-lg rounded-2xl overflow-hidden flex flex-col max-h-[90dvh] ${
+                                  useV2 ? 'bg-[#F7F8FC] border border-gray-200 shadow-[0_10px_50px_rgba(0,0,0,0.15)]' : 'bg-[#0b0f19]/98 border border-[#00b4d8]/30 shadow-[0_0_60px_rgba(0,180,216,0.25)]'
+                                }`}
+                              >
+                                {/* Modal header */}
+                                <div className={`flex items-center justify-between px-5 py-3.5 shrink-0 ${
+                                  useV2 ? 'bg-white border-b border-gray-200' : 'bg-[#131b2e]/90 border-b border-gray-800/80'
+                                }`}>
+                                  <div className="flex items-center gap-2.5">
+                                    {!useV2 && <SlidersHorizontal className="w-4 h-4 text-[#00b4d8]" />}
+                                    <span className={`text-sm font-bold tracking-wide ${useV2 ? 'text-[#061234]' : 'text-white'}`}>{apHeaderLabel}</span>
+                                    {useV2 ? (
+                                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold border border-gray-300 text-gray-500 bg-gray-50">
+                                        {apRawMode === 'stated' ? 'Your estimates' : 'Verified'}
+                                      </span>
+                                    ) : (
+                                      <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                                        apRawMode === 'stated'
+                                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                      }`}>
+                                        {apRawMode === 'stated' ? 'Stated' : 'Verified'}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={handleClose}
+                                      title="Minimize"
+                                      className={`p-1.5 rounded-lg transition cursor-pointer ${
+                                        useV2 ? 'text-gray-400 hover:text-gray-700 hover:bg-gray-100' : 'text-gray-400 hover:text-white hover:bg-white/10'
+                                      }`}
+                                    >
+                                      <Minus className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={handleClose}
+                                      title="Close"
+                                      className={`p-1.5 rounded-lg transition cursor-pointer ${
+                                        useV2 ? 'text-gray-400 hover:text-gray-700 hover:bg-gray-100' : 'text-gray-400 hover:text-white hover:bg-white/10'
+                                      }`}
+                                    >
+                                      <X className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                </div>
+                                {/* Modal body — v2 shows Ailana line on mobile */}
+                                <div className={`flex-1 overflow-y-auto ${useV2 ? 'p-3 bg-[#F7F8FC]' : ''}`}>
+                                  {useV2 ? (
+                                    <AffordabilityPanelV2
+                                      transactionType={apTransactionType}
+                                      dataMode={apDataMode}
+                                      income={apMonthlyIncome}
+                                      monthlyDebts={apMonthlyDebts}
+                                      eligiblePrograms={apEligiblePrograms}
+                                      initialAssumptions={apInitialAssumptions}
+                                      onRequestSoftPull={handleSoftPull}
+                                      onEditData={handleEditData}
+                                      showAilanaLine={true}
+                                      ailanaLine={`Here is what your numbers look like at $${apTargetPrice.toLocaleString('en-US')}.`}
+                                    />
+                                  ) : panelNode}
+                                </div>
+                              </motion.div>
+                            </motion.div>
+                          </>
+                        );
+                      })()}
+                    </AnimatePresence>
                   </div>
                 </div>
               </motion.div>
@@ -1637,11 +2703,25 @@ export default function FloatingCTA() {
 
       {/* <ActionButton
         onClick={() => {
+          if (isSessionRecoverable()) {
+            const snap = loadSession();
+            if (snap) {
+              setHasRecoverableSession(true);
+              setRecoverySnapshot(snap);
+              setFlowPhase("idle");
+              flowPhaseRef.current = "idle";
+              setIsOpen(true);
+              return;
+            }
+          }
+
           setIsOpen(true);
           if (flowPhaseRef.current === "idle") {
+            playConnectingSound();
             setFlowPhase("connecting");
             flowPhaseRef.current = "connecting";
             setPendingMode("video");
+            freshStartRef.current = true;
             fetchToken("video");
           }
         }}

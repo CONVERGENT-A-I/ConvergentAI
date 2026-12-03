@@ -1,12 +1,14 @@
 "use client";
 
-import { useParticipants, useRoomContext } from "@livekit/components-react";
+import { useParticipants, useRoomContext, useTracks } from "@livekit/components-react";
 import { Track, RoomEvent } from "livekit-client";
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState, useCallback } from "react";
 
 interface LemonsliceAvatarProps {
   className?: string;
+  onSpeakingChange?: (isSpeaking: boolean) => void;
+  mode?: "video" | "voice";
 }
 
 /**
@@ -34,21 +36,32 @@ function ConnectingOverlay() {
   );
 }
 
-export default function LemonsliceAvatar({ className }: LemonsliceAvatarProps) {
+export default function LemonsliceAvatar({ className, onSpeakingChange, mode = "video" }: LemonsliceAvatarProps) {
   const participants = useParticipants();
   const room = useRoomContext();
   const [status, setStatus] = useState<"connecting" | "connected" | "error" | "voice_only">("connecting");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Listen for platform error signals from backend
+  // References for tracking speech state and telemetry
+  const isAgentSpeakingRef = useRef<boolean>(false);
+  const agentSilenceBlocksRef = useRef<number>(0);
+  const turnNumberRef = useRef<number>(0);
+  const clientTtfbReceiveTimeRef = useRef<number | null>(null);
+
+  // Listen for platform error signals and telemetry markers from backend
   useEffect(() => {
     const handleData = (payload: Uint8Array) => {
       try {
         const text = new TextDecoder().decode(payload);
         const parsed = JSON.parse(text);
         const msg = parsed.message ?? text;
+        
+        if (msg === "SYSTEM_METRIC_TTFB") {
+          clientTtfbReceiveTimeRef.current = performance.now();
+          return;
+        }
+
         if (msg === "SYSTEM_AVATAR_CONN_FAILED" || msg === "SYSTEM_AVATAR_CAPACITY_LIMITED") {
           console.warn("[LemonsliceAvatar] Received platform error:", msg);
           setStatus("error");
@@ -64,7 +77,17 @@ export default function LemonsliceAvatar({ className }: LemonsliceAvatarProps) {
     };
   }, [room]);
 
-  // Find the remote agent or avatar participant (prioritizing participant with video track or avatar identity)
+  // Find the correct audio track using useTracks (more reliable than manual search)
+  // Prefer avatar worker (has lk.publish_on_behalf), fall back to agent
+  const micTracks = useTracks([Track.Source.Microphone], { onlySubscribed: true })
+    .filter((t) => !t.participant.isLocal);
+  
+  const audioTrackRef =
+    micTracks.find((t) => t.participant.attributes?.['lk.publish_on_behalf']) ??
+    micTracks.find((t) => /avatar|lemonslice|keyframe/i.test(t.participant.identity)) ??
+    micTracks[0];
+
+  // Find video track and participant
   const agentParticipant =
     participants.find((p) => !p.isLocal && p.videoTrackPublications.size > 0) ||
     participants.find(
@@ -83,23 +106,13 @@ export default function LemonsliceAvatar({ className }: LemonsliceAvatarProps) {
       ? Array.from(agentParticipant.videoTrackPublications.values() as Iterable<any>)[0]
       : undefined);
 
-  const audioParticipant =
-    participants.find((p) => !p.isLocal && p.audioTrackPublications.size > 0) ||
-    agentParticipant;
-
-  const audioPublication =
-    audioParticipant?.getTrackPublication(Track.Source.Microphone) ||
-    (audioParticipant?.audioTrackPublications
-      ? Array.from(audioParticipant.audioTrackPublications.values() as Iterable<any>)[0]
-      : undefined);
+  const audioPublication = audioTrackRef?.publication;
+  const audioParticipant = audioTrackRef?.participant;
 
   const videoTrack = videoPublication?.track as any;
   const audioTrack = audioPublication?.track as any;
 
-  // References for tracking speech state
-  const isAgentSpeakingRef = useRef<boolean>(false);
-  const agentSilenceBlocksRef = useRef<number>(0);
-  const turnNumberRef = useRef<number>(0);
+
 
   const sendTelemetry = useCallback((event: string, durationMs: number, details?: any) => {
     const backendUrl =
@@ -116,77 +129,143 @@ export default function LemonsliceAvatar({ className }: LemonsliceAvatarProps) {
 
   // Monitor playout volume to measure turn-by-turn speech playout start/end
   useEffect(() => {
-    if (!audioTrack || !audioTrack.mediaStreamTrack) return;
+    const track = audioTrack?.mediaStreamTrack;
+    
+    if (!track) {
+      return;
+    }
 
-    try {
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const mediaStreamTrack = audioTrack.mediaStreamTrack;
-      const mediaStream = new MediaStream([mediaStreamTrack]);
-      const source = audioContext.createMediaStreamSource(mediaStream);
-      const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 256;
-      source.connect(analyser);
+    let raf = 0;
+    let cancelled = false;
+    let ctx: AudioContext | undefined;
 
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
-
-      let animationId: number;
-
-      const checkVolume = () => {
-        analyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          sum += dataArray[i];
-        }
-        const average = sum / bufferLength;
-        const isActive = average > 4; // Speech detection threshold
-
-        if (isActive) {
-          agentSilenceBlocksRef.current = 0;
-          if (!isAgentSpeakingRef.current) {
-            isAgentSpeakingRef.current = true;
-            setIsSpeaking(true);
-            turnNumberRef.current += 1;
-            const now = performance.now();
-            console.log(`[LemonsliceAvatar] [metrics] 🗣️ Avatar playout started for turn ${turnNumberRef.current}`);
-            sendTelemetry("client_avatar_playout_started", now, { turn: turnNumberRef.current });
-          }
-        } else {
-          if (isAgentSpeakingRef.current) {
-            agentSilenceBlocksRef.current += 1;
-            if (agentSilenceBlocksRef.current > 35) { // ~500ms at ~60fps
-              isAgentSpeakingRef.current = false;
-              setIsSpeaking(false);
-              const now = performance.now();
-              console.log(`[LemonsliceAvatar] [metrics] 🤫 Avatar playout silenced.`);
-              sendTelemetry("client_avatar_playout_silenced", now, { turn: turnNumberRef.current });
+    // Add a delay to ensure audio is actually playing
+    const setupTimer = setTimeout(() => {
+      if (cancelled) return;
+      
+      try {
+        // Try to find the actual <audio> element that LiveKit creates
+        const audioElements = document.querySelectorAll('audio');
+        let targetAudioElement: HTMLAudioElement | null = null;
+        
+        // Try to find the audio element that matches our track
+        for (const audioEl of Array.from(audioElements)) {
+          const srcObject = audioEl.srcObject as MediaStream | null;
+          if (srcObject) {
+            const tracks = srcObject.getAudioTracks();
+            if (tracks.some(t => t.id === track.id)) {
+              targetAudioElement = audioEl;
+              break;
             }
           }
         }
 
-        animationId = requestAnimationFrame(checkVolume);
-      };
+        ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        ctx.resume().catch(() => {}); // Resume context to avoid suspension
+        
+        let source: MediaStreamAudioSourceNode;
+        
+        if (targetAudioElement && targetAudioElement.srcObject) {
+          // Use the existing audio element's stream
+          source = ctx.createMediaStreamSource(targetAudioElement.srcObject as MediaStream);
+        } else {
+          // Fallback: create new stream from track
+          const mediaStream = new MediaStream([track]);
+          source = ctx.createMediaStreamSource(mediaStream);
+        }
+        
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
 
-      checkVolume();
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
 
-      return () => {
-        cancelAnimationFrame(animationId);
-        audioContext.close().catch(() => { });
-      };
-    } catch (e) {
-      console.warn("[LemonsliceAvatar] Failed to start playout volume monitor:", e);
-    }
-  }, [audioTrack, sendTelemetry]);
+        const checkVolume = () => {
+          if (cancelled) return;
+          
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            sum += dataArray[i];
+          }
+          const average = sum / bufferLength;
+          const isActive = average > 4; // Speech detection threshold
+
+          if (isActive) {
+            agentSilenceBlocksRef.current = 0;
+            if (!isAgentSpeakingRef.current) {
+              isAgentSpeakingRef.current = true;
+              setIsSpeaking(true);
+              onSpeakingChange?.(true);
+              turnNumberRef.current += 1;
+              const now = performance.now();
+              console.log(`[LemonsliceAvatar] [metrics] 🗣️ Avatar playout started for turn ${turnNumberRef.current}`);
+              
+              // --- Granular Telemetry ---
+              if (clientTtfbReceiveTimeRef.current) {
+                const renderDelta = now - clientTtfbReceiveTimeRef.current;
+                // Reset the ref so we don't accidentally send stale deltas on subsequent stutters
+                clientTtfbReceiveTimeRef.current = null;
+                
+                if ((window as any).lkPublishData) {
+                  try {
+                    const payload = new TextEncoder().encode(JSON.stringify({
+                      message: "SYSTEM_METRIC_RENDER_DELTA",
+                      client_render_ms: Math.round(renderDelta)
+                    }));
+                    (window as any).lkPublishData(payload, { topic: 'lk-chat', reliable: true });
+                  } catch (e) {
+                    // silent catch
+                  }
+                }
+              }
+
+              sendTelemetry("client_avatar_playout_started", now, { turn: turnNumberRef.current });
+            }
+          } else {
+            if (isAgentSpeakingRef.current) {
+              agentSilenceBlocksRef.current += 1;
+              if (agentSilenceBlocksRef.current > 35) { // ~500ms at ~60fps
+                isAgentSpeakingRef.current = false;
+                setIsSpeaking(false);
+                onSpeakingChange?.(false);
+                const now = performance.now();
+                console.log(`[LemonsliceAvatar] [metrics] 🤫 Avatar playout silenced.`);
+                sendTelemetry("client_avatar_playout_silenced", now, { turn: turnNumberRef.current });
+              }
+            }
+          }
+
+          raf = requestAnimationFrame(checkVolume);
+        };
+
+        checkVolume();
+      } catch (e) {
+        console.warn("[LemonsliceAvatar] Failed to start playout volume monitor:", e);
+      }
+    }, 500); // Wait 500ms for audio to start playing
+
+    return () => {
+      cancelled = true;
+      clearTimeout(setupTimer);
+      cancelAnimationFrame(raf);
+      ctx?.close().catch(() => {});
+    };
+  }, [audioTrack?.mediaStreamTrack, sendTelemetry, onSpeakingChange, audioParticipant?.identity]);
 
   useEffect(() => {
-    if (agentParticipant && videoTrack) {
+    // Force voice_only status when in voice mode, regardless of video track existence
+    if (mode === "voice" && agentParticipant && audioTrack) {
+      setStatus("voice_only");
+    } else if (agentParticipant && videoTrack) {
       setStatus("connected");
     } else if (agentParticipant && audioTrack && !videoTrack) {
       setStatus("voice_only");
     } else if (!agentParticipant && status !== "error" && status !== "voice_only") {
       setStatus("connecting");
     }
-  }, [agentParticipant, videoTrack, audioTrack, status]);
+  }, [agentParticipant, videoTrack, audioTrack, status, mode]);
 
   // Attach video track
   useEffect(() => {
@@ -201,19 +280,6 @@ export default function LemonsliceAvatar({ className }: LemonsliceAvatarProps) {
     };
   }, [videoTrack]);
 
-  // Attach audio track
-  useEffect(() => {
-    const audioEl = audioRef.current;
-    if (!audioEl || !audioTrack) return;
-
-    audioTrack.attach(audioEl);
-    audioEl.play().catch((e) => console.warn("[LemonsliceAvatar] audio play failed:", e));
-
-    return () => {
-      audioTrack.detach(audioEl);
-    };
-  }, [audioTrack]);
-
   return (
     <div className={`relative w-full h-full bg-black overflow-hidden ${className ?? ""}`}>
       {/* HTML Video Element for rendering LemonSlice video stream */}
@@ -224,8 +290,9 @@ export default function LemonsliceAvatar({ className }: LemonsliceAvatarProps) {
         className="absolute inset-0 w-full h-full object-contain z-10"
       />
 
-      {/* HTML Audio Element for playing LemonSlice audio stream */}
-      <audio ref={audioRef} autoPlay />
+      {/* Note: Audio playout is handled globally by RoomAudioRenderer in LiveKitRoom.
+          Manual audio element attachment is omitted to prevent double audio playback
+          and browser pipeline stalls that cause video jitter/desync. */}
 
       {/* Connecting overlay — phased messaging during backend retry window */}
       {status === "connecting" && (
@@ -269,7 +336,7 @@ export default function LemonsliceAvatar({ className }: LemonsliceAvatarProps) {
           </div>
 
           <div className="mt-8 text-center px-6 z-10">
-            <h3 className="text-white text-base font-medium tracking-wider">Ailana • AI Mortgage Advisor</h3>
+            <h3 className="text-white text-base font-medium tracking-wider">Ailana • AI Mortgage Assistant</h3>
             <div className="mt-2 flex items-center justify-center gap-2">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00b4d8] opacity-75"></span>
