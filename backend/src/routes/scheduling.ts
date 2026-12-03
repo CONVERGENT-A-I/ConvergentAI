@@ -18,7 +18,16 @@ import { sendBookingNotification } from '../services/booking-notification.js';
 
 const { Pool } = pkg;
 const router = Router();
-const applicationDb = new Pool({ connectionString: process.env.DATABASE_URL, max: 4, idleTimeoutMillis: 30_000 });
+const applicationDb = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 4,
+  idleTimeoutMillis: 30_000,
+  // The pg module does not parse sslmode from the connection string.
+  // RDS requires SSL — without this, pg_hba.conf rejects the connection.
+  ssl: process.env.DATABASE_URL?.includes('rds.amazonaws.com')
+    ? { rejectUnauthorized: false }
+    : undefined,
+});
 const pbxDb = new Pool({
   host: process.env.FSPBX_DB_HOST,
   user: process.env.FSPBX_DB_USER || 'fusionpbx',

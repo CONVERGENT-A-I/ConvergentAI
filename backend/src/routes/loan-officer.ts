@@ -9,6 +9,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import pkg from 'pg';
+import { RoomServiceClient } from 'livekit-server-sdk';
 import { allowRequest, requestKey, safeErrorMessage } from '../utils/security.js';
 import { getQueueMembers } from '../services/freeswitch-esl.js';
 
@@ -60,9 +61,134 @@ function locationForAgent(agent: AgentRow | undefined): string | null {
 const activeCalls = new Map<string, number>();
 const sseClients = new Map<string, Set<Response>>();
 const zipCache = new Map<string, { expiresAt: number; rows: AgentRow[] }>();
+const sessionZips = new Map<string, string>();
 
 const RINGOTEL_DELAY_MS = Number(process.env.RINGOTEL_DELAY_MS || 10000);
 const MAX_CONCURRENT_CALLS = Number(process.env.MAX_CONCURRENT_CALLS || 25);
+
+/* ── LiveKit room monitoring for SSE events ──────────────────────────────────
+ * Polls LiveKit RoomServiceClient to detect participant joins/leaves and
+ * pushes real-time SSE events to connected clients. This bridges the gap
+ * between LiveKit room state and the passive /api/call-events SSE endpoint.
+ * ────────────────────────────────────────────────────────────────────────── */
+let _rsc: RoomServiceClient | null = null;
+function roomService(): RoomServiceClient | null {
+  if (_rsc) return _rsc;
+  const url = process.env.LIVEKIT_URL;
+  const key = process.env.LIVEKIT_API_KEY;
+  const secret = process.env.LIVEKIT_API_SECRET;
+  if (!url || !key || !secret) return null;
+  const host = url.replace(/^wss:\/\//, 'https://').replace(/^ws:\/\//, 'http://');
+  _rsc = new RoomServiceClient(host, key, secret);
+  return _rsc;
+}
+
+interface RoomMonitorState {
+  interval: ReturnType<typeof setInterval>;
+  agentAnswered: boolean;
+  participantsSeen: boolean;
+  startedAt: number;
+}
+const roomMonitors = new Map<string, RoomMonitorState>();
+const MONITOR_POLL_MS = 3_000;
+const MONITOR_TIMEOUT_MS = 120_000; // stop polling after 2 minutes
+
+function pushSseEvent(roomName: string, event: string, data: string): void {
+  const clients = sseClients.get(roomName);
+  if (!clients) return;
+  for (const c of clients) {
+    try { c.write(`event: ${event}\ndata: ${data}\n\n`); } catch { /* noop */ }
+  }
+  console.log(`[room-monitor] SSE push: room=${roomName} event=${event}`);
+}
+
+function stopRoomMonitor(roomName: string): void {
+  const monitor = roomMonitors.get(roomName);
+  if (monitor) {
+    clearInterval(monitor.interval);
+    roomMonitors.delete(roomName);
+    console.log(`[room-monitor] Stopped monitoring room=${roomName}`);
+  }
+}
+
+function startRoomMonitor(roomName: string): void {
+  if (roomMonitors.has(roomName)) return;
+  const rsc = roomService();
+  if (!rsc) {
+    console.warn('[room-monitor] LiveKit credentials not configured — SSE events will be passive only');
+    return;
+  }
+
+  console.log(`[room-monitor] Started monitoring room=${roomName}`);
+  const state: RoomMonitorState = {
+    interval: null as unknown as ReturnType<typeof setInterval>,
+    agentAnswered: false,
+    participantsSeen: false,
+    startedAt: Date.now(),
+  };
+
+  state.interval = setInterval(async () => {
+    // Timeout guard — stop after MONITOR_TIMEOUT_MS
+    if (Date.now() - state.startedAt > MONITOR_TIMEOUT_MS) {
+      console.log(`[room-monitor] Timeout reached for room=${roomName}`);
+      stopRoomMonitor(roomName);
+      return;
+    }
+
+    // No SSE clients left — stop monitoring
+    const clients = sseClients.get(roomName);
+    if (!clients || !clients.size) {
+      stopRoomMonitor(roomName);
+      return;
+    }
+
+    try {
+      const participants = await rsc.listParticipants(roomName);
+      const count = participants.length;
+
+      if (count > 0) {
+        state.participantsSeen = true;
+      }
+
+      // Detect agent answer: look for a SIP participant (identity starts
+      // with "sip-") rather than just counting. LiveKit auto-dispatches
+      // the AI voice agent to every room, so counting >= 2 fires a false
+      // positive before the real SIP call even starts.
+      const sipParticipant = participants.find(p =>
+        String((p as any).identity || '').startsWith('sip-')
+      );
+      if (!state.agentAnswered && sipParticipant) {
+        state.agentAnswered = true;
+        console.log(`[room-monitor] SIP participant detected: ${(sipParticipant as any).identity}`);
+        pushSseEvent(roomName, 'agent-answered', JSON.stringify({
+          participantCount: count,
+          sipIdentity: (sipParticipant as any).identity,
+        }));
+      }
+
+      // Room was populated and is now empty → call ended
+      if (state.participantsSeen && count === 0) {
+        pushSseEvent(roomName, 'call-ended', JSON.stringify({}));
+        stopRoomMonitor(roomName);
+      }
+    } catch (err: unknown) {
+      const message = (err as Error)?.message ?? '';
+      // Room not found → if we ever saw participants, the call ended;
+      // otherwise room hasn't been created yet — keep polling
+      if (message.includes('not found') || message.includes('NOT_FOUND')) {
+        if (state.participantsSeen) {
+          pushSseEvent(roomName, 'call-ended', JSON.stringify({}));
+          stopRoomMonitor(roomName);
+        }
+        // else: room not created yet, keep polling
+      } else {
+        console.error(`[room-monitor] Error polling room=${roomName}: ${message}`);
+      }
+    }
+  }, MONITOR_POLL_MS);
+
+  roomMonitors.set(roomName, state);
+}
 
 function asString(v: unknown): string {
   if (Array.isArray(v)) return String(v[0] ?? '');
@@ -160,6 +286,9 @@ router.post('/session', async (req: Request, res: Response): Promise<void> => {
     const picked = licensed.find((a) => a.agent_id === pickedId);
     const roomName = newRoomName();
 
+    // Store ZIP for the /api/dial endpoint to use when initiating the SIP call
+    sessionZips.set(roomName, zipCode);
+
     res.json({
       ok: true,
       roomName,
@@ -182,14 +311,43 @@ router.post('/dial', async (req: Request, res: Response): Promise<void> => {
     }
     const roomName = asString(req.body?.roomName);
     const target = asString(req.body?.target);
+    const zipCode = asString(req.body?.zipCode) || sessionZips.get(roomName) || '';
     if (!/^loan-[A-Za-z0-9-]{8,80}$/.test(roomName) || !/^\d{2,7}$/.test(target)) {
       res.status(400).json({ error: 'roomName and target required' });
       return;
     }
-    console.log('[DIAL]', { roomName, target });
+    console.log('[DIAL]', { roomName, target, zipCode });
     activeCalls.set(roomName, Date.now());
-    await new Promise((r) => setTimeout(r, RINGOTEL_DELAY_MS));
+
+    // Respond immediately — the SIP call runs in the background.
+    // The room monitor pushes SSE events when the agent joins/leaves.
     res.json({ ok: true });
+
+    // Initiate the actual SIP call to the queue via LiveKit SIP trunk.
+    // transferRoomToMloQueue resolves ZIP → state → queue and dials.
+    if (/^\d{5}$/.test(zipCode)) {
+      void (async () => {
+        try {
+          const { transferRoomToMloQueue } = await import('../utils/sipTransfer.js');
+          const result = await transferRoomToMloQueue({ roomName, zip: zipCode });
+          console.log('[DIAL_SIP_OK]', {
+            roomName,
+            dialedExtension: result.dialedExtension,
+            agentName: result.agentName,
+            sipCallId: result.sipCallId,
+          });
+        } catch (err) {
+          console.error('[DIAL_SIP_ERROR]', { roomName, error: (err as Error).message });
+          pushSseEvent(roomName, 'call-failed', JSON.stringify({ error: (err as Error).message }));
+        } finally {
+          sessionZips.delete(roomName);
+        }
+      })();
+    } else {
+      console.warn('[DIAL] no valid zipCode — SIP call not initiated', { roomName, zipCode });
+      pushSseEvent(roomName, 'call-failed', JSON.stringify({ error: 'No valid zip code for routing' }));
+      sessionZips.delete(roomName);
+    }
   } catch (err) {
     console.error('[DIAL_ERROR]', (err as Error).message);
     res.status(500).json({ error: 'Could not dial.' });
@@ -204,6 +362,8 @@ router.post('/hangup', async (req: Request, res: Response): Promise<void> => {
       return;
     }
     activeCalls.delete(roomName);
+    sessionZips.delete(roomName);
+    stopRoomMonitor(roomName);
     const clients = sseClients.get(roomName);
     if (clients) {
       for (const c of clients) {
@@ -233,6 +393,9 @@ router.get('/call-events/:roomName', (req: Request, res: Response): void => {
   }
   set.add(res);
 
+  // Start LiveKit room polling — detects agent-answered / call-ended
+  startRoomMonitor(roomName);
+
   const hb = setInterval(() => {
     try { res.write(': ping\n\n'); } catch { /* noop */ }
   }, 25_000);
@@ -242,7 +405,10 @@ router.get('/call-events/:roomName', (req: Request, res: Response): void => {
     const clients = sseClients.get(roomName);
     if (clients) {
       clients.delete(res);
-      if (!clients.size) sseClients.delete(roomName);
+      if (!clients.size) {
+        sseClients.delete(roomName);
+        stopRoomMonitor(roomName);
+      }
     }
   });
 });
