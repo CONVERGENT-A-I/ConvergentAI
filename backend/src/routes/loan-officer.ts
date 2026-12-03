@@ -150,12 +150,12 @@ function startRoomMonitor(roomName: string): void {
         state.participantsSeen = true;
       }
 
-      // Detect agent answer: look for a SIP participant (identity starts
-      // with "sip-") rather than just counting. LiveKit auto-dispatches
-      // the AI voice agent to every room, so counting >= 2 fires a false
-      // positive before the real SIP call even starts.
+      // Detect agent answer: look for a SIP participant whose identity
+      // starts with "sip-fspbx-" (created by transferRoomToMloQueue).
+      // We must NOT match "sip-e2e-test-" or other SIP identities that
+      // belong to the customer's own browser-to-room audio bridge.
       const sipParticipant = participants.find(p =>
-        String((p as any).identity || '').startsWith('sip-')
+        String((p as any).identity || '').startsWith('sip-fspbx-')
       );
       if (!state.agentAnswered && sipParticipant) {
         state.agentAnswered = true;
