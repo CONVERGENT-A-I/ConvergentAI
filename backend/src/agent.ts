@@ -2292,7 +2292,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           },
           endpointing: {
             mode: 'dynamic' as const,
-            minDelay: 100,
+            minDelay: 300, // Raised from 100ms: gives slow STT enough time to finalize before the turn commits
             maxDelay: 500, // Aggressively tightened to 500ms max trailing silence
           },
           preemptiveGeneration: {
