@@ -901,6 +901,9 @@ export class SessionContextManager {
   private lastSyncAt = Date.now();
   private readonly syncIntervalMs = 5000; // Sync every 5 seconds
   private readonly dbEnabled: boolean;
+  // True only when applicationId came from a real DB lookup (a UUID).
+  // Fallback IDs (session_*, room names) must never be used as FK values in DB inserts.
+  private _applicationIdIsReal = false;
 
   constructor(
     private readonly summarizationLlm: llm.LLM,
@@ -982,6 +985,7 @@ export class SessionContextManager {
    */
   setApplicationId(id: string): void {
     this.applicationId = id;
+    this._applicationIdIsReal = true;
     console.log(`[context-manager] Application ID set: ${id}`);
   }
 
@@ -1021,6 +1025,7 @@ export class SessionContextManager {
         );
         if (application) {
           this.applicationId = application.id;
+          this._applicationIdIsReal = true;
           console.log(
             `[context-manager] ✅ Found applicationId via roomName lookup: ${this.applicationId}`,
           );
@@ -1072,6 +1077,7 @@ export class SessionContextManager {
 
     try {
       this.applicationId = applicationId;
+      this._applicationIdIsReal = true;
       console.log(
         `[context-manager] Loading application ${applicationId} from database...`,
       );
@@ -1325,8 +1331,8 @@ export class SessionContextManager {
    * Sync current state to database (called periodically)
    */
   async syncToDatabase(): Promise<void> {
-    if (!this.dbEnabled || !this.applicationId) {
-      return; // Silently skip if database not enabled
+    if (!this.dbEnabled || !this.applicationId || !this._applicationIdIsReal) {
+      return; // Silently skip if database not enabled or ID is a fallback placeholder
     }
 
     // Throttle syncs to avoid overwhelming database
@@ -1375,8 +1381,8 @@ export class SessionContextManager {
     role: "user" | "assistant",
     text: string,
   ): Promise<void> {
-    if (!this.dbEnabled || !this.applicationId) {
-      return; // Silently skip if database not enabled
+    if (!this.dbEnabled || !this.applicationId || !this._applicationIdIsReal) {
+      return; // Silently skip if database not enabled or ID is a fallback placeholder
     }
 
     try {
