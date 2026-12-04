@@ -381,7 +381,7 @@ class AilanaVoiceAgent extends voice.Agent {
       return createVerbatimStream(upgradeScript) as any;
     }
 
-    if (inAffordabilityStage && !isConditionalOrQuestion && !isUpgradeIntent && verbalSubmitPattern.test(lastUserText)) {
+    if (inAffordabilityStage && !ausAlreadyDone && !isConditionalOrQuestion && !isUpgradeIntent && verbalSubmitPattern.test(lastUserText)) {
       const p = this.contextManager.getProfile();
       const isStatedMode = p.affordability_mode === 'stated' || !p.otp_verified;
       const pendingField = this.contextManager.getPendingField();
@@ -1289,6 +1289,14 @@ class AilanaVoiceAgent extends voice.Agent {
 
     const currentPending = this.contextManager.getPendingField();
     if ((profile as any).submit_review_requested || currentPending === 'fd1_delivery' || currentPending === 'fd2_delivery') {
+      // Guard: AUS findings already spoken this session — don't re-read the approval paragraph.
+      // The fd1_delivery / fd2_delivery pending fields can still be active after delivery if
+      // the deferred stage-5 transition hasn't fired yet.  A second llmNode call (e.g. user
+      // says "yes go ahead") must NOT trigger a word-for-word repeat.
+      if ((profile as any).aus_findings_delivered) {
+        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
+      }
+      (profile as any).aus_findings_delivered = true;
       (profile as any).submit_review_requested = false;
       console.log(`[agent-hook]: LLM-classified submission request detected — executing submission and delivering findings!`);
       profile.affordability_submitted = true;
@@ -1702,6 +1710,7 @@ export default defineAgent({
       queueNumber: string | null;
       customerTimeZone: string | null;
       slots: Array<{ bookingToken: string; start: string; end: string; display: string }>;
+      farewellDelivered: boolean;
     };
     const voiceScheduling: VoiceSchedulingState = {
       active: false,
@@ -1712,6 +1721,7 @@ export default defineAgent({
       queueNumber: null,
       customerTimeZone: null,
       slots: [],
+      farewellDelivered: false,
     };
 
     const voiceMloTransfer = {
@@ -3095,10 +3105,13 @@ PAUSE CONSTRAINTS:
             contextManager.triggerUpgradeToVerifiedMode();
             sendStageUpdate('3A').catch(err => console.warn(err));
             reply = "To submit your scenario for a formal eligibility review, we'll need to upgrade to verified numbers. I'll need a few details to set up your secure account first. First — what's your full name?";
-          } else {
+          } else if (!prof.aus_status) {
+            // Only deliver findings if not already delivered — prevents duplicate on a second
+            // "go ahead" / "yes please" while the deferred stage-5 transition is still pending.
             prof.affordability_submitted = true;
             prof.aus_status = 'approve_eligible';
             (prof as any).affordability_aus_status = 'approve_eligible';
+            (prof as any).aus_findings_delivered = true;
             contextManager.setActiveStage('5');
             contextManager.setCurrentPendingField('escalation_preference');
             sendStageUpdate('5').catch(err => console.warn(err));
@@ -3297,6 +3310,11 @@ PAUSE CONSTRAINTS:
             prof.affordability_mode = 'verified';
             contextManager.getProfile().affordability_mode = 'verified';
             contextManager.advanceWorkflow();
+            // If the user already explored the affordability panel in stated mode before the
+            // soft pull, re-sending the full "initial results are in" intro is redundant and
+            // confusing ("we completed that before").  Deliver a brief upgrade-complete bridge
+            // instead, keeping the full intro only for first-time arrivals.
+            const panelAlreadySeen = !!(prof as any).affordability_panel_intro_delivered;
             (prof as any).affordability_panel_intro_delivered = true;
             prof.affordability_panel_rendered = true;
             (prof as any).affordability_panel_closed = false;
@@ -3309,7 +3327,11 @@ PAUSE CONSTRAINTS:
             const borrowerName = prof.borrower_name || prof.contact_name || prof.legal_name || 'there';
             const isHel = prof.transaction_type === 'TT-HEL' || prof.transaction_type === 'TT-HEQ' || prof.mortgage_goal === 'heloc';
             const isRef = prof.transaction_type === 'TT-REF' || prof.mortgage_goal === 'refinance';
-            if (isHel) {
+            if (panelAlreadySeen) {
+              // User came via stated mode → soft pull upgrade path.
+              // The panel is already on screen; just confirm the numbers are upgraded.
+              reply = `Your verified credit data is now in place — the panel has been updated with your actual numbers. Would you like to submit for the formal eligibility review?`;
+            } else if (isHel) {
               reply = prof.transaction_type === 'TT-HEQ'
                 ? `Thank you for your patience${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your initial results are in, and your home equity summary is ready for you. It brings together your home value, existing mortgage balance, and the loan amount target you shared with me alongside the details from your credit review, and shows how your numbers compare with typical program guideline ranges. One important note before we look at it together: this is an educational summary to help you explore — it is not a loan decision, and you can submit for the formal eligibility review at any time, no matter what these ranges show. Would you like to walk through it together?`
                 : `Thank you for your patience${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your initial results are in, and your home equity summary is ready for you. It brings together your home value, existing mortgage balance, and the credit line target you shared with me alongside the details from your credit review, and shows how your numbers compare with typical program guideline ranges. One important note before we look at it together: this is an educational summary to help you explore — it is not a loan decision, and you can submit for the formal eligibility review at any time, no matter what these ranges show. Would you like to walk through it together?`;
@@ -3332,20 +3354,26 @@ PAUSE CONSTRAINTS:
             reply = `Lastly, we retrieved your credit profile showing a category rating in the ${creditCategory} range. Does that match what you expect or is anything out of date?`;
           }
         } else if (pending === 'fd1_delivery' || pending === 'fd2_delivery') {
-          contextManager.setActiveStage('5');
-          contextManager.setCurrentPendingField('escalation_preference');
-          sendStageUpdate('5').catch(err => console.warn(err));
-          const borrowerName = prof.borrower_name || prof.contact_name || prof.legal_name || 'there';
-          const isRef = prof.transaction_type === 'TT-REF' || prof.mortgage_goal === 'refinance';
-          const isHel = prof.transaction_type === 'TT-HEL' || prof.transaction_type === 'TT-HEQ' || prof.mortgage_goal === 'heloc';
-          if (isRef) {
-            reply = `Good news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you appear conditionally eligible for the refinance scenario you built. Your estimated payment comparison is ready for you — it shows your estimated new payment alongside your current payment reference point. Your licensed loan officer will reach out to walk you through next steps and lock in your rate — or I can connect you right now if you'd like.`;
-          } else if (isHel) {
-            reply = prof.transaction_type === 'TT-HEQ'
-              ? `Good news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you appear conditionally eligible for a home equity loan. Your licensed loan officer will reach out to walk you through next steps — or I can connect you right now if you'd like.`
-              : `Good news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you appear conditionally eligible for a home equity line of credit. Your licensed loan officer will reach out to walk you through the next steps — including the formal application, appraisal scheduling, and the terms of your line — or I can connect you right now if you'd like.`;
+          if ((prof as any).aus_findings_delivered) {
+            // Findings already spoken — a second user turn while the deferred stage-5 transition
+            // was still pending would re-enter this branch. Delegate to LLM for follow-up.
           } else {
-            reply = `Wonderful news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you're conditionally eligible for the scenario you built. Your estimated payment range has been calculated and is included in your pre-qualification letter. I've sent your pre-qualification letter to your email on file — it's issued by your lending institution, it's valid for ninety days, and it's exactly what real estate agents like to see with an offer. Your licensed loan officer will reach out to walk you through next steps — or I can connect you right now if you'd like.`;
+            (prof as any).aus_findings_delivered = true;
+            contextManager.setActiveStage('5');
+            contextManager.setCurrentPendingField('escalation_preference');
+            sendStageUpdate('5').catch(err => console.warn(err));
+            const borrowerName = prof.borrower_name || prof.contact_name || prof.legal_name || 'there';
+            const isRef = prof.transaction_type === 'TT-REF' || prof.mortgage_goal === 'refinance';
+            const isHel = prof.transaction_type === 'TT-HEL' || prof.transaction_type === 'TT-HEQ' || prof.mortgage_goal === 'heloc';
+            if (isRef) {
+              reply = `Good news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you appear conditionally eligible for the refinance scenario you built. Your estimated payment comparison is ready for you — it shows your estimated new payment alongside your current payment reference point. Your licensed loan officer will reach out to walk you through next steps and lock in your rate — or I can connect you right now if you'd like.`;
+            } else if (isHel) {
+              reply = prof.transaction_type === 'TT-HEQ'
+                ? `Good news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you appear conditionally eligible for a home equity loan. Your licensed loan officer will reach out to walk you through next steps — or I can connect you right now if you'd like.`
+                : `Good news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you appear conditionally eligible for a home equity line of credit. Your licensed loan officer will reach out to walk you through the next steps — including the formal application, appraisal scheduling, and the terms of your line — or I can connect you right now if you'd like.`;
+            } else {
+              reply = `Wonderful news${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your eligibility review came back, and based on the information you provided, you're conditionally eligible for the scenario you built. Your estimated payment range has been calculated and is included in your pre-qualification letter. I've sent your pre-qualification letter to your email on file — it's issued by your lending institution, it's valid for ninety days, and it's exactly what real estate agents like to see with an offer. Your licensed loan officer will reach out to walk you through next steps — or I can connect you right now if you'd like.`;
+            }
           }
         }
 
@@ -3808,6 +3836,17 @@ PAUSE CONSTRAINTS:
       const explicitTransferIntent = isLoanOfficerTransferIntent(text);
       const postBookingAcknowledgement = /^(?:oh\s+)?(?:yes|yeah|yep|sure|okay|ok|no|nope|thanks|thank\s+you|all\s+set|please)(?:[\s.,!]+(?:yes|yeah|yep|sure|okay|ok|no|nope|thanks|thank\s+you|all\s+set|please))*[\s.,!]*$/i.test(text);
       if (voiceScheduling.completedAt > 0 && !explicitTransferIntent && postBookingAcknowledgement) {
+        // Deliver a brief wrap-up on the FIRST post-booking acknowledgement so Ailana doesn't
+        // go silent.  After that, every subsequent short "okay" / "thanks" is suppressed so
+        // the user can't accidentally re-trigger the scheduling flow.
+        if (!voiceScheduling.farewellDelivered) {
+          voiceScheduling.farewellDelivered = true;
+          setTimeout(() => {
+            if (!shuttingDown && !isHibernating) {
+              void session.say(`You're all set! Is there anything else I can help you with today?`, { addToChatCtx: true });
+            }
+          }, 0);
+        }
         console.log(`[voice-scheduling]: post-booking acknowledgement suppressed confirmation=${voiceScheduling.confirmationNumber || 'unknown'}.`);
         return true;
       }
