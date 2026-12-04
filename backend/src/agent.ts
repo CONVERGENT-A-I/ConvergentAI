@@ -2674,9 +2674,12 @@ PAUSE CONSTRAINTS:
       console.log(`[agent-hook]: Transient noise detected (no words produced). Duration: ${ev?.speechDuration}ms.`);
       
       // ONLY re-prompt if Ailana was speaking when this noise started (i.e. it interrupted her).
-      // If the noise started AFTER she had already finished speaking, it's just background noise.
+      // If the noise started AFTER she had already finished speaking, the user is about to respond
+      // naturally and re-prompting would talk over them.
+      // 300ms covers the speaking→listening state-transition race; anything longer means she
+      // had already finished delivering her question and the user is thinking/about to speak.
       const wasSpeaking = currentAgentState === 'speaking';
-      const justFinishedSpeaking = Date.now() - lastSpeakingStateEndedAt < 1500;
+      const justFinishedSpeaking = Date.now() - lastSpeakingStateEndedAt < 300;
       const interruptedAgent = wasSpeaking || justFinishedSpeaking;
 
       if (interruptedAgent) {
