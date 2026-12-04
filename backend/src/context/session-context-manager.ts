@@ -2335,7 +2335,12 @@ export class SessionContextManager {
     }
     if (prev?.mode === "transferred") return;
     if (prev?.mode === "confirm_asked") {
-      set("confirm_answer");
+      // Only advance to confirm_answer if the user gave an affirmative reply.
+      // Questions and declines stay in confirm_asked so the LLM can answer the question
+      // or handle the decline before attempting the transfer.
+      if (ex.intent !== "asks_question" && ex.intent !== "declines_to_answer") {
+        set("confirm_answer");
+      }
       return;
     }
     if (prev?.mode === "callback") {
