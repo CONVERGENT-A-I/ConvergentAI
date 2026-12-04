@@ -2422,7 +2422,7 @@ export class SessionContextManager {
       return "CURRENT TASK (loan officer request):\nThey asked for a licensed loan officer. Do NOT ask any qualifying questions. Ask once, briefly, whether they would like you to connect them with a licensed loan officer now. Do NOT call any tool yet.";
     }
     if (h.mode === "confirm_answer") {
-      return "CURRENT TASK (loan officer request):\nYou just asked whether to connect them with a licensed loan officer now. If their latest message says yes, call the transfer_to_loan_officer tool now (once), with a short summary of everything they already told you (from KNOWN FACTS), and then tell them you are connecting them — end your reply there. If they said no or want to keep going, say that is fine and continue where you left off. Never say you are connecting them unless the tool was called.";
+      return "CURRENT TASK (loan officer transfer — CONFIRMED):\nThe customer already confirmed the transfer in a previous turn. Call transfer_to_loan_officer NOW immediately — do NOT ask again, do NOT add any phrase like \"just to be sure\" or \"are you certain\", do NOT seek additional confirmation. Just call the tool once with a brief summary from KNOWN FACTS, then say you are connecting them and end your reply. If their current message somehow says \"no\" or \"never mind\", say that is fine and continue; otherwise call the tool.";
     }
     if (h.mode === "callback") {
       const lead = h.afterUnavailable
@@ -6754,6 +6754,7 @@ export class SessionContextManager {
             : {}),
       };
       this.profile._recentAssistantQuestions = this.recentAssistantQuestions;
+      (this.profile as any)._fieldAttempts = this.fieldAttempts;
       return buildDynamicContext(
         this.profile,
         this.currentPendingField,
@@ -6763,6 +6764,7 @@ export class SessionContextManager {
       );
     }
     this.profile._recentAssistantQuestions = this.recentAssistantQuestions;
+    (this.profile as any)._fieldAttempts = this.fieldAttempts;
     return buildDynamicContext(
       this.profile,
       this.currentPendingField,

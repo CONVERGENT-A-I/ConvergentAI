@@ -206,6 +206,7 @@ export interface BorrowerProfile {
 
   // ── Anti-redundancy (injected by session-context-manager) ───────────────
   _recentAssistantQuestions?: string[];
+  _fieldAttempts?: Record<string, number>;
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -723,6 +724,16 @@ If conversation history was summarized and you are unsure whether you already as
 These are your most recent responses. NEVER repeat the same question or statement verbatim or in paraphrase:
 ${last3}
 If the borrower has already answered, acknowledge briefly and move to the next topic.`;
+  }
+
+  // Field already-asked guard — fires when the LLM would re-ask the same pending field
+  const fieldAttempts = profile._fieldAttempts;
+  if (fieldAttempts && pendingField && (fieldAttempts[pendingField] ?? 0) >= 1) {
+    antiRedundancyBlock += `\n\n*** FIELD ALREADY ASKED — DO NOT REPEAT ***
+You asked for "${pendingField}" in a previous turn. The borrower is likely responding to that question right now.
+- If their current message answers it (even partially), extract the value and move on.
+- If their message is still unclear, ask in COMPLETELY different words — never reuse the same phrasing.
+- Do NOT open with the same question you just asked. Acknowledge what they said first, then follow up if needed.`;
   }
 
   // ── Section 0 (SECTION_0_ENABLED only) ────────────────────────────────────
