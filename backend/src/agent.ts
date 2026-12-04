@@ -996,6 +996,15 @@ class AilanaVoiceAgent extends voice.Agent {
         return createVerbatimStream(scriptText) as any;
       }
 
+      // If the borrower already said yes and the CRS bridge is running, any new speech during
+      // the CRS wait (e.g. "it's taking too long", "are you still there?") must NOT be
+      // re-classified as a new authorization decision — the consent is already locked in.
+      // Delegate to LLM so Ailana can acknowledge the concern and ask for a little more patience.
+      if (p.soft_pull_consent === 'accepted') {
+        console.log(`[agent-hook]: soft_pull_authorization — CRS already in progress (consent=accepted). Delegating user speech to LLM rather than re-classifying.`);
+        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
+      }
+
       const explanationAttempts = this.contextManager.getSoftPullExplanationCount();
       const decision = await classifyAuthorization(lastUserText, null, explanationAttempts);
       console.log(`[agent-hook]: soft_pull_authorization classification decision="${decision}" (userText="${lastUserText}", explanationAttempts=${explanationAttempts})`);
