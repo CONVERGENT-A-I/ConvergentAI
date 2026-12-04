@@ -1691,6 +1691,7 @@ export default defineAgent({
       zipCode: string;
       queueName: string | null;
       queueNumber: string | null;
+      customerTimeZone: string | null;
       slots: Array<{ bookingToken: string; start: string; end: string; display: string }>;
     };
     const voiceScheduling: VoiceSchedulingState = {
@@ -1700,6 +1701,7 @@ export default defineAgent({
       zipCode: '',
       queueName: null,
       queueNumber: null,
+      customerTimeZone: null,
       slots: [],
     };
 
@@ -1737,6 +1739,7 @@ export default defineAgent({
           const result = await findConversationalSlots(voiceScheduling.zipCode, customerTimeZone, requestedDate);
           voiceScheduling.queueName = result.route.queueName;
           voiceScheduling.queueNumber = result.route.queueExtension;
+          voiceScheduling.customerTimeZone = customerTimeZone;
           voiceScheduling.slots = result.slots;
           return {
             ok: true,
@@ -1835,6 +1838,19 @@ export default defineAgent({
 
     const conversationalSchedulingInstructions = () => {
       const profile = contextManager.getProfile();
+      const nowUtc = new Date();
+      // Compute the customer's current local date so the LLM resolves relative date expressions
+      // (tomorrow, Saturday, next Monday, etc.) in the customer's timezone, not UTC.
+      // Without this, sessions that cross midnight in UTC but not in the customer's timezone
+      // would compute "tomorrow" as one day later than the customer means.
+      // customerTimeZone is stored when the LLM first calls findMeetingTimes; before that it is null.
+      const knownCustomerTz = voiceScheduling.customerTimeZone || null;
+      const customerLocalDate = knownCustomerTz
+        ? (() => { try { return nowUtc.toLocaleDateString('en-CA', { timeZone: knownCustomerTz }); } catch { return null; } })()
+        : null;
+      const hasFullMortgageContext = !!(profile as any).mlo_handoff_summary
+        || !!(profile.transaction_type)
+        || !!(profile.mortgage_goal);
       return `
 You are Ailana, handling a dedicated voice-first Loan Officer meeting scheduling workflow.
 This workflow has priority over every mortgage prequalification stage until the booking succeeds or the customer explicitly cancels.
@@ -1842,8 +1858,10 @@ This workflow has priority over every mortgage prequalification stage until the 
 ACTIVE ROUTE:
 - ZIP: ${voiceScheduling.zipCode || 'unknown'}
 - Queue: ${voiceScheduling.queueName || 'Assigned Loan Officer Queue'}${voiceScheduling.queueNumber ? ` (${voiceScheduling.queueNumber})` : ''}
-- Current UTC time: ${new Date().toISOString()}
-- When mentioning the current time or date: convert the UTC above to the customer's local time zone (ask for their time zone if not yet known). Never write [Current Time] or any bracket placeholder in your response — always compute and say the actual time and date as words.
+- Current UTC time: ${nowUtc.toISOString()}
+- Customer local date: ${customerLocalDate || 'unknown — determine from their time zone'}
+- CRITICAL — Date resolution: Resolve ALL relative dates (tomorrow, Saturday, next Monday, etc.) relative to the CUSTOMER LOCAL DATE above, NOT UTC. If customer local date is unknown, ask for their time zone first so you can determine their local date correctly.
+- When mentioning the current time or date: use the customer's local time zone. Never write placeholder text in your response — always say the actual time and date as words.
 
 KNOWN CUSTOMER DETAILS (reuse automatically; confirm once before booking; never ask the customer to repeat a known value):
 - Name: ${profile.contact_name || profile.legal_name || profile.borrower_name || 'not collected'}
@@ -1852,10 +1870,10 @@ KNOWN CUSTOMER DETAILS (reuse automatically; confirm once before booking; never 
 
 REQUIRED FLOW:
 1. If the customer has not agreed to schedule, ask once whether they want a meeting.
-2. Collect the preferred date and approximate time. Resolve relative dates such as tomorrow from Current UTC time and the customer's time zone.
+2. Collect the preferred date and approximate time. Use the customer local date above to resolve "tomorrow", "Saturday", etc. correctly.
 3. Determine the IANA customer time zone from the property/customer location when reliable; otherwise ask. Call findMeetingTimes. Never invent availability.
-4. Offer at most three returned slots and ask the customer to select one.
-5. Reuse the known name, email, and phone above. Ask only for fields shown as "not collected" — one field per turn, never email and phone together. Never ask for a known value again. Collect a short description of what they want help with.
+4. Offer at most three returned slots — use the exact display string from the tool (it already shows the correct local day/date/time). Ask the customer to select one.
+5. Reuse the known name, email, and phone above. Ask only for fields shown as "not collected" — one field per turn, never email and phone together. Never ask for a known value again.${hasFullMortgageContext ? ' The customer\'s mortgage context is already captured — do NOT ask "what can the officer help you with" or any prequalification question.' : ' Collect a short description of what they want help with.'}
 6. NEVER spell or read back the email address, phone number, name, or notes. Say only "I have your contact details."
 7. Confirm only the selected local date and time, then ask for explicit consent. Use exactly: "I have your contact details and [selected date and time]. Shall I book it and email your confirmation?"
 8. Only after explicit consent call confirmMeeting. A booking exists only if the tool returns ok=true. Read the confirmation number aloud.
@@ -2142,17 +2160,23 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
     // OR after a 5 s timeout if no confirmation arrives — the popup is a UX hint, not a hard gate.
     const sendMloPopupTrigger = async () => {
       try {
+        // Capture numeric ZIP now — voiceMloTransfer.zip may be cleared before the fallback fires
+        // (profile.zip_code stores a city string like "Chattanooga, TN", so strip non-digits to get the
+        // actual 5-digit code; prefer voiceMloTransfer.zip which was set from the validated spoken zip).
+        const capturedZip = voiceMloTransfer.zip
+          || String(contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5)
+          || null;
         const payload = new TextEncoder().encode(JSON.stringify({ message: "SYSTEM_TRIGGER_MLO_TRANSFER" }));
         await ctx.room.localParticipant?.publishData(payload, { reliable: true, topic: 'lk-chat' });
-        console.log(`[agent]: 📞 Sent SYSTEM_TRIGGER_MLO_TRANSFER (popup only) — waiting for user confirmation.`);
+        console.log(`[agent]: 📞 Sent SYSTEM_TRIGGER_MLO_TRANSFER (popup only) — waiting for user confirmation. capturedZip=${capturedZip || '(empty)'}`);
         // If the frontend popup confirmation (SYSTEM_TRANSFER_MLO) doesn't arrive within 5 s,
         // proceed with the SIP transfer directly — the popup is a UX hint, not a hard gate.
         if (mloPopupFallbackTimer) clearTimeout(mloPopupFallbackTimer);
         mloPopupFallbackTimer = setTimeout(() => {
           mloPopupFallbackTimer = null;
           if (!mloTransferPending && !voiceScheduling.active && !isHibernating) {
-            console.log('[agent-mlo]: 📞 5 s elapsed — no SYSTEM_TRANSFER_MLO from frontend; proceeding with direct SIP transfer (popup fallback).');
-            performMloTransfer().catch((err: unknown) =>
+            console.log(`[agent-mlo]: 📞 5 s elapsed — no SYSTEM_TRANSFER_MLO from frontend; proceeding with direct SIP transfer (popup fallback). zip=${capturedZip || '(empty)'}`);
+            performMloTransfer(capturedZip ? { zip: capturedZip } : undefined).catch((err: unknown) =>
               console.error('[agent-mlo]: popup fallback SIP transfer failed:', err)
             );
           } else {
@@ -2510,7 +2534,16 @@ PAUSE CONSTRAINTS:
           if (oldState === 'thinking' && !hasSpeechThisTurn && wasRealThinkingCycle) {
             const pendingField = contextManager.getPendingField();
             const repromptText = pendingField ? PENDING_FIELD_REPROMPT[pendingField] : null;
-            if (repromptText && (session as any)._started) {
+            // Do not re-prompt while the customer is actively correcting fields in the UI.
+            // Typing in the browser can produce ambient noise that trips the VAD and causes
+            // an empty thinking→listening cycle — firing a voice re-prompt here would talk
+            // over the UI correction flow.
+            const isUiCorrectionActive =
+              pendingField === 'contact_confirm_correction' &&
+              !!(contextManager.getProfile() as any).contact_confirm_needs_correction;
+            if (isUiCorrectionActive) {
+              console.log(`[silent-turn-guard]: Suppressing re-prompt — UI field correction is active (contact_confirm_correction). Customer is editing on-screen.`);
+            } else if (repromptText && (session as any)._started) {
               const msSinceSpeech = Date.now() - lastUserSpeechDetectedAt;
               const isUserSpeaking = (session as any)._userState === 'speaking' || msSinceSpeech < 1500;
               if (isUserSpeaking) {
@@ -4015,6 +4048,13 @@ PAUSE CONSTRAINTS:
     };
 
     const handleUIFieldCorrection = async (parsed: { field?: string; value?: any }) => {
+      // Cancel any pending silent-turn-guard re-prompt immediately — the customer
+      // is correcting via the UI and a concurrent voice re-prompt would be disruptive.
+      if (silentTurnTimer !== null) {
+        clearTimeout(silentTurnTimer);
+        silentTurnTimer = null;
+        console.log('[agent]: silentTurnTimer cancelled — UI field correction received.');
+      }
       await applyUIFieldCorrection(parsed, contextManager.getProfile());
     };
 
