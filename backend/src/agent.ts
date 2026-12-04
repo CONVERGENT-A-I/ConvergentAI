@@ -1569,8 +1569,10 @@ export default defineAgent({
     }
 
     // ── Pre-cache System Prompt ───────────────────────────────────────────────
-    // Warm up the inference server cache so the first user turn TTFT is fast
-    (async () => {
+    // Warm the inference server cache before the first user turn. Store the
+    // promise so the greeting handler can await it (with a safety timeout) —
+    // this guarantees TTFT on turn 1 is served from cache, not cold.
+    const preCachePromise = (async () => {
       try {
         console.log(`[agent-startup]: Pre-caching system prompt...`);
         const preCacheCtx = new llm.ChatContext();
@@ -1807,8 +1809,8 @@ export default defineAgent({
               ok: true,
               ...result,
               instruction: result.customerEmailSent
-                ? 'Read the confirmation number and confirmed local date/time, and tell the customer that the confirmation email was sent.'
-                : 'Read the confirmation number and confirmed local date/time. Clearly say the calendar booking succeeded but the confirmation email could not be delivered; do not claim an email was sent.',
+                ? 'Read the confirmation number and confirmed local date/time, tell the customer their confirmation email has been sent, and clearly explain that a loan officer will call them at their phone number on file at the scheduled time — this is a phone call, not a video call.'
+                : 'Read the confirmation number and confirmed local date/time. Clearly say the calendar booking succeeded but the confirmation email could not be delivered; do not claim an email was sent. Then clearly explain that a loan officer will call them at their phone number on file at the scheduled time — this is a phone call, not a video call.',
             };
           } catch (error) {
             const message = safeErrorMessage(error);
@@ -3487,10 +3489,13 @@ PAUSE CONSTRAINTS:
           return;
         }
         greetingGenerated = true;
-        if (!isAvatarInitDone) {
-          console.log('[agent]: SYSTEM_GREETING_START before avatar ready. Waiting for avatar initialization...');
-          await avatarReadyPromise;
-        }
+        // Wait for both avatar readiness AND inference cache warm-up (3 s safety
+        // cap so a slow inference server never blocks the greeting indefinitely).
+        const preCacheTimeout = new Promise<void>(r => setTimeout(r, 3000));
+        await Promise.all([
+          isAvatarInitDone ? Promise.resolve() : (console.log('[agent]: SYSTEM_GREETING_START before avatar ready. Waiting for avatar initialization...'), avatarReadyPromise),
+          Promise.race([preCachePromise, preCacheTimeout]),
+        ]);
         try {
           if (!(session as any)._started) {
             sessionStarted = true;
@@ -3828,6 +3833,20 @@ PAUSE CONSTRAINTS:
 
       if (activeSipIdentity && identity === activeSipIdentity) {
         activeSipIdentity = null;
+        // If guest is still in the room, MLO hung up — wake Ailana and offer scheduling
+        const guestStillPresent = [...ctx.room.remoteParticipants.values()].some(
+          p => p.identity?.startsWith('guest_')
+        );
+        if (isHibernating && guestStillPresent && !shuttingDown) {
+          const zip = String(contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
+          console.log(`[agent-mlo]: MLO SIP participant disconnected while guest is still present — waking Ailana for graceful fallback. zip=${zip}`);
+          startConversationalScheduling({
+            zipCode: zip,
+            queueName: null,
+            queueNumber: null,
+            reason: 'transfer_failed',
+          }).catch(err => console.error('[agent-mlo]: post-MLO-disconnect graceful fallback failed:', err));
+        }
         return;
       }
 
