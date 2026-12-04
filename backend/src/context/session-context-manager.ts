@@ -2335,10 +2335,23 @@ export class SessionContextManager {
     }
     if (prev?.mode === "transferred") return;
     if (prev?.mode === "confirm_asked") {
-      // Only advance to confirm_answer if the user gave an affirmative reply.
-      // Questions and declines stay in confirm_asked so the LLM can answer the question
-      // or handle the decline before attempting the transfer.
-      if (ex.intent !== "asks_question" && ex.intent !== "declines_to_answer") {
+      // Prevent stalling: if the user has been in confirm_asked for 4+ turns without
+      // confirming, they are probably not going to transfer — reset to normal flow.
+      if (this.turnCount - prev.turn >= 4) {
+        this.handoff = null;
+        console.log("[section0] confirm_asked max-turn guard hit — resetting handoff");
+        return;
+      }
+      // Only advance to confirm_answer on affirmative intent.
+      // Questions, concerns, declines, and off-topic replies stay in confirm_asked
+      // so the LLM can address them before attempting the transfer.
+      const nonAffirmativeIntents = new Set([
+        "asks_question",
+        "declines_to_answer",
+        "concern_or_worry",
+        "off_topic",
+      ]);
+      if (!nonAffirmativeIntents.has(ex.intent)) {
         set("confirm_answer");
       }
       return;
