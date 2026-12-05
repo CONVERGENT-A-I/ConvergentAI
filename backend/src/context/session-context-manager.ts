@@ -5384,17 +5384,20 @@ export class SessionContextManager {
         additionalInstructions:
           'Extract "single_family", "condo", "townhome", "multi_family", or "other". If not found, return null.',
       });
-      // Also extract zip_code from the same Q42 turn (combined property type + location question)
-      if (!this.profile.zip_code) {
-        allFields.push({
-          name: "zip_code",
-          description:
-            "The zip code or city/state location the borrower mentioned for their property search",
-          expectedType: "string",
-          additionalInstructions:
-            'Extract a 5-digit zip code if mentioned (e.g. "78209"). If they mention a city/state but no zip, extract in "city, state" format (e.g. "San Antonio, TX"). If no location is mentioned, return null.',
-        });
-      }
+    }
+    // Extract zip_code whenever it is missing for a purchase — independent of whether property_type
+    // was pre-answered in the opening statement. Without this, a borrower who said "single-family"
+    // upfront would never get their location captured because the property_type guard above was the
+    // only place zip_code was added to allFields.
+    if (!isRef && !isHel && !this.profile.zip_code) {
+      allFields.push({
+        name: "zip_code",
+        description:
+          "The zip code or city/state location the borrower mentioned for their property search",
+        expectedType: "string",
+        additionalInstructions:
+          'Extract a 5-digit zip code if mentioned (e.g. "78209"). If they mention a city/state but no zip, extract in "city, state" format (e.g. "San Antonio, TX"). If no location is mentioned, return null.',
+      });
     }
     if (!isRef && !isHel && !this.profile.military_rural_confirmed && !this.profile.Q43_answered) {
       allFields.push({
