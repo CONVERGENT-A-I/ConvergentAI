@@ -3284,20 +3284,23 @@ export class SessionContextManager {
       (mentionsEmail ? 1 : 0) +
       (mentionsMobile ? 1 : 0) +
       (mentionsName ? 1 : 0);
-    if (matchedCount !== 1) return false;
+    if (matchedCount === 0) return false;
 
+    // Clear every mentioned field (handles single-field and multi-field corrections equally)
     if (mentionsEmail) {
       this.profile.contact_email = null;
       (this.profile as any).contact_email_confirmed = false;
       (this.profile as any)._emailVoiceDeclined = false;
       this.fieldAttempts["contact_email"] = 0;
-    } else if (mentionsMobile) {
+    }
+    if (mentionsMobile) {
       this.profile.contact_mobile = null;
       (this.profile as any).contact_mobile_confirmed = false;
       (this.profile as any)._mobileBuffer = null;
       (this.profile as any)._mobileVoiceDeclined = false;
       this.fieldAttempts["contact_mobile"] = 0;
-    } else if (mentionsName) {
+    }
+    if (mentionsName) {
       this.profile.contact_name = null;
       (this.profile as any).contact_name_confirmed = false;
       (this.profile as any).contact_first_name = null;
@@ -3306,7 +3309,8 @@ export class SessionContextManager {
       this.fieldAttempts["contact_name"] = 0;
     }
     (this.profile as any).contact_confirm_needs_correction = false;
-    (this.profile as any)._recollectingSingleContactField = true;
+    // For multi-field corrections, advanceWorkflow() walks through all cleared fields naturally
+    (this.profile as any)._recollectingSingleContactField = matchedCount === 1;
     this.advanceWorkflow();
     return true;
   }
