@@ -143,7 +143,10 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
       const v = l.value<string>('housing.current') ?? (l.value('borrower.first_time_buyer') === true ? 'rent' : undefined);
       const map: Record<string, BorrowerProfile['rent_own']> = { rent: 'rent', own: 'own', own_selling: 'own_selling', own_keeping: 'own' };
       const r = v ? map[v] : undefined;
-      return r ? { rent_own: r, rent_own_confirmed: true } : null;
+      if (!r) return null;
+      return r === 'own_selling'
+        ? { rent_own: r, rent_own_confirmed: true, rent_own_sell_intent_confirmed: true }
+        : { rent_own: r, rent_own_confirmed: true };
     },
   },
   {

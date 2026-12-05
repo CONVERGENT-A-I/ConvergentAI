@@ -2470,6 +2470,7 @@ PAUSE CONSTRAINTS:
       target_price: 'I apologize for that. What is your target purchase price for the home you are looking to buy?',
       down_payment: 'I apologize for the interruption. How much do you have available for a down payment?',
       rent_own: 'I apologize for that. Do you currently rent, or do you own your home?',
+      rent_own_sell_intent: 'I apologize for that. Are you planning to sell your current home as part of this purchase, or will you be keeping it?',
       realtor_status: 'I apologize for the interruption. Have you connected with a real estate agent yet?',
       property_type: 'I apologize for that. What type of property is this — a single-family home, condo, townhome, multi-family, or something else?',
       military_rural: 'I apologize for the interruption. Do you have any military service history, or is the property in a rural area?',

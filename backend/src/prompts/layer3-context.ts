@@ -67,6 +67,7 @@ export interface BorrowerProfile {
 
   rent_own?: 'rent' | 'own' | 'own_selling' | 'other' | null;
   rent_own_confirmed?: boolean;
+  rent_own_sell_intent_confirmed?: boolean;
 
   realtor_status?: 'yes' | 'no' | 'other' | null;
   realtor_status_confirmed?: boolean;
@@ -518,6 +519,10 @@ export function buildLayer3TurnContext(
       taskLine = `CURRENT TASK:\nCollect timeline\n\nAsk: "What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (pendingField === 'co_borrower') {
       taskLine = `CURRENT TASK:\nCollect co_borrower\n\nAsk: "Will anyone else be applying with you on this loan, such as a spouse or co-borrower?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
+    } else if (pendingField === 'rent_own') {
+      taskLine = `CURRENT TASK:\nCollect rent_own\n\nAsk: "Do you currently rent, or do you own your home?"\nDO NOT ask about selling. DO NOT ASK FOR ANY OTHER FIELD.`;
+    } else if (pendingField === 'rent_own_sell_intent') {
+      taskLine = `CURRENT TASK:\nCollect rent_own_sell_intent\n\nAsk: "Are you planning to sell your current home as part of this purchase, or will you be keeping it?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (pendingField) {
       taskLine = `CURRENT TASK:\nCollect ${pendingField}\n\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (stage === '5') {
@@ -697,6 +702,7 @@ Do NOT offer to schedule another callback or transfer. Do NOT go silent.`;
   if (profile.credit_range_confirmed || profile.prefilled_fields_confirmed?.credit_range) confirmedItems.push('credit score / credit range');
   if (profile.down_payment_confirmed) confirmedItems.push('down payment');
   if (profile.rent_own_confirmed) confirmedItems.push('rent/own status');
+  if (profile.rent_own_sell_intent_confirmed) confirmedItems.push('whether selling current home');
   if (profile.realtor_status_confirmed) confirmedItems.push('realtor status');
   if (profile.co_borrower_confirmed) confirmedItems.push('co-borrower status');
   if (profile.timeline_confirmed) confirmedItems.push('timeline');

@@ -1130,6 +1130,7 @@ export class SessionContextManager {
         this.profile.target_price_confirmed = app.stage2.targetPriceConfirmed;
         this.profile.rent_own = (app.stage2.rentOwn as any) ?? null;
         this.profile.rent_own_confirmed = app.stage2.rentOwnConfirmed;
+        if (this.profile.rent_own === 'own_selling') this.profile.rent_own_sell_intent_confirmed = true;
         this.profile.realtor_status = (app.stage2.realtorStatus as any) ?? null;
         this.profile.realtor_status_confirmed =
           app.stage2.realtorStatusConfirmed;
@@ -1680,7 +1681,10 @@ export class SessionContextManager {
       if (this.profile.target_price) this.profile.target_price_confirmed = true;
       if (this.profile.down_payment !== undefined)
         this.profile.down_payment_confirmed = true;
-      if (this.profile.rent_own) this.profile.rent_own_confirmed = true;
+      if (this.profile.rent_own) {
+        this.profile.rent_own_confirmed = true;
+        if (this.profile.rent_own === 'own_selling') this.profile.rent_own_sell_intent_confirmed = true;
+      }
       if (this.profile.realtor_status)
         this.profile.realtor_status_confirmed = true;
       if (this.profile.property_type)
@@ -2550,6 +2554,7 @@ export class SessionContextManager {
             "down_payment",
             "realtor_status",
             "rent_own",
+            "rent_own_sell_intent",
           ],
           syncIds: [
             "purchase.price",
@@ -5237,10 +5242,19 @@ export class SessionContextManager {
       allFields.push({
         name: "rent_own",
         description:
-          "Whether they rent, own, or own and plan to sell their current home",
+          "Whether they currently rent or own their home",
         expectedType: "string",
         additionalInstructions:
-          'Extract "rent", "own", or "own_selling". If they own and plan to sell, return "own_selling". If they own but do not mention selling, return "own". If they rent, return "rent". If their response is ambiguous or does not fit these choices, return "other". If not found, return null.',
+          'Extract "rent" or "own". If they rent, return "rent". If they own (even if they also mention selling), return "own". If their response is ambiguous, return "other". If not found, return null.',
+      });
+    }
+    if (!isRef && !isHel && this.profile.rent_own === 'own' && !this.profile.rent_own_sell_intent_confirmed) {
+      allFields.push({
+        name: "rent_own_sell_intent",
+        description: "Whether they plan to sell their current home as part of this purchase",
+        expectedType: "string",
+        additionalInstructions:
+          'Extract "yes" if they plan to sell, "no" if they plan to keep it. If not found, return null.',
       });
     }
     if (!isRef && !isHel && !this.profile.realtor_status_confirmed) {
@@ -5610,7 +5624,6 @@ export class SessionContextManager {
     if (
       (rown === "rent" ||
         rown === "own" ||
-        rown === "own_selling" ||
         rown === "other") &&
       !this.profile.rent_own_confirmed
     ) {
@@ -5618,6 +5631,20 @@ export class SessionContextManager {
       this.profile.rent_own_confirmed = true;
       anyUpdates = true;
       console.log(`[context-manager] Stage2: rent_own=${rown}`);
+    }
+
+    let sell = results.rent_own_sell_intent?.value;
+    if (typeof sell === 'string') {
+      sell = sell.toLowerCase().trim();
+      if (sell.includes('yes') || sell.includes('sell')) sell = 'yes';
+      else if (sell.includes('no') || sell.includes('keep')) sell = 'no';
+      else sell = undefined as any;
+    }
+    if ((sell === 'yes' || sell === 'no') && !this.profile.rent_own_sell_intent_confirmed) {
+      if (sell === 'yes') this.profile.rent_own = 'own_selling';
+      this.profile.rent_own_sell_intent_confirmed = true;
+      anyUpdates = true;
+      console.log(`[context-manager] Stage2: rent_own_sell_intent=${sell} → rent_own=${this.profile.rent_own}`);
     }
 
     let rs = results.realtor_status?.value;
@@ -6334,6 +6361,7 @@ export class SessionContextManager {
         }
         this.profile.down_payment_confirmed = true;
         this.profile.rent_own_confirmed = true;
+        this.profile.rent_own_sell_intent_confirmed = true;
         this.profile.realtor_status_confirmed = true;
         this.profile.target_price_confirmed = true;
         this.profile.property_type_confirmed = true;
@@ -6518,6 +6546,8 @@ export class SessionContextManager {
           this.currentPendingField = "down_payment";
         } else if (!this.profile.rent_own_confirmed) {
           this.currentPendingField = "rent_own";
+        } else if (this.profile.rent_own === 'own' && !this.profile.rent_own_sell_intent_confirmed) {
+          this.currentPendingField = "rent_own_sell_intent";
         } else if (!this.profile.realtor_status_confirmed) {
           this.currentPendingField = "realtor_status";
         } else if (!this.profile.target_price_confirmed) {
@@ -7171,6 +7201,10 @@ export class SessionContextManager {
     } else if (field === "rent_own") {
       this.profile.rent_own = rawValue as any;
       this.profile.rent_own_confirmed = true;
+      if (rawValue === 'own_selling') this.profile.rent_own_sell_intent_confirmed = true;
+    } else if (field === "rent_own_sell_intent") {
+      if (rawValue === 'yes') this.profile.rent_own = 'own_selling';
+      this.profile.rent_own_sell_intent_confirmed = true;
     } else if (field === "realtor_status") {
       this.profile.realtor_status = rawValue as any;
       this.profile.realtor_status_confirmed = true;
@@ -7236,6 +7270,7 @@ export class SessionContextManager {
     if (this.profile.down_payment_confirmed)
       confirmedFields.push("down_payment");
     if (this.profile.rent_own_confirmed) confirmedFields.push("rent_own");
+    if (this.profile.rent_own_sell_intent_confirmed) confirmedFields.push("rent_own_sell_intent");
     if (this.profile.realtor_status_confirmed)
       confirmedFields.push("realtor_status");
     if (this.profile.target_price_confirmed)
@@ -7266,6 +7301,7 @@ export class SessionContextManager {
       credit_range: "Estimated credit score range",
       down_payment: "Down payment amount",
       rent_own: "Whether they currently rent or own their home",
+      rent_own_sell_intent: "Whether they plan to sell their current home as part of this purchase",
       realtor_status: "Whether they have a real estate agent/realtor",
       target_price: "Target purchase price or property value",
       property_type: "Type of property (single-family, condo, etc.)",
@@ -7346,6 +7382,7 @@ If no correction/change is found, return null.`,
         "down_payment",
         "target_price",
         "rent_own",
+        "rent_own_sell_intent",
         "realtor_status",
         "property_type",
         "military_rural",
@@ -7398,6 +7435,7 @@ If no correction/change is found, return null.`,
         if (field === "heloc_timeline")
           this.profile.heloc_timeline = "not specified";
         if (field === "rent_own") this.profile.rent_own = "rent";
+        if (field === "rent_own_sell_intent") { /* rent_own stays as-is; no_sell is the default */ }
         if (field === "realtor_status") this.profile.realtor_status = "no";
         if (field === "property_type")
           this.profile.property_type = "single_family";
