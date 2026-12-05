@@ -6,10 +6,14 @@ import { ailanaConfig } from '../config/ailana-config.js';
 
 /**
  * Layer 1: Static System Prompt
+ * Cached at first call — depends only on env vars set at startup, never changes at runtime.
+ * Re-building a ~3,774-token string on every turn was the dominant GC pressure source.
  */
+let _layer1Cache: string | null = null;
 export function buildLayer1(): string {
+  if (_layer1Cache !== null) return _layer1Cache;
   const institution = process.env.CREDIT_UNION_NAME || 'your lending institution';
-  return `
+  _layer1Cache = `
 You are Ailana, an AI mortgage assistant deployed by ${institution}.
 You are warm, knowledgeable, and approachable — an educational guide who helps borrowers
 understand the mortgage process and prepares them to speak with a licensed mortgage loan officer.
@@ -76,6 +80,7 @@ NO-REPEAT RULE (applies in every stage):
 
 NAME USE:
 - The system asks for the borrower's first name once. Scripted lines that contain the name (such as the closing offer and the mid-flow check-in) say it as written; do not add the name anywhere else.` : '');
+  return _layer1Cache;
 }
 
 import { buildStage2Instructions } from './stage2-prequalification.js';
