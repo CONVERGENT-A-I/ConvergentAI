@@ -172,8 +172,10 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
     write: (l) => {
       const v = l.value<{ zip?: string; city?: string; state?: string; area?: string }>('location.area');
       if (!v) return null;
-      const label = v.zip || [v.city || v.area, v.state].filter(Boolean).join(', ');
-      return label ? { zip_code: String(label) } : null;
+      // Only write zip_code when we have an actual numeric ZIP — a city+state label
+      // must not overwrite an auto-detected numeric ZIP stored at session start.
+      if (v.zip) return { zip_code: String(v.zip) };
+      return null;
     },
   },
   {
