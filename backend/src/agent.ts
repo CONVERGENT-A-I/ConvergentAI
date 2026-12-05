@@ -142,7 +142,7 @@ function buildMissingContactPrompt(profile: any): string | null {
   return `Before I can send your verification code, please enter ${missingField} on the card on your screen, or tell me what to use.`;
 }
 
-function buildContactConfirmReadback(profile: any): string {
+function buildContactConfirmReadback(profile: any, contactCardReady = false): string {
   const name = profile.contact_name || 'your name';
   const hasEmail = Boolean(profile.contact_email);
   const hasMobile = Boolean(profile.contact_mobile);
@@ -155,16 +155,18 @@ function buildContactConfirmReadback(profile: any): string {
     profile._contactCorrectionAcknowledged = false;
   }
 
+  const onScreen = contactCardReady ? ' — your details are on screen' : '';
+  const cardPrompt = contactCardReady ? 'directly on the card' : 'directly on screen';
   if (hasEmail && hasMobile) {
-    return `${prefix}I have ${name}, ${email}, and ${phone}. Do they all look correct? If anything needs updating, please spell out the correction for me or update it directly on the screen.`;
+    return `${prefix}I have ${name}, ${email}, and ${phone}${onScreen}. Do they all look correct? If anything needs updating, please spell out the correction for me or update it ${cardPrompt}.`;
   }
   if (!hasEmail && hasMobile) {
-    return `${prefix}I have ${name} and ${phone}, and I've opened your confirmation card on screen. Please enter your email address directly on the card — or spell it out for me — and then confirm your details.`;
+    return `${prefix}I have ${name} and ${phone}${onScreen}. Please enter your email address ${cardPrompt} — or spell it out for me — and then confirm your details.`;
   }
   if (hasEmail && !hasMobile) {
-    return `${prefix}I have ${name} and ${email}, and I've opened your confirmation card on screen. Please enter your mobile number directly on the card — or say it for me — and then confirm your details.`;
+    return `${prefix}I have ${name} and ${email}${onScreen}. Please enter your mobile number ${cardPrompt} — or say it for me — and then confirm your details.`;
   }
-  return `${prefix}I have ${name}, and I've opened your confirmation card on screen. Please enter your email address and mobile number directly on the card and confirm your details.`;
+  return `${prefix}I have ${name}${onScreen}. Please enter your email address and mobile number ${cardPrompt} and confirm your details.`;
 }
 
 function buildSingleContactFieldPrompt(pendingField: string | null, profile: any, isVoice: boolean): string | null {
@@ -193,6 +195,7 @@ class AilanaVoiceAgent extends voice.Agent {
   private suppressNextReply = false;
   private _stage2ClosingOfferDelivered = false;
   public activeFieldAtTurnStart: string | null = null;
+  public contactCardReady = false;
   /**
    * True when the current user turn has already been processed (state updated +
    * per-turn context applied) by onUserTurnCompleted (voice) or the typed-message
@@ -863,7 +866,7 @@ class AilanaVoiceAgent extends voice.Agent {
         this.sendStageUpdate(this.contextManager.getActiveStage()).catch(err => console.warn(err));
       }
 
-      const script = buildContactConfirmReadback(profile);
+      const script = buildContactConfirmReadback(profile, this.contactCardReady);
       return createVerbatimStream(script) as any;
     }
 
@@ -1747,6 +1750,7 @@ export default defineAgent({
     let ausProgressMsgCount = 0;
     let ausInFlight = false;
     let awaitingEndConfirmation = false;
+    let contactCardReady = false;
     let mloPopupFallbackTimer: ReturnType<typeof setTimeout> | null = null;
     const readBoundedNumber = (name: string, fallback: number, min: number, max: number) => {
       const parsed = Number(process.env[name]);
@@ -2401,6 +2405,7 @@ PAUSE CONSTRAINTS:
       agent.onAgentTurnCallback = async (text: string) => {
         await contextManager.onAgentTurn(text);
       };
+      agent.contactCardReady = contactCardReady;
       agent.globalTurnInterceptor = async (text: string) => {
         if (voiceScheduling.active) {
           console.log('[voice-scheduling]: transfer interceptor bypassed because scheduling owns the turn.');
@@ -3258,7 +3263,7 @@ PAUSE CONSTRAINTS:
           }
           if (!reply) {
             sendStageUpdate(contextManager.getActiveStage());
-            reply = buildContactConfirmReadback(prof);
+            reply = buildContactConfirmReadback(prof, contactCardReady);
           }
         } else if (pending === 'contact_confirm_correction') {
           sendStageUpdate(contextManager.getActiveStage());
@@ -3524,6 +3529,13 @@ PAUSE CONSTRAINTS:
           metrics.markGenerateReply();
           session.generateReply({ userInput: triggerPrompt });
         }
+        return;
+      }
+
+      if (messageText === 'SYSTEM_CONTACT_CARD_READY') {
+        contactCardReady = true;
+        vadAgent.contactCardReady = true;
+        console.log('[agent]: SYSTEM_CONTACT_CARD_READY — contact card is now visible; "on screen" language enabled.');
         return;
       }
 
