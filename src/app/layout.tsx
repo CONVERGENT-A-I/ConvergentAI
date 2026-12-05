@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import Footer from "@/components/footer";
@@ -10,10 +10,9 @@ import BackendConnectionTest from "@/components/backend-connection-test";
 import ErrorBoundary from "@/components/error-boundary";
 import { ConditionalUI } from "@/components/conditional-ui";
 
-const inter = Inter({
+const inter = localFont({
+  src: "./fonts/inter-variable.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
 });
 
