@@ -6556,7 +6556,9 @@ export class SessionContextManager {
           this.currentPendingField = "realtor_status";
         } else if (!this.profile.target_price_confirmed) {
           this.currentPendingField = "target_price";
-        } else if (!this.profile.property_type_confirmed) {
+        } else if (!this.profile.property_type_confirmed || !this.profile.zip_code) {
+          // Also re-enters property_type when type was pre-answered in opening but location was never collected.
+          // layer3-context.ts detects the (type known, zip missing) case and asks only "What city or zip code?".
           this.currentPendingField = "property_type";
         } else if (
           !this.profile.military_rural_confirmed &&

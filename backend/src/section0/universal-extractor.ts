@@ -47,7 +47,7 @@ const factGuide = () => `
 FACT KEYS (use only these; omit anything not stated):
 - goal.primary, goal.secondary: one of ${GOAL_CLASSES.join(' | ')}
 - goal.refi_purpose: lower_payment | remove_co_borrower | shorten_term | cash_out | other
-- borrower.first_name (string) · borrower.first_time_buyer (bool) · borrower.existing_member (bool: ALREADY banks or borrowed with THIS lender — "first home" is NOT this)
+- borrower.first_name (string) · borrower.first_time_buyer (bool: has NEVER owned a home before — "first time with this lender" / "new customer" / "first time borrowing here" is NOT this; use existing_member = false for that) · borrower.existing_member (bool: ALREADY banks or borrowed with THIS lender — "first home" / "first-time buyer" is NOT this)
 - occupancy: primary | second_home | investment  (living in part of a multi-unit home = primary)
 - timeline (short text)
 - co_borrower.present (bool) · co_borrower.relationship (text) · co_borrower.role: co_borrower | co_signer | other_is_primary
