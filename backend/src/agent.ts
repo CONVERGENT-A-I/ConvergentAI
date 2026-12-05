@@ -95,7 +95,24 @@ export { formatPhoneForSpeech, isQuestionOrCorrection, applyUIFieldCorrection, s
 
 function normalizePronunciationForTts(text: string): string {
   return sanitizeRoutingTags(text)
-    // Replace all instances of "VA" as a whole word with "Veterans Affairs"
+    // ── Punctuation normalization (must run before phoneme fixes so replacements
+    //    don't inherit stray dashes/quotes that confuse Cartesia's prosody model) ──
+    // Smart/curly double quotes → straight
+    .replace(/[“”]/g, '"')
+    // Smart/curly single quotes and apostrophes → straight
+    .replace(/[‘’ʼ]/g, "'")
+    // Unicode ellipsis → spaced periods (prevents Cartesia reading it as a stop)
+    .replace(/…/g, '...')
+    // Em-dash (—) and en-dash (–) → comma-space so Cartesia doesn't cold-start
+    // the following word.  "— to" rendered as ", to" keeps the natural liaison and
+    // eliminates the diphthong shift that makes "to" sound like "tao".
+    .replace(/\s*[–—]\s*/g, ', ')
+    // Strip any remaining non-ASCII non-printable characters that could stall
+    // the phoneme predictor (while keeping accented Latin letters intact)
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    // ── Acronym / term pronunciation fixes ───────────────────────────────────
+    // Replace "VA" as a whole word with "Veterans Affairs"
     // so Cartesia / TTS text normalizers never pronounce "VA" as "Virginia" (postal code expansion)
     .replace(/\bVA\b/g, 'Veterans Affairs')
     // Fix "W-2s" / "W2s" -> pronounced smoothly as "W-twos"
@@ -107,7 +124,6 @@ function normalizePronunciationForTts(text: string): string {
 function createVerbatimStream(text: string): ReadableStream<string> {
   const sanitized = normalizePronunciationForTts(text)
     .replace(/\s*\n+\s*/g, ' ')
-    .replace(/\s*—\s*/g, ', ')
     .replace(/\s+,/g, ',')
     .trim();
   const stream = new ReadableStream({
