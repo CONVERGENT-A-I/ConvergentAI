@@ -156,7 +156,7 @@ function buildContactConfirmReadback(profile: any): string {
   }
 
   if (hasEmail && hasMobile) {
-    return `${prefix}I have ${name}, ${email}, and ${phone}. Your details are on screen — do they all look correct? If not, please spell out the correction for me, or you can update it directly on the screen.`;
+    return `${prefix}I have ${name}, ${email}, and ${phone}. Do they all look correct? If anything needs updating, please spell out the correction for me or update it directly on the screen.`;
   }
   if (!hasEmail && hasMobile) {
     return `${prefix}I have ${name} and ${phone}, and I've opened your confirmation card on screen. Please enter your email address directly on the card — or spell it out for me — and then confirm your details.`;
@@ -752,6 +752,8 @@ class AilanaVoiceAgent extends voice.Agent {
       if (this.sendStageUpdate && this.activeFieldAtTurnStart !== pending) {
         this.sendStageUpdate(this.contextManager.getActiveStage()).catch(err => console.warn(err));
       }
+      // Re-entry guard: field was already pending at turn start → let LLM handle follow-up
+      if (this.activeFieldAtTurnStart === pending) return null;
       const attempts = this.contextManager.getFieldAttemptCount('contact_full_name') || this.contextManager.getFieldAttemptCount('contact_name');
       const apology = attempts >= 1 ? "I'm sorry, I didn't quite catch that. " : "";
       const scriptText = `${apology}Perfect. Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?`;
@@ -763,6 +765,8 @@ class AilanaVoiceAgent extends voice.Agent {
       if (this.sendStageUpdate && this.activeFieldAtTurnStart !== pending) {
         this.sendStageUpdate(this.contextManager.getActiveStage()).catch(err => console.warn(err));
       }
+      // Re-entry guard: field was already pending at turn start → let LLM handle follow-up
+      if (this.activeFieldAtTurnStart === pending) return null;
       const attempts = this.contextManager.getFieldAttemptCount('contact_email');
       const apology = attempts >= 1 ? "I'm sorry, I didn't quite catch that. " : "";
 
@@ -784,6 +788,8 @@ class AilanaVoiceAgent extends voice.Agent {
       const attempts = this.contextManager.getFieldAttemptCount('contact_mobile');
       const apology = attempts >= 1 ? "I'm sorry, I didn't quite catch that. " : "";
       const mobileBuffer: string = (profile as any)._mobileBuffer || '';
+      // Re-entry guard: field was already pending AND no partial digits — let LLM handle
+      if (this.activeFieldAtTurnStart === pending && !mobileBuffer) return null;
 
       let scriptText = '';
       if (mobileBuffer) {
@@ -1739,6 +1745,8 @@ export default defineAgent({
     let shuttingDown = false;
     let ausProgressTimer: ReturnType<typeof setTimeout> | null = null;
     let ausProgressMsgCount = 0;
+    let ausInFlight = false;
+    let awaitingEndConfirmation = false;
     let mloPopupFallbackTimer: ReturnType<typeof setTimeout> | null = null;
     const readBoundedNumber = (name: string, fallback: number, min: number, max: number) => {
       const parsed = Number(process.env[name]);
@@ -2398,6 +2406,41 @@ PAUSE CONSTRAINTS:
           console.log('[voice-scheduling]: transfer interceptor bypassed because scheduling owns the turn.');
           return false;
         }
+        if (ausInFlight) {
+          const isTransfer = await requestMloTransferHandler(text);
+          if (isTransfer) return true;
+          console.log('[agent]: AUS in-flight interceptor — canned response for user turn during AUS wait.');
+          await session.say("I'm still right here with you. Your eligibility review is processing — I'll have your results any second now.", { addToChatCtx: true });
+          return true;
+        }
+        // End-intent confirmation gate: user wants to wrap up / end the call.
+        if (awaitingEndConfirmation) {
+          const lower = text.toLowerCase().trim();
+          const isConfirm = /\b(yes|yeah|yep|yup|sure|go ahead|please|correct|that'?s right|wrap up|end|finish|done|bye|goodbye)\b/i.test(lower);
+          const isDeny = /\b(no|not yet|wait|actually|hold on|never mind|nevermind|stay|continue|keep going|more questions?)\b/i.test(lower);
+          if (isConfirm && !isDeny) {
+            awaitingEndConfirmation = false;
+            console.log('[agent]: End-intent confirmed — delivering farewell.');
+            await session.say("You're all set! Best of luck with your home purchase — we're here whenever you're ready to move forward. Have a wonderful day!", { addToChatCtx: true });
+            return true;
+          }
+          if (isDeny) {
+            awaitingEndConfirmation = false;
+            console.log('[agent]: End-intent denied — resuming normal flow.');
+            return false;
+          }
+          // Ambiguous — treat as a denial and let LLM handle
+          awaitingEndConfirmation = false;
+          return false;
+        }
+        const lowerText = text.toLowerCase().trim();
+        const isEndIntent = /\b(goodbye|bye(-?bye)?|that'?s all|that'?s everything|no more questions?|i'?m done|all done|that\s+does\s+it|hang up|end (the )?call|i'?m (all\s+)?set|i think (that'?s|i'?m) (all|done|good)|nothing (else|more)|we'?re (all\s+)?done)\b/i.test(lowerText);
+        if (isEndIntent) {
+          awaitingEndConfirmation = true;
+          console.log('[agent]: End-intent detected — asking confirmation before farewell.');
+          await session.say("It sounds like you're ready to wrap up — is that right? Just want to make sure I haven't missed anything for you.", { addToChatCtx: true });
+          return true;
+        }
         return requestMloTransferHandler(text);
       };
     };
@@ -2499,7 +2542,7 @@ PAUSE CONSTRAINTS:
       contact_full_name: 'I apologize for the interruption. Could you tell me what name you would like on your secure account?',
       contact_email: 'I apologize for that. What email address would you like to use for your account?',
       contact_mobile: 'I apologize for the interruption. What mobile number should I send your verification code to?',
-      contact_confirm_display: 'I apologize for the interruption. I have your name, email, and mobile shown on screen — do they all look correct? If not, please spell out the correction for me, or you can update it directly on the screen.',
+      contact_confirm_display: 'I apologize for the interruption. I have your name, email, and mobile — do they all look correct? If anything needs updating, please spell out the correction for me or update it directly on the screen.',
       contact_confirm_correction: 'I apologize — which one would you like to fix: your name, email, or mobile number?',
       otp_verification: 'I apologize for that. Please enter the one-time verification code on your screen whenever you\'re ready.',
       soft_pull_authorization: 'I apologize for that interruption. Before we proceed — this is a soft credit inquiry that will not affect your credit score. You are authorizing it, and your data is used only to process your eligibility review. Do you authorize the soft credit inquiry on that basis?',
@@ -2566,6 +2609,7 @@ PAUSE CONSTRAINTS:
           const activeProf = contextManager.getProfile();
           if ((activeProf as any)?.pendingStage5Transition) {
             delete (activeProf as any).pendingStage5Transition;
+            ausInFlight = false;
             activeProf.affordability_panel_rendered = false;
             (activeProf as any).affordability_panel_closed = true;
             if (!activeProf.aus_status) {
@@ -3462,6 +3506,7 @@ PAUSE CONSTRAINTS:
 
       if (messageText.startsWith('SYSTEM_AUS_SUBMITTED:')) {
         if (ausProgressTimer) { clearTimeout(ausProgressTimer); ausProgressTimer = null; ausProgressMsgCount = 0; }
+        ausInFlight = false;
         const status = messageText.split(':')[1];
         console.log(`[agent]: SYSTEM_AUS_SUBMITTED received. Status: ${status}`);
         await contextManager.applyAusResult(status as any);
@@ -3496,6 +3541,7 @@ PAUSE CONSTRAINTS:
       if (messageText === 'SYSTEM_AUS_SUBMIT_STARTED') {
         console.log('[agent]: AUS submission started by frontend — starting progress watchdog.');
         ausProgressMsgCount = 0;
+        ausInFlight = true;
         if (ausProgressTimer) clearTimeout(ausProgressTimer);
         // Fires at T+15 s, T+45 s, T+90 s (deltas: 15 s, 30 s, 45 s).
         const AUS_PROGRESS_DELAYS = [15000, 30000, 45000];
@@ -3516,6 +3562,7 @@ PAUSE CONSTRAINTS:
             } else {
               console.log('[agent]: AUS watchdog: 90 s elapsed with no result — routing to MLO transfer.');
               if (ausProgressTimer) { clearTimeout(ausProgressTimer); ausProgressTimer = null; }
+              ausInFlight = false;
               await performMloTransfer();
             }
           }, delayMs);
