@@ -1753,10 +1753,10 @@ export default defineAgent({
       model: (ailanaConfig.cartesiaModel as any) || 'cartesia/sonic-3.6',
       voice: ailanaConfig.cartesiaVoiceId || 'a167e0f3-df7e-4d52-a9c3-f949145efdab',
       sampleRate: 24000,
-      language: 'en' as any,
+      language: 'en-US' as any,
       modelOptions: {
         speed: 'normal' as const,
-        normalization: 'en',
+        normalization: 'en-US',
       },
     });
 
