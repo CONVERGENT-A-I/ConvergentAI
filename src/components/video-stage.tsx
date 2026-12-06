@@ -45,7 +45,7 @@ function VoiceVisualizer({ isSpeaking: externalIsSpeaking }: { isSpeaking: boole
   const agentState = !agentParticipant ? 'connecting' : isSpeaking ? 'speaking' : 'listening';
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen">
+    <div className="relative flex flex-col items-center justify-center">
       {/* Background ambient glow */}
       <div className="absolute inset-[-120px] rounded-full bg-[#00b4d8] blur-[100px] opacity-20 pointer-events-none" />
       
@@ -138,12 +138,6 @@ export default function VideoStage({ mode = 'video', hideControls = false }: { m
           {isVoiceOnly && (
             <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#050505]">
               <VoiceVisualizer isSpeaking={agentIsSpeaking} />
-              <div className="mt-20 text-center">
-                <div className="flex items-center justify-center gap-2 opacity-40">
-                  <div className="h-1.5 w-1.5 rounded-full bg-[#00b4d8] animate-pulse" />
-                  <p className="text-[#00b4d8] text-[8px] font-bold tracking-[0.2em] uppercase">AI Active</p>
-                </div>
-              </div>
             </div>
           )}
 

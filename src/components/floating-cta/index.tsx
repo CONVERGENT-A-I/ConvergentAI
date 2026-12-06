@@ -1259,17 +1259,29 @@ export default function FloatingCTA() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center p-0 sm:p-4 md:p-6 bg-black/50 backdrop-blur-md font-sans"
+            className={`fixed inset-0 z-[200] font-sans ${
+              flowPhase === "live" && !awaitingChannel
+                ? ""
+                : "flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm"
+            }`}
           >
             <AnimatePresence mode="wait">
               <motion.div
                 layout
-                initial={{ scale: 1.05, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.95, opacity: 0 }}
-                style={{ maxWidth: isAffordabilityPanelOpen ? '1800px' : '80rem' }}
-                transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                className="relative w-[96vw] sm:w-[90vw] h-[85dvh] sm:h-[92vh] min-h-0 sm:min-h-[500px] max-h-none sm:max-h-[960px] bg-[#0B0F19] rounded-2xl sm:rounded-3xl shadow-[0_8px_60px_rgba(0,180,216,0.25),0_0_0_1px_rgba(0,180,216,0.08)] flex flex-col overflow-hidden border border-white/20"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className={
+                  flowPhase === "live" && !awaitingChannel
+                    ? "relative w-full h-full bg-[#0B0F19] flex flex-col overflow-hidden"
+                    : "relative w-full max-w-2xl bg-[#0B0F19] flex flex-col overflow-hidden rounded-2xl shadow-[0_25px_60px_rgba(0,0,0,0.6)] border border-white/10"
+                }
+                style={
+                  flowPhase === "live" && !awaitingChannel
+                    ? undefined
+                    : { height: "min(90vh, 700px)" }
+                }
               >
                 {isOffline && (
                   <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[220] px-4 py-2 rounded-full bg-red-500/90 text-white text-xs font-bold tracking-wide border border-white/20 shadow-[0_8px_25px_rgba(239,68,68,0.35)]">
@@ -1409,139 +1421,45 @@ export default function FloatingCTA() {
                           className="object-contain"
                         />
                       </div>
-                      <span className="hidden lg:inline font-extrabold text-white text-xs sm:text-sm md:text-lg tracking-tight whitespace-nowrap">
+                      <span className="font-extrabold text-white text-xs sm:text-sm md:text-lg tracking-tight whitespace-nowrap">
                         ConvergentAI
                       </span>
                     </div>
 
-                    {/* Center: Mode Switcher + Separate Affordability Circle (live phase only) */}
-                    {flowPhase === "live" && isLkConnected && isAgentReady && !awaitingChannel && (
-                      <div className="flex-1 flex items-center justify-center gap-2 sm:gap-3 min-w-0">
-                        {/* 4 Mode Switcher Pill */}
-                        <div className="flex items-center bg-white/5 rounded-full p-0.5 sm:p-1 border border-white/10 shadow-sm backdrop-blur-md">
-                          {[
-                            {
-                              m: "video" as PendingMode,
-                              icon: <Video className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />,
-                              label: "Video",
-                            },
-                            {
-                              m: "voice" as PendingMode,
-                              icon: <Phone className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />,
-                              label: "Voice",
-                            },
-                            {
-                              m: "avatar-chat" as PendingMode,
-                              icon: (
-                                <MessageCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-                              ),
-                              label: "Chat",
-                            },
-                            {
-                              m: "loan-officer" as PendingMode,
-                              icon: <Headset className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />,
-                              label: (
-                                <>
-                                  <span className="hidden lg:inline">Loan Officer</span>
-                                  <span className="lg:hidden">Officer</span>
-                                </>
-                              ),
-                              disabled: false,
-                            },
-                          ].map(({ m, icon, label, disabled }) => (
-                            <div key={m} className="relative flex items-center">
-                              <button
-                                disabled={
-                                  disabled ||
-                                  (pendingMode === "loan-officer" && m !== "loan-officer")
-                                }
-                                onClick={() => {
-                                  if (disabled) {
-                                    setShowLoanOfficerComingSoon(true);
-                                    setTimeout(
-                                      () => setShowLoanOfficerComingSoon(false),
-                                      2500
-                                    );
-                                    return;
-                                  }
-                                  handleAIAction(m);
-                                }}
-                                className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-full text-[9px] sm:text-xs md:text-sm font-semibold transition-all whitespace-nowrap ${disabled ||
-                                  (pendingMode === "loan-officer" && m !== "loan-officer")
-                                  ? "opacity-25 text-gray-500 cursor-not-allowed"
-                                  : pendingMode === m
-                                    ? "bg-gradient-to-r from-[#00b4d8] to-[#023e8a] text-white shadow-md cursor-pointer"
-                                    : "text-gray-400 hover:bg-white/10 hover:text-white cursor-pointer"
-                                  }`}
-                              >
-                                {icon}
-                                <span>{label}</span>
-                              </button>
-                              <AnimatePresence>
-                                {disabled && showLoanOfficerComingSoon && (
-                                  <motion.div
-                                    initial={{ opacity: 0, y: 5, scale: 0.9 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: 5, scale: 0.9 }}
-                                    transition={{
-                                      type: "spring",
-                                      stiffness: 500,
-                                      damping: 30,
-                                    }}
-                                    className="absolute top-full mt-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 px-4 py-2.5 bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] border border-white/20 text-white rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.8)] whitespace-nowrap pointer-events-none backdrop-blur-xl"
-                                  >
-                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#00b4d8]/20 text-[#00b4d8] shadow-[0_0_10px_rgba(0,180,216,0.2)]">
-                                      <Clock className="w-3.5 h-3.5" />
-                                    </div>
-                                    <span className="text-xs font-bold tracking-wide text-white">
-                                      Coming Soon
-                                    </span>
-                                    <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#1a1a1a] border-t border-l border-white/20 rotate-45 rounded-sm" />
-                                  </motion.div>
-                                )}
-                              </AnimatePresence>
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Separate Circular Affordability Toggle Button */}
-                        {(() => {
-                          const isAffordabilityAvailable =
-                            activeStage === "2.5" ||
-                            Boolean(borrowerProfile?.affordability_panel_rendered) ||
-                            Boolean(borrowerProfile?.affordability_mode);
-                          return (
-                            <button
-                              type="button"
-                              disabled={!isAffordabilityAvailable}
-                              onClick={() => {
-                                setIsAffordabilityPanelOpen((prev) => {
-                                  const next = !prev;
-                                  setPanelClosedByUser(!next);
-                                  return next;
-                                });
-                              }}
-                              title={
-                                isAffordabilityAvailable
-                                  ? (isAffordabilityPanelOpen ? "Close Affordability Summary" : "Open Affordability Summary")
-                                  : "Affordability Summary (Available after Stage 2)"
-                              }
-                              className={`flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-full transition-all duration-300 shadow-sm shrink-0 ${!isAffordabilityAvailable
-                                ? "opacity-25 text-gray-500 bg-white/5 border border-white/10 cursor-not-allowed"
-                                : isAffordabilityPanelOpen
-                                  ? "bg-gradient-to-r from-[#00b4d8] to-[#023e8a] text-white border border-[#00b4d8]/60 shadow-[0_0_15px_rgba(0,180,216,0.4)] scale-105 cursor-pointer"
-                                  : "bg-white/5 hover:bg-[#00b4d8]/20 text-[#00b4d8] border border-[#00b4d8]/40 hover:border-[#00b4d8] shadow-[0_0_10px_rgba(0,180,216,0.2)] cursor-pointer"
-                                }`}
-                            >
-                              <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-4.5 md:w-4.5 shrink-0" />
-                            </button>
-                          );
-                        })()}
-                      </div>
-                    )}
-
-                    {/* Right: Close button (Right column with equal width matching left logo column) */}
-                    <div className="flex items-center justify-end shrink-0 w-28 sm:w-36 md:w-44">
+                    {/* Right: Affordability + Close */}
+                    <div className="flex items-center justify-end shrink-0 gap-2 ml-auto">
+                      {flowPhase === "live" && isLkConnected && isAgentReady && !awaitingChannel && (() => {
+                        const isAffordabilityAvailable =
+                          activeStage === "2.5" ||
+                          Boolean(borrowerProfile?.affordability_panel_rendered) ||
+                          Boolean(borrowerProfile?.affordability_mode);
+                        return (
+                          <button
+                            type="button"
+                            disabled={!isAffordabilityAvailable}
+                            onClick={() => {
+                              setIsAffordabilityPanelOpen((prev) => {
+                                const next = !prev;
+                                setPanelClosedByUser(!next);
+                                return next;
+                              });
+                            }}
+                            title={
+                              isAffordabilityAvailable
+                                ? (isAffordabilityPanelOpen ? "Close Affordability Summary" : "Open Affordability Summary")
+                                : "Affordability Summary (Available after Stage 2)"
+                            }
+                            className={`flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-full transition-all duration-300 shadow-sm shrink-0 ${!isAffordabilityAvailable
+                              ? "opacity-25 text-gray-500 bg-white/5 border border-white/10 cursor-not-allowed"
+                              : isAffordabilityPanelOpen
+                                ? "bg-gradient-to-r from-[#00b4d8] to-[#023e8a] text-white border border-[#00b4d8]/60 shadow-[0_0_15px_rgba(0,180,216,0.4)] scale-105 cursor-pointer"
+                                : "bg-white/5 hover:bg-[#00b4d8]/20 text-[#00b4d8] border border-[#00b4d8]/40 hover:border-[#00b4d8] shadow-[0_0_10px_rgba(0,180,216,0.2)] cursor-pointer"
+                              }`}
+                          >
+                            <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-4.5 md:w-4.5 shrink-0" />
+                          </button>
+                        );
+                      })()}
                       <button
                         onClick={requestEndCall}
                         className="p-1.5 sm:p-2 rounded-full bg-white/5 text-gray-400 hover:bg-red-500 hover:text-white transition-all cursor-pointer shrink-0"
@@ -2011,27 +1929,25 @@ export default function FloatingCTA() {
                                       : "flex-1"
                                       }`}
                                   >
-                                    {/* REC badge - only when connected */}
+                                    {/* LIVE badge on welcome screen, REC+timer once in session */}
                                     {isLkConnected && isAgentReady && (
                                       <div className="absolute top-3 left-3 z-50 flex items-center gap-2">
-                                        <div className="flex items-center gap-1.5 sm:gap-2 bg-black/50 backdrop-blur-md p-1.5 sm:px-2.5 sm:py-1 rounded-full border border-red-500/30">
-                                          <motion.div
-                                            animate={{ opacity: [1, 0.4, 1] }}
-                                            transition={{
-                                              duration: 1.5,
-                                              repeat: Infinity,
-                                              ease: "easeInOut",
-                                            }}
-                                          >
-                                            <Circle className="h-2.5 w-2.5 fill-red-500 text-red-500" />
-                                          </motion.div>
-                                          <span className="hidden sm:inline text-[9px] font-black text-white uppercase tracking-widest">
-                                            Rec
-                                          </span>
-                                          <span className="hidden sm:inline text-[9px] font-mono text-white/70">
-                                            {formatTime(recordingSeconds)}
-                                          </span>
-                                        </div>
+                                        {awaitingChannel ? (
+                                          <div className="flex items-center gap-1.5 sm:gap-2 bg-black/50 backdrop-blur-md p-1.5 sm:px-2.5 sm:py-1 rounded-full border border-green-500/30">
+                                            <motion.div animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}>
+                                              <Circle className="h-2.5 w-2.5 fill-green-500 text-green-500" />
+                                            </motion.div>
+                                            <span className="hidden sm:inline text-[9px] font-black text-white uppercase tracking-widest">Live</span>
+                                          </div>
+                                        ) : (
+                                          <div className="flex items-center gap-1.5 sm:gap-2 bg-black/50 backdrop-blur-md p-1.5 sm:px-2.5 sm:py-1 rounded-full border border-red-500/30">
+                                            <motion.div animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}>
+                                              <Circle className="h-2.5 w-2.5 fill-red-500 text-red-500" />
+                                            </motion.div>
+                                            <span className="hidden sm:inline text-[9px] font-black text-white uppercase tracking-widest">Rec</span>
+                                            <span className="hidden sm:inline text-[9px] font-mono text-white/70">{formatTime(recordingSeconds)}</span>
+                                          </div>
+                                        )}
                                         {/* Network strength signal bars */}
                                         <div className="flex items-center bg-black/50 backdrop-blur-md px-2 py-1.5 rounded-full border border-white/10">
                                           <NetworkStrengthBars />
@@ -2090,15 +2006,6 @@ export default function FloatingCTA() {
                                       )}
                                     </AnimatePresence>
 
-                                    {/* Custom Controls (hidden on the card screen — the mic must stay off until a tap) */}
-                                    {!awaitingChannel && (
-                                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-50">
-                                        <RoomControls
-                                          onEnd={requestEndCall}
-                                          mode={pendingMode}
-                                        />
-                                      </div>
-                                    )}
                                   </div>
 
                                   {/* Right: Chat Panel — always mounted so useChat() & transcripts survive channel switches.
@@ -2125,6 +2032,83 @@ export default function FloatingCTA() {
                                     />
                                   </div>
                                 </div>
+
+                                {/* ── Below-video: Controls + SWITCH TO + MLO bar (hidden only on welcome screen) ── */}
+                                {!awaitingChannel && (
+                                  <div className="shrink-0 flex flex-col items-center gap-2 py-2.5 sm:py-3 px-3 sm:px-4 bg-[#080c14]/60 border-t border-white/5">
+                                    <RoomControls onEnd={requestEndCall} mode={pendingMode} />
+
+                                    {/* SWITCH TO — mobile: icon-only (active shows label), desktop: full text */}
+                                    <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+                                      <span className="text-[9px] font-bold tracking-[0.15em] text-gray-400 uppercase shrink-0">
+                                        <span className="sm:hidden">Switch:</span>
+                                        <span className="hidden sm:inline">Switch to:</span>
+                                      </span>
+                                      {([
+                                        { m: "video" as PendingMode, icon: <Video className="h-3.5 w-3.5" />, label: "Avatar" },
+                                        { m: "voice" as PendingMode, icon: <Phone className="h-3.5 w-3.5" />, label: "Voice" },
+                                        { m: "avatar-chat" as PendingMode, icon: <MessageCircle className="h-3.5 w-3.5" />, label: "Text" },
+                                        { m: "loan-officer" as PendingMode, icon: <Headset className="h-3.5 w-3.5" />, label: "Loan Officer", isLoanOfficer: true },
+                                      ] as Array<{ m: PendingMode; icon: React.ReactNode; label: string; isLoanOfficer?: boolean }>).map(({ m, icon, label, isLoanOfficer }) => {
+                                        const isActive = pendingMode === m;
+                                        const isDisabled = pendingMode === "loan-officer" && m !== "loan-officer";
+                                        return (
+                                          <button
+                                            key={m}
+                                            type="button"
+                                            disabled={isDisabled}
+                                            onClick={() => handleAIAction(m)}
+                                            className={`flex items-center gap-1 sm:gap-1.5 rounded-full border font-semibold transition-colors
+                                              px-2 py-1.5 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs
+                                              ${isDisabled
+                                                ? "opacity-30 cursor-not-allowed border-white/10 bg-transparent text-gray-500"
+                                                : isActive
+                                                  ? isLoanOfficer
+                                                    ? "border-emerald-500 bg-emerald-600/80 text-white shadow-[0_0_16px_rgba(16,185,129,0.4)]"
+                                                    : "border-blue-500 bg-blue-500 text-white shadow-[0_0_16px_rgba(59,130,246,0.4)]"
+                                                  : isLoanOfficer
+                                                    ? "border-emerald-600/40 bg-emerald-900/20 text-emerald-400 hover:bg-emerald-800/30 hover:border-emerald-500/60 cursor-pointer"
+                                                    : "border-white/15 bg-white/5 text-gray-300 hover:bg-white/10 hover:border-white/30 cursor-pointer"
+                                              }`}
+                                          >
+                                            <span className={isLoanOfficer && !isActive ? "text-emerald-400" : ""}>{icon}</span>
+                                            {/* Mobile: show label only when active; Desktop: always */}
+                                            <span className={isActive ? "inline" : "hidden sm:inline"}>{label}</span>
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {/* MLO attribution — desktop: inline bar; mobile: compact text line */}
+                                    {mloParticipantName && (() => {
+                                      const cleanName = mloParticipantName.replace(/^sip_/i, '').replace(/_/g, ' ').trim();
+                                      const initials = cleanName.split(' ').map((w: string) => w[0]).filter(Boolean).join('').slice(0, 2).toUpperCase();
+                                      return (
+                                        <>
+                                          {/* Desktop bar */}
+                                          <div className="hidden sm:flex items-center gap-2.5 w-full max-w-sm mx-auto px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-gray-200">
+                                            <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+                                              {initials}
+                                            </div>
+                                            <span>
+                                              Your loan officer: <span className="font-semibold">{cleanName}</span>
+                                              {section0Ui?.lender?.nmls && <>, NMLS #{section0Ui.lender.nmls}</>}
+                                              {section0Ui?.lender?.phone && (
+                                                <> · <a href={`tel:${section0Ui.lender.phone.replace(/[^\d+]/g, '')}`} className="text-[#00b4d8] hover:underline">{section0Ui.lender.phone}</a></>
+                                              )}
+                                            </span>
+                                          </div>
+                                          {/* Mobile compact line */}
+                                          <p className="sm:hidden text-[9px] text-gray-400 text-center leading-snug">
+                                            Your LO: {cleanName}
+                                            {section0Ui?.lender?.nmls && `, NMLS #${section0Ui.lender.nmls}`}
+                                            {section0Ui?.lender?.phone && ` · ${section0Ui.lender.phone}`}
+                                          </p>
+                                        </>
+                                      );
+                                    })()}
+                                  </div>
+                                )}
 
                                 {/* Trust Footer — Section 0 footer with the flag on, the demo footer otherwise */}
                                 {section0Ui ? (
