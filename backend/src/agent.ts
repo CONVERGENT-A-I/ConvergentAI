@@ -914,13 +914,30 @@ class AilanaVoiceAgent extends voice.Agent {
           profile.zip_code = zipMatch[0];
         }
 
-        console.log(`[agent-hook]: Synchronous property_type answer detected ("${lastUserText}" -> ${detectedType}). Advancing to military_rural.`);
         this.contextManager.advanceWorkflow();
+        const nextPending = this.contextManager.getPendingField();
+        console.log(`[agent-hook]: Synchronous property_type answer detected ("${lastUserText}" -> ${detectedType}). nextPending=${nextPending}.`);
 
-        const hasCoBorrower = profile.co_borrower === 'yes';
-        const coBorrowerPhrase = hasCoBorrower ? (ailanaConfig.section0Enabled ? 'you or your co-borrower' : 'you or a co-borrower') : 'you';
-        const scriptText = `Got it, thank you. Do ${coBorrowerPhrase} have any military service history — such as being on active duty, a veteran, or part of the Reserve or National Guard?`;
-        return createVerbatimStream(scriptText) as any;
+        if (nextPending === 'property_type') {
+          // zip_code still missing — ask for location before moving on
+          return createVerbatimStream(`Got it. And what city or zip code are you looking in?`) as any;
+        }
+
+        if (nextPending === 'military_rural') {
+          const hasCoBorrower = profile.co_borrower === 'yes';
+          const coBorrowerPhrase = hasCoBorrower ? (ailanaConfig.section0Enabled ? 'you or your co-borrower' : 'you or a co-borrower') : 'you';
+          return createVerbatimStream(`Got it, thank you. Do ${coBorrowerPhrase} have any military service history — such as being on active duty, a veteran, or part of the Reserve or National Guard?`) as any;
+        }
+
+        if (nextPending === 'job_tenure_type') {
+          // military was already confirmed from opening statement — skip it
+          const jobScript = ailanaConfig.section0Enabled
+            ? `Got it, thank you. ${this.contextManager.getJobTenureQuestion()}`
+            : "Got it, thank you. Could you tell me a bit about your current job tenure and how you're paid — for example, whether you are salaried, hourly, or self-employed?";
+          return createVerbatimStream(jobScript) as any;
+        }
+
+        // Any other pending field — fall through to LLM
       }
     }
 
