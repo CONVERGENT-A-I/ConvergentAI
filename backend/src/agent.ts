@@ -94,31 +94,42 @@ export { formatPhoneForSpeech, isQuestionOrCorrection, applyUIFieldCorrection, s
 
 
 function normalizePronunciationForTts(text: string): string {
-  return sanitizeRoutingTags(text)
-    // ── Punctuation normalization (must run before phoneme fixes so replacements
-    //    don't inherit stray dashes/quotes that confuse Cartesia's prosody model) ──
-    // Smart/curly double quotes → straight
-    .replace(/[“”]/g, '"')
-    // Smart/curly single quotes and apostrophes → straight
-    .replace(/[‘’ʼ]/g, "'")
-    // Unicode ellipsis → spaced periods (prevents Cartesia reading it as a stop)
-    .replace(/…/g, '...')
-    // Em-dash (—) and en-dash (–) → comma-space so Cartesia doesn't cold-start
-    // the following word.  "— to" rendered as ", to" keeps the natural liaison and
-    // eliminates the diphthong shift that makes "to" sound like "tao".
-    .replace(/\s*[–—]\s*/g, ', ')
-    // Strip any remaining non-ASCII non-printable characters that could stall
-    // the phoneme predictor (while keeping accented Latin letters intact)
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
-    // ── Acronym / term pronunciation fixes ───────────────────────────────────
-    // Replace "VA" as a whole word with "Veterans Affairs"
-    // so Cartesia / TTS text normalizers never pronounce "VA" as "Virginia" (postal code expansion)
-    .replace(/\bVA\b/g, 'Veterans Affairs')
-    // Fix "W-2s" / "W2s" -> pronounced smoothly as "W-twos"
-    .replace(/\bW-?2'?s\b/gi, 'W-twos')
-    // Fix singular "W-2" / "W2" -> pronounced smoothly as "W-two"
-    .replace(/\bW-?2\b/gi, 'W-two');
+  let s = sanitizeRoutingTags(text);
+  // Smart/curly double quotes -> straight double quote
+  s = s.replace(new RegExp("[\u201C\u201D]", "g"), '"');
+  // Smart/curly single quotes and modifier apostrophe -> straight single quote
+  s = s.replace(new RegExp("[\u2018\u2019\u02BC]", "g"), "'");
+  // Unicode ellipsis -> three periods
+  s = s.replace(new RegExp("\u2026", "g"), "...");
+  // Em-dash and en-dash -> comma-space so Cartesia does not cold-start the next word
+  s = s.replace(new RegExp("\\s*[\u2013\u2014]\\s*", "g"), ", ");
+  // Strip markdown artifacts the LLM may emit (bold, headers, bullets)
+  s = s.replace(/\*{1,2}([^*]+)\*{1,2}/g, "$1");
+  s = s.replace(/^#{1,3}\s+/gm, "");
+  s = s.replace(new RegExp("^\\s*[-*\u2022]\\s+", "gm"), "");
+  // eslint-disable-next-line no-control-regex
+  s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+  // Number/range normalization (Cartesia does NOT auto-expand hyphenated ranges)
+  s = s.replace(/(\d[\d,.]*)(\s*)-(\s*)(\$?\d)/g, "$1 to $4");
+  // Bare percent ranges: "2%-3.5%" -> "2% to 3.5%"
+  s = s.replace(/(\d+\.?\d*%)\s*-\s*(\d+\.?\d*%)/g, "$1 to $2");
+  // Replace VA as a whole word with Veterans Affairs
+  s = s.replace(/\bVA\b/g, "Veterans Affairs");
+  s = s.replace(/\bW-?2'?s\b/gi, "W-twos");
+  s = s.replace(/\bW-?2\b/gi, "W-two");
+  // Spell out mortgage acronyms so Cartesia does not mispronounce them
+  s = s.replace(/\bDTI\b/g, "D-T-I");
+  s = s.replace(/\bLTV\b/g, "L-T-V");
+  s = s.replace(/\bCLTV\b/g, "C-L-T-V");
+  s = s.replace(/\bPMI\b/g, "P-M-I");
+  s = s.replace(/\bFHA\b/g, "F-H-A");
+  s = s.replace(/\bUSDA\b/g, "U-S-D-A");
+  s = s.replace(/\bAPR\b/g, "A-P-R");
+  s = s.replace(/\bHECM\b/g, "H-E-C-M");
+  s = s.replace(/\bOTP\b/g, "O-T-P");
+  // Collapse multiple spaces
+  s = s.replace(/ {2,}/g, " ");
+  return s;
 }
 
 function createVerbatimStream(text: string): ReadableStream<string> {
@@ -1741,7 +1752,11 @@ export default defineAgent({
     const sessionTts = new inference.TTS({
       model: (ailanaConfig.cartesiaModel as any) || 'cartesia/sonic-3.6',
       voice: ailanaConfig.cartesiaVoiceId || 'a167e0f3-df7e-4d52-a9c3-f949145efdab',
-      sampleRate: 16000,
+      sampleRate: 24000,
+      language: 'en' as any,
+      modelOptions: {
+        speed: 'normal' as const,
+      },
     });
 
     type VoiceSchedulingState = {
