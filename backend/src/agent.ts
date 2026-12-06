@@ -1756,6 +1756,7 @@ export default defineAgent({
       language: 'en' as any,
       modelOptions: {
         speed: 'normal' as const,
+        normalization: 'en',
       },
     });
 
