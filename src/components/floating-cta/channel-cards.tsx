@@ -3,18 +3,17 @@
 /**
  * Section 0 first screen (S0-24 / S0-25 / S0-26) — shown only when the backend runs with SECTION_0_ENABLED.
  *
- * - Four channel cards: Video chat · Voice · Text chat · Talk to a loan officer.
- * - Each card lights up while Ailana names it in the greeting (backend `SYSTEM_CARD_HIGHLIGHT`, timed to speech).
- * - The microphone stays off until a card is tapped. The tap is the consent: two consent events
+ * - Consent bar with "Got it" dismiss button (visual only; consent is recorded on channel tap).
+ * - "SWITCH TO:" pill buttons: Avatar · Voice · Text · Loan Officer.
+ * - The microphone stays off until a pill is tapped. The tap is the consent: two consent events
  *   (AI engagement + recording) are recorded through POST /api/consent, and the backend is told the
  *   channel (`SYSTEM_CHANNEL_CHOSEN:<mode>`) so Ailana asks the intent question once.
- * - Under the cards: the approved on-screen consent line, a Privacy policy link, "Other ways to reach us".
  */
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useChat, useRoomContext } from "@livekit/components-react";
 import { RoomEvent } from "livekit-client";
-import { Video, Phone, MessageCircle, Headset, X } from "lucide-react";
+import { Video, Phone, MessageCircle, Headset, X, Info, Home } from "lucide-react";
 import type { PendingMode } from "./types";
 
 export interface Section0Lender {
@@ -31,11 +30,11 @@ export const ON_SCREEN_CONSENT_LINE =
 
 type CardId = "video" | "voice" | "text" | "loan-officer";
 
-const CARDS: Array<{ id: CardId; mode: PendingMode; label: string; icon: React.ReactNode }> = [
-  { id: "video", mode: "video", label: "Video chat", icon: <Video className="h-5 w-5 sm:h-6 sm:w-6" /> },
-  { id: "voice", mode: "voice", label: "Voice", icon: <Phone className="h-5 w-5 sm:h-6 sm:w-6" /> },
-  { id: "text", mode: "avatar-chat", label: "Text chat", icon: <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" /> },
-  { id: "loan-officer", mode: "loan-officer", label: "Talk to a loan officer", icon: <Headset className="h-5 w-5 sm:h-6 sm:w-6" /> },
+const CARDS: Array<{ id: CardId; mode: PendingMode; label: string; icon: React.ReactNode; isLoanOfficer?: boolean }> = [
+  { id: "video", mode: "video", label: "Avatar", icon: <Video className="h-3.5 w-3.5" /> },
+  { id: "voice", mode: "voice", label: "Voice", icon: <Phone className="h-3.5 w-3.5" /> },
+  { id: "text", mode: "avatar-chat", label: "Text", icon: <MessageCircle className="h-3.5 w-3.5" /> },
+  { id: "loan-officer", mode: "loan-officer", label: "Loan Officer", icon: <Headset className="h-3.5 w-3.5" />, isLoanOfficer: true },
 ];
 
 const CALLBACK_MESSAGE = "I'd like to request a call back from a loan officer.";
@@ -94,11 +93,11 @@ interface ChannelCardsProps {
   onChosen: (mode: PendingMode) => void;
 }
 
-export function ChannelCards({ lender, onChosen }: ChannelCardsProps) {
+export function ChannelCards({ lender: _lender, onChosen }: ChannelCardsProps) {
   const room = useRoomContext();
-  const { send } = useChat();
   const highlighted = useCardHighlight();
   const chosenRef = useRef(false);
+  const [consentDismissed, setConsentDismissed] = useState(false);
 
   const choose = (mode: PendingMode, then?: () => void) => {
     if (chosenRef.current) return;
@@ -112,12 +111,40 @@ export function ChannelCards({ lender, onChosen }: ChannelCardsProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 16 }}
-      className="absolute inset-x-0 bottom-0 z-40 px-3 pb-3 pt-10 sm:px-5 sm:pb-5 bg-gradient-to-t from-black via-black/85 to-transparent"
+      className="absolute inset-x-0 bottom-0 z-40 px-4 pb-4 pt-10 bg-gradient-to-t from-black via-black/90 to-transparent"
     >
-      <p className="text-center text-white text-sm sm:text-base font-semibold mb-3">
-        How would you like to get started?
-      </p>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 max-w-3xl mx-auto">
+      {/* Consent bar — dismissed by "Got it"; channel tap still records consent on the backend */}
+      <AnimatePresence>
+        {!consentDismissed && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            className="flex items-center gap-3 mb-3 px-3 py-2.5 rounded-xl bg-[#141922] border border-white/10 max-w-2xl mx-auto"
+          >
+            <Info className="h-4 w-4 text-gray-400 shrink-0" />
+            <p className="flex-1 text-xs text-gray-300 leading-snug">
+              This conversation is recorded for quality and compliance.{" "}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-[#00b4d8] hover:text-white">
+                Privacy policy
+              </a>
+            </p>
+            <button
+              type="button"
+              onClick={() => setConsentDismissed(true)}
+              className="shrink-0 px-4 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold transition-colors"
+            >
+              Got it
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* SWITCH TO: pills */}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <span className="text-[9px] sm:text-[10px] font-bold tracking-[0.15em] text-gray-400 uppercase mr-1">
+          Switch to:
+        </span>
         {CARDS.map((c) => {
           const lit = highlighted === c.id;
           return (
@@ -128,29 +155,21 @@ export function ChannelCards({ lender, onChosen }: ChannelCardsProps) {
               animate={{ scale: lit ? 1.05 : 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               aria-label={c.label}
-              className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 sm:py-4 text-xs sm:text-sm font-semibold transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors ${
                 lit
-                  ? "border-[#00b4d8] bg-[#00b4d8]/25 text-white shadow-[0_0_24px_rgba(0,180,216,0.55)]"
-                  : "border-white/15 bg-white/5 text-gray-200 hover:bg-white/10 hover:border-white/30"
+                  ? c.isLoanOfficer
+                    ? "border-emerald-500 bg-emerald-600/80 text-white shadow-[0_0_16px_rgba(16,185,129,0.4)]"
+                    : "border-blue-500 bg-blue-500 text-white shadow-[0_0_16px_rgba(59,130,246,0.4)]"
+                  : c.isLoanOfficer
+                    ? "border-emerald-600/40 bg-emerald-900/20 text-emerald-400 hover:bg-emerald-800/30 hover:border-emerald-500/60"
+                    : "border-white/15 bg-white/5 text-gray-300 hover:bg-white/10 hover:border-white/30"
               }`}
             >
-              <span className={lit ? "text-[#00b4d8]" : "text-gray-300"}>{c.icon}</span>
-              <span className="text-center leading-tight">{c.label}</span>
+              <span className={c.isLoanOfficer && !lit ? "text-emerald-400" : ""}>{c.icon}</span>
+              {c.label}
             </motion.button>
           );
         })}
-      </div>
-      <p className="mt-3 max-w-3xl mx-auto text-center text-[10px] sm:text-xs leading-snug text-gray-300">
-        {ON_SCREEN_CONSENT_LINE}{" "}
-        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-[#00b4d8] hover:text-white">
-          Privacy policy
-        </a>
-      </p>
-      <div className="mt-1.5 text-center">
-        <OtherWaysToReachUs
-          lender={lender}
-          onRequestCallback={() => choose("avatar-chat", () => void send(CALLBACK_MESSAGE).catch(console.error))}
-        />
       </div>
     </motion.div>
   );
@@ -254,23 +273,33 @@ export function OtherWaysToReachUs({
 
 /**
  * Footer for the whole Section 0 session (replaces the demo trust footer only with the flag on).
- * Rendered inside the LiveKit room. On the card screen the cards already show "Other ways to reach us".
+ * Rendered inside the LiveKit room.
  */
 export function Section0Footer({ lender, showOtherWays }: { lender: Section0Lender | null; showOtherWays: boolean }) {
   const { send } = useChat();
   const onRequestCallback = () => void send(CALLBACK_MESSAGE).catch(console.error);
   return (
-    <div className="shrink-0 px-3 py-1.5 md:py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[9px] sm:text-[10px] md:text-xs text-gray-400 bg-[#07090f] border-t border-white/15">
-      <span>
-        Equal Housing Lender · AI-assisted process · NMLS #
-        {lender?.nmls || <span className="italic text-amber-300">[number to be added]</span>}
-      </span>
-      {showOtherWays && (
-        <>
-          <span className="h-3 w-px bg-white/20 hidden sm:block" />
-          <OtherWaysToReachUs lender={lender} onRequestCallback={onRequestCallback} />
-        </>
-      )}
+    <div className="shrink-0 px-3 py-1.5 md:py-2 flex flex-col items-center gap-0.5 text-[9px] sm:text-[10px] text-gray-400 bg-[#07090f] border-t border-white/15">
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+        <span className="flex items-center gap-1">
+          <Home className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" />
+          Equal Housing Lender · AI-assisted process · NMLS #
+          {lender?.nmls ?? <span className="italic text-amber-300">[number to be added]</span>}
+        </span>
+        {showOtherWays && (
+          <>
+            <span className="h-3 w-px bg-white/20 hidden sm:block" />
+            <OtherWaysToReachUs lender={lender} onRequestCallback={onRequestCallback} />
+          </>
+        )}
+      </div>
+      <div className="flex items-center gap-1">
+        <span>Ailana is an AI assistant, not a licensed loan officer</span>
+        <span>·</span>
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-white transition-colors">
+          Privacy policy
+        </a>
+      </div>
     </div>
   );
 }
