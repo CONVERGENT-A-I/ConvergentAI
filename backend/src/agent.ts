@@ -1760,15 +1760,17 @@ export default defineAgent({
     // regression: adaptive pacing merges function words ("to walk"→"towalk", "to go"→"togo")
     // and mispronounces common words ("to"→"tao", "second"→"secand") with no API toggle
     // to disable the adaptive system. Revisit once Cartesia ships a stable 3.6.x patch.
-    console.log(`[agent]: Loading Cartesia TTS via LiveKit Inference (${ailanaConfig.cartesiaModel})...`);
+    const ttsModel = ailanaConfig.cartesiaModel || 'cartesia/sonic-3.5';
+    const isSonic36 = ttsModel.includes('sonic-3.6');
+    console.log(`[agent]: Loading Cartesia TTS via LiveKit Inference (${ttsModel})...`);
     const sessionTts = new inference.TTS({
-      model: (ailanaConfig.cartesiaModel as any) || 'cartesia/sonic-3.5',
+      model: ttsModel as any,
       voice: ailanaConfig.cartesiaVoiceId || 'a167e0f3-df7e-4d52-a9c3-f949145efdab',
       sampleRate: 24000,
-      language: 'en-US' as any,
+      language: (isSonic36 ? 'en-US' : 'en') as any,
       modelOptions: {
         speed: 'normal' as const,
-        normalization: 'en-US',
+        ...(isSonic36 ? { normalization: 'en-US' } : {}),
       },
     });
 
