@@ -78,7 +78,7 @@ function VoiceVisualizer({ isSpeaking: externalIsSpeaking }: { isSpeaking: boole
  * Custom Stable Video Stage
  * Bypasses the default VideoConference component to avoid internal layout reconciliation errors.
  */
-export default function VideoStage({ mode = 'video', hideControls = false }: { mode?: string, hideControls?: boolean }) {
+export default function VideoStage({ mode = 'video', hideControls = false, hideYouPip = false }: { mode?: string, hideControls?: boolean, hideYouPip?: boolean }) {
   const [inputText, setInputText] = useState("");
   const { send } = useChat();
   
@@ -163,8 +163,8 @@ export default function VideoStage({ mode = 'video', hideControls = false }: { m
               )}
             </div>
 
-            {/* "You" — small PiP overlay (only in video mode, no human tracks) */}
-            {!isAvatarOnly && gridTracks.length === 0 && (
+            {/* "You" — small PiP overlay (hidden on greeting screen) */}
+            {!isAvatarOnly && gridTracks.length === 0 && !hideYouPip && (
               <div className="absolute bottom-24 md:bottom-4 right-3 md:right-4 w-28 h-20 md:w-36 md:h-24 rounded-xl overflow-hidden bg-[#1a1a1a]/80 border border-white/10 flex flex-col items-center justify-center gap-1 z-20 shadow-lg backdrop-blur-sm">
                 <Users className="h-4 w-4 text-white/20" />
                 <p className="text-white/30 text-[8px] font-bold uppercase tracking-widest">You</p>

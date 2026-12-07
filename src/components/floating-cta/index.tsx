@@ -629,13 +629,18 @@ export default function FloatingCTA() {
 
   const confirmLoanOfficerTransfer = async () => {
     const zip = (loanOfficerZip || "").trim();
-    if (!/^\d{5}$/.test(zip)) {
-      setZipError("Please enter a valid 5-digit zip code.");
-      return;
-    }
-    if (!zipStatus?.ok) {
-      setZipError("We don't serve this area yet.");
-      return;
+    // Skip the browser-side zip precheck when already in a live session —
+    // the backend performs the authoritative ESL routing regardless of zip.
+    const alreadyLive = isLkConnected && flowPhase === "live";
+    if (!alreadyLive) {
+      if (!/^\d{5}$/.test(zip)) {
+        setZipError("Please enter a valid 5-digit zip code.");
+        return;
+      }
+      if (!zipStatus?.ok) {
+        setZipError("We don't serve this area yet.");
+        return;
+      }
     }
     setMloAvailabilityChecking(true);
     try {
@@ -1232,7 +1237,7 @@ export default function FloatingCTA() {
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (isLkConnected && flowPhase === "live") {
+    if (isLkConnected && flowPhase === "live" && !awaitingChannel) {
       interval = setInterval(() => {
         setRecordingSeconds((prev) => prev + 1);
       }, 1000);
@@ -1240,7 +1245,7 @@ export default function FloatingCTA() {
       setRecordingSeconds(0);
     }
     return () => clearInterval(interval);
-  }, [isLkConnected, flowPhase]);
+  }, [isLkConnected, flowPhase, awaitingChannel]);
 
   const formatTime = (totalSeconds: number) => {
     const hh = Math.floor(totalSeconds / 3600);
@@ -1955,13 +1960,15 @@ export default function FloatingCTA() {
                                       </div>
                                     )}
 
-                                    {/* Contextual help overlay */}
+                                    {/* CC badge (replaces contextual help ? button on all screens) */}
                                     {isLkConnected && isAgentReady && pendingMode !== "loan-officer" && (
-                                      <ContextualHelp />
+                                      <div className="absolute top-3 right-3 z-50 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white/70 text-[10px] font-bold tracking-tight select-none">
+                                        CC
+                                      </div>
                                     )}
 
-                                    {/* Suggested commands cycling text */}
-                                    {isLkConnected && isAgentReady && pendingMode !== "loan-officer" && (
+                                    {/* Suggested commands — hidden on greeting screen */}
+                                    {isLkConnected && isAgentReady && pendingMode !== "loan-officer" && !awaitingChannel && (
                                       <SuggestedCommands />
                                     )}
 
@@ -1987,6 +1994,7 @@ export default function FloatingCTA() {
                                         <VideoStage
                                           mode={pendingMode}
                                           hideControls
+                                          hideYouPip={awaitingChannel}
                                         />
                                       )}
                                     </div>

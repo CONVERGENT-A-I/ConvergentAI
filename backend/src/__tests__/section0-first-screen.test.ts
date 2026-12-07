@@ -19,13 +19,13 @@ function assert(cond: boolean, name: string, detail?: unknown) {
 const quietLog = console.log;
 async function quietlyAsync<T>(fn: () => Promise<T>): Promise<T> { const lines: string[] = []; console.log = (...a: any[]) => { lines.push(a.join(' ')); }; try { return await fn(); } finally { console.log = quietLog; (quietlyAsync as any).lines = lines; } }
 
-// ── Greeting phrases ──
-assert(GREETING_SEGMENTS_SECTION0.map((s) => s.text).join(' ') === GREETING_TEXT_SECTION0, 'card-screen phrases joined = the approved greeting, word for word');
+// ── Greeting phrases (channel cards removed from UI; greeting is now a single concise line) ──
+assert(GREETING_SEGMENTS_SECTION0.map((s) => s.text).join(' ') === GREETING_TEXT_SECTION0, 'greeting segments joined = the approved greeting, word for word');
 const cards = GREETING_SEGMENTS_SECTION0.map((s) => s.card).filter(Boolean);
-assert(JSON.stringify(cards) === JSON.stringify(['video', 'voice', 'text', 'loan-officer']), 'cards light in the order she names them: video → voice → text → loan officer');
-assert(GREETING_SEGMENTS_SECTION0[GREETING_SEGMENTS_SECTION0.length - 1]!.card === null, 'last phrase (recording notice + question) lights no card');
-assert(/How would you like to get started\?$/.test(GREETING_TEXT_SECTION0), 'card-screen greeting ends with the channel question');
-assert(getGreetingText() === GREETING_TEXT_SECTION0_CHANNEL_CHOSEN, 'other paths (restore, simulations) keep the greeting without the channel question');
+assert(cards.length === 0, 'no card-highlight segments in greeting (channel cards removed from welcome screen)');
+assert(GREETING_SEGMENTS_SECTION0[GREETING_SEGMENTS_SECTION0.length - 1]!.card === null, 'last segment lights no card');
+assert(GREETING_TEXT_SECTION0 === "Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.", 'greeting is the approved short form');
+assert(getGreetingText() === GREETING_TEXT_SECTION0_CHANNEL_CHOSEN, 'getGreetingText() matches GREETING_TEXT_SECTION0_CHANNEL_CHOSEN');
 
 // ── Intent question asked by code after the tap ──
 {

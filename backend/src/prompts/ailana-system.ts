@@ -223,36 +223,23 @@ export function buildInteractiveInstructions(_conversationSummary?: string): str
 
 export const GREETING_TEXT = "Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?";
 
-/** Revised spec greeting (Section 0): ~50 words, spoken recording notice, no intent question (asked after the channel is chosen). */
-export const GREETING_TEXT_SECTION0 = "Hi! I'm Ailana, your AI mortgage assistant. You can video chat with me, talk by voice, or text chat, and I can connect you with a licensed loan officer anytime. Just so you know, our conversation is recorded for quality and compliance, and by continuing, you agree to that. How would you like to get started?";
+/** Section 0 greeting — spoken while the consent screen is shown; channel cards removed so no channel options named. */
+export const GREETING_TEXT_SECTION0 = "Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.";
 
-/**
- * The Revised greeting's closing question ("How would you like to get started?") is answered by tapping a
- * channel card (S0-25). Until the cards ship — and in simulations, which are already in text chat — the
- * channel is already chosen, so the greeting ends after the recording notice.
- */
-export const GREETING_TEXT_SECTION0_CHANNEL_CHOSEN = GREETING_TEXT_SECTION0.replace(/\s*How would you like to get started\?$/, '');
+/** Alias kept for backwards-compat; channel is now chosen via the Got it button, not a card tap. */
+export const GREETING_TEXT_SECTION0_CHANNEL_CHOSEN = GREETING_TEXT_SECTION0;
 
-/** The greeting to speak: the Revised one with SECTION_0_ENABLED, the demo one otherwise. */
+/** The greeting to speak: the Section 0 one with SECTION_0_ENABLED, the demo one otherwise. */
 export function getGreetingText(): string {
   return ailanaConfig.section0Enabled ? GREETING_TEXT_SECTION0_CHANNEL_CHOSEN : GREETING_TEXT;
 }
 
-/** The channel card a greeting phrase names; the frontend lights it while that phrase plays (S0-24). */
+/** The channel card a greeting phrase names; kept for type compatibility (cards removed from UI). */
 export type GreetingCard = 'video' | 'voice' | 'text' | 'loan-officer' | null;
 
-/**
- * The card-screen greeting (S0-24/25), split into phrases so each card lights up as Ailana names it —
- * timed to speech (each phrase's playout), never to a timer. Joined with spaces, the phrases are
- * GREETING_TEXT_SECTION0 word for word (unit-tested).
- */
+/** Greeting segments — single segment since there are no channel cards to highlight. */
 export const GREETING_SEGMENTS_SECTION0: ReadonlyArray<{ text: string; card: GreetingCard }> = [
-  { text: "Hi! I'm Ailana, your AI mortgage assistant.", card: null },
-  { text: 'You can video chat with me,', card: 'video' },
-  { text: 'talk by voice,', card: 'voice' },
-  { text: 'or text chat,', card: 'text' },
-  { text: 'and I can connect you with a licensed loan officer anytime.', card: 'loan-officer' },
-  { text: 'Just so you know, our conversation is recorded for quality and compliance, and by continuing, you agree to that. How would you like to get started?', card: null },
+  { text: "Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.", card: null },
 ];
 
 export const GREETING_USER_INPUT =

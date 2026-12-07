@@ -89,20 +89,18 @@ function useCardHighlight(): CardId | null {
 
 interface ChannelCardsProps {
   lender: Section0Lender | null;
-  /** Called after the tap was announced; the parent switches the channel (and the mic for voice / video). */
+  /** Called after consent is given; parent switches to video mode and starts the session. */
   onChosen: (mode: PendingMode) => void;
 }
 
 export function ChannelCards({ lender: _lender, onChosen }: ChannelCardsProps) {
   const room = useRoomContext();
-  const highlighted = useCardHighlight();
   const chosenRef = useRef(false);
-  const [consentDismissed, setConsentDismissed] = useState(false);
 
-  const choose = (mode: PendingMode, then?: () => void) => {
+  const choose = (mode: PendingMode) => {
     if (chosenRef.current) return;
     chosenRef.current = true;
-    void announceChannel(room, mode).then(() => then?.());
+    void announceChannel(room, mode);
     onChosen(mode);
   };
 
@@ -111,65 +109,26 @@ export function ChannelCards({ lender: _lender, onChosen }: ChannelCardsProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 16 }}
-      className="absolute inset-x-0 bottom-0 z-40 px-4 pb-4 pt-10 bg-gradient-to-t from-black via-black/90 to-transparent"
+      className="absolute inset-x-0 bottom-0 z-40 px-4 pb-5 pt-12 bg-gradient-to-t from-black via-black/90 to-transparent flex flex-col items-center"
     >
-      {/* Consent bar — dismissed by "Got it"; channel tap still records consent on the backend */}
-      <AnimatePresence>
-        {!consentDismissed && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 6 }}
-            className="flex items-center gap-3 mb-3 px-3 py-2.5 rounded-xl bg-[#141922] border border-white/10 max-w-2xl mx-auto"
-          >
-            <Info className="h-4 w-4 text-gray-400 shrink-0" />
-            <p className="flex-1 text-xs text-gray-300 leading-snug">
-              This conversation is recorded for quality and compliance.{" "}
-              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-[#00b4d8] hover:text-white">
-                Privacy policy
-              </a>
-            </p>
-            <button
-              type="button"
-              onClick={() => setConsentDismissed(true)}
-              className="shrink-0 px-4 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold transition-colors"
-            >
-              Got it
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* SWITCH TO: pills */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <span className="text-[9px] sm:text-[10px] font-bold tracking-[0.15em] text-gray-400 uppercase mr-1">
-          Switch to:
-        </span>
-        {CARDS.map((c) => {
-          const lit = highlighted === c.id;
-          return (
-            <motion.button
-              key={c.id}
-              type="button"
-              onClick={() => choose(c.mode)}
-              animate={{ scale: lit ? 1.05 : 1 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              aria-label={c.label}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors ${
-                lit
-                  ? c.isLoanOfficer
-                    ? "border-emerald-500 bg-emerald-600/80 text-white shadow-[0_0_16px_rgba(16,185,129,0.4)]"
-                    : "border-blue-500 bg-blue-500 text-white shadow-[0_0_16px_rgba(59,130,246,0.4)]"
-                  : c.isLoanOfficer
-                    ? "border-emerald-600/40 bg-emerald-900/20 text-emerald-400 hover:bg-emerald-800/30 hover:border-emerald-500/60"
-                    : "border-white/15 bg-white/5 text-gray-300 hover:bg-white/10 hover:border-white/30"
-              }`}
-            >
-              <span className={c.isLoanOfficer && !lit ? "text-emerald-400" : ""}>{c.icon}</span>
-              {c.label}
-            </motion.button>
-          );
-        })}
+      {/* Consent bar — "Got it" starts the session */}
+      <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#141922] border border-white/10">
+        <Info className="h-4 w-4 text-gray-400 shrink-0" />
+        <p className="text-xs text-gray-300 leading-snug shrink min-w-0">
+          This conversation is recorded for quality and compliance.{" "}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-[#00b4d8] hover:text-white">
+            Privacy policy
+          </a>
+        </p>
+        <motion.button
+          type="button"
+          animate={{ scale: [1, 1.04, 1], boxShadow: ["0 0 12px rgba(59,130,246,0.4)", "0 0 22px rgba(59,130,246,0.7)", "0 0 12px rgba(59,130,246,0.4)"] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          onClick={() => choose("video")}
+          className="shrink-0 px-5 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold transition-colors"
+        >
+          Got it
+        </motion.button>
       </div>
     </motion.div>
   );
