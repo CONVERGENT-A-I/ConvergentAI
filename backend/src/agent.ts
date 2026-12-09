@@ -4834,12 +4834,14 @@ PAUSE CONSTRAINTS:
 // when the CLI omits it. This matches what `lk simulate` is supposed to pass.
 const _argv1 = process.argv[1] ?? '';
 if (_argv1.endsWith('agent.ts') || _argv1.endsWith('agent.js')) {
-  if (process.argv.length < 3) {
-    // Inject `start --simulation` so the worker skips the HTTP server on startup
-    // (the --simulation flag is what `lk simulate` is supposed to pass).
-    process.argv.push('start', '--simulation');
+  const hasSubcommand = process.argv.slice(2).some(a => ['start', 'dev', 'connect', 'console'].includes(a));
+  if (!hasSubcommand) {
+    // lk simulate v2.20.2+ may pass flags (--worker-token, --url) but omit the
+    // required subcommand. Inject `start --simulation` at position 2 so commander
+    // routes to the start handler and the worker skips the HTTP server.
+    process.argv.splice(2, 0, 'start', '--simulation');
   }
-  console.log(`[agent-cli] Starting LiveKit agent worker (argv1=${_argv1})...`);
+  console.log(`[agent-cli] Starting LiveKit agent worker (argv=${JSON.stringify(process.argv.slice(1))})...`);
   cli.runApp(
     new ServerOptions({
       agent: fileURLToPath(import.meta.url),
