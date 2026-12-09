@@ -2269,6 +2269,7 @@ export class SessionContextManager {
     this.profile.transaction_type = track;
     this.profile.mortgage_goal = goal;
     this.profile.mortgage_goal_confirmed = true;
+    this.profile.Q9_confirmed = true;
     if (refinanceType) {
       this.profile.refinance_type = refinanceType;
       this.profile.refinance_type_confirmed = true;
@@ -5396,7 +5397,7 @@ export class SessionContextManager {
           "The zip code or city/state location the borrower mentioned for their property search",
         expectedType: "string",
         additionalInstructions:
-          'Extract a 5-digit zip code if mentioned (e.g. "78209"). If they mention a city/state but no zip, extract in "city, state" format (e.g. "San Antonio, TX"). If no location is mentioned, return null.',
+          'Extract a 5-digit zip code if mentioned (e.g. "78209"). If they mention a location by city/state or area phrase ("around X", "near X", "in the X area"), extract in "city, state" format (e.g. "San Antonio, TX", "Ooltewah, TN", "Fort Campbell, KY"). If no location is mentioned, return null.',
       });
     }
     if (!isRef && !isHel && !this.profile.military_rural_confirmed && !this.profile.Q43_answered) {

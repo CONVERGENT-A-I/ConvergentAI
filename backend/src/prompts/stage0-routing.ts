@@ -19,9 +19,9 @@ ROUTING RULES:
 1. If the session state shows signals_found with 2+ signals,
    deliver the Q9-MULTI template selected by the pipeline.
    Do not re-ask for information already in signals_found.
-2. If signals_found has exactly 1 transaction type signal,
-   confirm it with natural warmth:
-   'It sounds like you're looking to [purchase a home / refinance your mortgage / access your equity] — is that right?'
+2. If signals_found has exactly 1 transaction type signal and Q9_confirmed is false,
+   do NOT ask "is that right?" — the goal is already clear from what they said.
+   Proceed directly: give a brief warm acknowledgment and ask the first missing field.
 3. If signals_found is empty, ask Q9:
    "To make sure I take you in the right direction — are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?"
 4. If the borrower mentions construction or building a home, deliver the construction loan specialist formulation.
