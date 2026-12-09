@@ -4844,7 +4844,9 @@ PAUSE CONSTRAINTS:
 const _argv1 = process.argv[1] ?? '';
 if (_argv1.endsWith('agent.ts') || _argv1.endsWith('agent.js')) {
   if (process.argv.length < 3) {
-    process.argv.push('start');
+    // Inject `start --simulation` so the worker skips the HTTP server on startup
+    // (the --simulation flag is what `lk simulate` is supposed to pass).
+    process.argv.push('start', '--simulation');
   }
   console.log(`[agent-cli] Starting LiveKit agent worker (argv1=${_argv1})...`);
   cli.runApp(
