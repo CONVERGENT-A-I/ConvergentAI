@@ -4838,8 +4838,14 @@ PAUSE CONSTRAINTS:
 // Support both:
 //   development:  tsx src/agent.ts dev   (process.argv[1] ends with agent.ts)
 //   production:   node dist/agent.js dev (process.argv[1] ends with agent.js)
+// lk agent simulate v2.20.2 calls `node dist/agent.js` without a subcommand.
+// cli.runApp shows help and exits when process.argv.length < 3, so inject `start`
+// when the CLI omits it. This matches what `lk simulate` is supposed to pass.
 const _argv1 = process.argv[1] ?? '';
 if (_argv1.endsWith('agent.ts') || _argv1.endsWith('agent.js')) {
+  if (process.argv.length < 3) {
+    process.argv.push('start');
+  }
   console.log(`[agent-cli] Starting LiveKit agent worker (argv1=${_argv1})...`);
   cli.runApp(
     new ServerOptions({
