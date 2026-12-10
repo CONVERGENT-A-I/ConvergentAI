@@ -150,43 +150,81 @@ export async function extractMultipleFields(
   lastAssistantUtterance: string | null,
   fields: FieldToExtract[],
 ): Promise<Record<string, ExtractionResult>> {
-  if (fields.length === 0) {
-    return {};
-  }
+  if (fields.length === 0) return {};
 
-  const _fieldNames = fields.map(f => f.name).join(', ');
+  // Single batch call: extract all fields in one LLM request instead of N concurrent
+  // calls. This cuts LLM calls per turn from ~20 to 1, dramatically reducing TPM.
+  const fieldSpecs = fields.map(f => {
+    const extra = f.additionalInstructions ? ` — ${f.additionalInstructions}` : '';
+    return `  "${f.name}" (${f.expectedType}): ${f.description}${extra}`;
+  }).join('\n');
 
+  const systemPrompt = `You are a precise data extraction agent for a mortgage prequalification assistant.
+Extract EVERY field listed below from the user's latest input.
+
+FIELDS:
+${fieldSpecs}
+
+RULES:
+1. Return a single JSON object: each key is a field name, each value is {"value": <extracted|null>, "declined": <bool>}.
+2. Numbers: integer only (no $, no commas). Sum multiple numbers where needed. Use midpoint for ranges.
+3. Strings: clean string or null.
+4. Not mentioned → "value": null, "declined": false.
+5. Explicitly declined / "don't know" → "declined": true, "value": null.
+6. Self-corrections: extract the new corrected value.
+
+Reply with the JSON object only — no prose, no markdown fences.`;
+
+  const userPrompt = `Assistant last question: ${lastAssistantUtterance ?? 'None'}
+User input: "${userInput}"`;
+
+  // Fallback nulls
   const results: Record<string, ExtractionResult> = {};
-  
-  // Initialize with fallback nulls just in case a promise fails silently
-  for (const f of fields) {
-    results[f.name] = { value: null, declined: false };
-  }
+  for (const f of fields) results[f.name] = { value: null, declined: false };
+
+  const _perfStart = performance.now();
+  const _fieldNames = fields.map(f => f.name).join(', ');
+  console.log(`[perf] llm-extractor extractMultipleFields(${fields.length} fields): START`);
 
   try {
-    // Map over fields and fire extractProfileField concurrently
-    const promises = fields.map(async (f) => {
-      try {
-        const res = await extractProfileField(
-          userInput,
-          lastAssistantUtterance,
-          f.name,
-          f.description,
-          f.expectedType,
-          f.additionalInstructions
-        );
-        results[f.name] = res;
-      } catch (err) {
-        console.error(`[llm-extractor] Concurrent extraction failed for field "${f.name}":`, err);
-        // On failure, it retains the initialized null/false value
-      }
-    });
+    const chatCtx = new llm.ChatContext();
+    chatCtx.addMessage({ role: 'system', content: systemPrompt });
+    chatCtx.addMessage({ role: 'user', content: userPrompt });
+    const stream = getExtractorLlm().chat({ chatCtx });
+    const collected = await stream.collect();
+    const raw = collected.text?.trim() ?? '';
 
-    await Promise.all(promises);
+    let parsed: Record<string, any>;
+    try {
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      parsed = JSON.parse(cleaned.endsWith('}') ? cleaned : cleaned + '\n}');
+    } catch {
+      console.warn(`[llm-extractor] Batch JSON parse failed; falling back to per-field. Raw: "${raw.slice(0, 200)}"`);
+      // Fallback: fire individually (slow but safe)
+      const promises = fields.map(async (f) => {
+        try {
+          results[f.name] = await extractProfileField(userInput, lastAssistantUtterance, f.name, f.description, f.expectedType, f.additionalInstructions);
+        } catch { /* retain null */ }
+      });
+      await Promise.all(promises);
+      return results;
+    }
+
+    for (const f of fields) {
+      const entry = parsed[f.name];
+      if (!entry || typeof entry !== 'object') continue;
+      let value = entry.value ?? null;
+      if (f.expectedType === 'number' && value !== null) {
+        const n = typeof value === 'string' ? parseInt(value.replace(/[^0-9.-]/g, ''), 10) : Number(value);
+        value = Number.isFinite(n) ? n : null;
+      }
+      results[f.name] = { value, declined: entry.declined === true };
+    }
   } catch (error: any) {
-    console.error(`[llm-extractor] Fatal error during concurrent extraction [${_fieldNames}]:`, error);
+    console.error(`[llm-extractor] Batch extraction failed [${_fieldNames}]:`, error?.message ?? error);
   }
 
+  console.log(`[perf] llm-extractor extractMultipleFields(${fields.length} fields): ${(performance.now() - _perfStart).toFixed(0)}ms`);
   return results;
 }
 
