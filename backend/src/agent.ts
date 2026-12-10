@@ -56,6 +56,7 @@ import type { SimulationContext } from '@livekit/agents';
 import { activateSimulation, getSimRecords, getSimUserdata, recordSimTransfer, recordSimBooking, updateSimBooking, simMloAvailable } from './section0/sim-mocks.js';
 import { buildHandoffTools } from './section0/handoff-tools.js';
 import { checkExpectedFacts, type ExpectedFacts } from './section0/sim-checks.js';
+import { runWebsiteAilanaSession } from './website-ailana/agent.js';
 
 // Set only when this job runs under `lk agent simulate` — lets onSimulationEnd
 // inspect the final session state (Section 0 plan §7.3).
@@ -1527,11 +1528,24 @@ process.on('uncaughtException', (err) => {
 
 export default defineAgent({
   async entry(ctx: JobContext) {
-    console.log(`[agent]: Receiving job for room: ${ctx.room.name}`);
+    const jobRoomName = ctx.job.room?.name ?? ctx.room.name;
+    console.log(`[agent]: Receiving job for room: ${jobRoomName}`);
+
+    // ── Route website-ailana sessions to the concierge agent ──────────────────
+    // Production: room name starts with "website-ailana-".
+    // Simulation: room name is auto-generated, so check userdata.mode instead.
+    const simCtx = ctx.simulationContext();
+    const isWebsiteAilana =
+      jobRoomName?.startsWith('website-ailana-') ||
+      (simCtx && (() => { try { const ud = simCtx.userdata() as any; return ud?.mode === 'website-ailana'; } catch { return false; } })());
+
+    if (isWebsiteAilana) {
+      console.log(`[agent]: Routing to Website Ailana concierge agent`);
+      return runWebsiteAilanaSession(ctx);
+    }
 
     // ── LiveKit Agent Simulation detection (Section 0 plan §7.3) ─────────────
     // Must run before anything touches the database, CRS or SIP.
-    const simCtx = ctx.simulationContext();
     if (simCtx) {
       activateSimulation(simCtx);
     }

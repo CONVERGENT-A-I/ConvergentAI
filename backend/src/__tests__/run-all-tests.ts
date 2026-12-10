@@ -41,6 +41,10 @@ const testFiles = [
   'section0-handoff.test.ts',
   'section0-first-screen.test.ts',
   'section0-flag-off.test.ts',
+  // Website Ailana (knowledge base & prompt engineering)
+  'website-ailana-knowledge-router.test.ts',
+  // Website Ailana (content delivery & resources)
+  'website-ailana-content-catalog.test.ts',
 ];
 
 console.log('🚀 Running Complete ConvergentAI Multi-Track Test Suite...\n');

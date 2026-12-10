@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import friendlyAvatar from "../../../public/friendly_ai_avatar_v2.png";
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import {
@@ -74,7 +74,15 @@ import {
 } from "../../lib/session-storage";
 import { SessionRecoveryBanner } from "./session-recovery-banner";
 
-export default function FloatingCTA() {
+function FloatingCTAGate() {
+  const pathname = usePathname();
+  if (pathname === "/") return null;
+  return <FloatingCTAInner />;
+}
+
+export default FloatingCTAGate;
+
+function FloatingCTAInner() {
   const [isOpen, setIsOpen] = useState(false);
   const [hasAgreed, setHasAgreed] = useState(true);
   const [flowPhase, setFlowPhase] = useState<FlowPhase>("idle");

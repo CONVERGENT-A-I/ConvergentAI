@@ -44,6 +44,7 @@ export const ailanaConfig = {
   get elevenlabsVoiceId() { return process.env.ELEVENLABS_VOICE_ID ?? 'EST9Ui6982FZPSi7gCHi'; },
   get lemonsliceApiKey() { return process.env.LEMONSLICE_API_KEY ?? ''; },
   get lemonsliceAgentId() { return process.env.LEMONSLICE_AGENT_ID ?? ''; },
+  get websiteLemonsliceAgentId() { return process.env.WEBSITE_AILANA_LEMONSLICE_AGENT_ID ?? 'agent_46d571ce6298685a'; },
   get cerebrasApiKey() { return process.env.CEREBRAS_API_KEY ?? ''; },
   // Optional dedicated key for the background extractor (separate Cerebras account = zero queue contention).
   // Falls back to the main key if not set \u2014 still benefits from separate GPU cluster via different model.

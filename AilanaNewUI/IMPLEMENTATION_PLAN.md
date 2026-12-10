@@ -1,302 +1,286 @@
-# Ailana Avatar UI — Implementation Plan
+# Website Ailana — Implementation Plan
 
-> **Status:** Planning complete — ready to implement
-> **Last updated:** 2026-12-01
-> **Spec source:** `AilanaNewUI/AILANA-AVATAR-UI.md`
-> **Mockups:** `AilanaNewUI/ailana-avatar-mockup.html`, `ailana-in-conversation.html`, `ailana-responsive-comparison.html`
-
----
-
-## What We Are Changing — and What We Are Not
-
-### What stays the same (do not touch)
-- All existing marketing pages: `/`, `/about`, `/ai`, `/features`, `/pilot`, `/security`, `/privacy`, `/whitepaper`, `/termsandconditions`
-- All backend LiveKit + LemonSlice integration code (`src/components/floating-cta/*.tsx`)
-- All existing hooks and business logic (affordability, OTP, transcript, MLO detection, calendar, compliance gate)
-- `backend/` agent code — zero changes
-- Tailwind CSS setup — the new screens will use Tailwind, not CSS Modules (we adapt David's spec to the existing stack)
-
-### What changes
-- A new avatar-first experience replaces the floating CTA's channel-gate flow
-- Two new dedicated routes: `/ailana` (Welcome Screen) and `/ailana/conversation` (In-Conversation Screen)
-- The existing floating CTA button on the main site will link to `/ailana` instead of opening inline
-- Design tokens from David's spec will be added to `globals.css`
-
-### Architecture decision
-New pages live at `/ailana` and `/ailana/conversation`. The marketing site links to them. This approach carries **zero risk** to existing pages — rollback is a one-line href change. All existing FloatingCTA sub-components (affordability, OTP, transcript, etc.) will be wired into the new ConversationScreen over phases.
+> **Branch:** main (production — convergentai.tech)
+> **Owner:** Sohail
+> **Last updated:** 2026-12-07
+> **Status:** Phase 1-7 complete, Phase 8.1-8.3 + 8.6 complete (85/85 tests pass) — manual testing (8.4/8.5/8.7) + David review (8.8) + deploy (8.9) remaining
 
 ---
 
-## Phase 1 — Foundation: Design Tokens & Shared Components
-**Goal:** Shared building blocks that both screens need. No routing, no LiveKit yet.
+## Overview
+
+Replace the current text-only hero section on the homepage (`/`) with a **live Ailana avatar concierge** embedded directly in the hero. This is the **Website Ailana** — a separate instance from the CTA Ailana on the dev branch. Website Ailana is trained on ConvergentAI platform knowledge (what is ConvergentAI, team members, BranchPortal, features, etc.) and talks to CUSO/CU executives evaluating the platform.
+
+### Design Target
+
+See `LiveAilanaConcierge.png` — split hero layout:
+- **Left side:** H1 headline + subtitle + "Schedule a Demo" button + "Powered by Ailana" caption
+- **Right side:** Live Ailana avatar card with "Live" and "Recording" badges, greeting caption, text input field, mic/speaker/expand controls
+
+### How It Works
+
+1. User lands on `/` — a **pre-recorded greeting video** starts playing immediately in the avatar card
+2. While the video plays, the app silently connects to a LiveKit room and loads the Ailana agent
+3. By the time the greeting video finishes (~5-8 seconds), the live agent is ready
+4. The video cross-fades to the live avatar — user can now talk or type
+5. The **expand button** opens a full-screen modal with live avatar + transcription (latest message shown at bottom)
+
+---
+
+## Phase 1 — Hero Layout Redesign
+**Status:** `[x] Complete` (2026-12-06)
+**Goal:** Transform the hero from centered text to the split layout matching `LiveAilanaConcierge.png`
 
 ### Tasks
-- [ ] 1.1 Add new CSS tokens to `src/app/globals.css`
-  - `--avatar-bg: #0a0a0f` (screen background — different from site bg)
-  - `--avatar-surface: rgba(255,255,255,0.04)`
-  - `--avatar-accent-blue: #3b82f6`
-  - `--avatar-accent-green: #4ade80`
-  - `--avatar-accent-red: #ef4444`
-  - Keyframes: `pulse`, `micGlow`, `wave`, `blink`, `recPulse`, `audioBar`
 
-- [ ] 1.2 Create `src/components/ailana-ui/TopBar.tsx`
-  - `variant="welcome"` → "AILANA" text, left-aligned
-  - `variant="conversation"` → ConvergentAI logo + name left, × button right
+- [x] **1.1** Redesign `hero.tsx` — split into two-column layout (left: text + CTA, right: avatar card placeholder)
+- [x] **1.2** Update hero headline text: "Turn **Member** Interest Into Action with 24/7 Support"
+- [x] **1.3** Update subtitle: replace "banks, credit unions, and mortgage lenders" → "credit unions and CUSOs", "customer" → "member"
+- [x] **1.4** Add "Powered by Ailana, our 24/7 Member Concierge" caption below the CTA button
+- [x] **1.5** Build the avatar card shell component (`src/components/website-ailana/AvatarCard.tsx`) — dark rounded card with proper aspect ratio, placeholder state
+- [x] **1.6** Add "Live" badge (green dot + "Live") — upper-left of avatar card
+- [x] **1.7** Add "Recording" badge (red dot + "Recording") — upper-right of avatar card
+- [x] **1.8** Add greeting caption area below the video area inside the card
+- [x] **1.9** Add text input field: "Or type your question..." with mic button, speaker toggle, and expand button
+- [x] **1.10** Responsive: on mobile (≤768px), stack vertically — text above, avatar card below
+- [ ] **1.11** Update trust strip text: replace "MORTGAGE GUIDANCE ALIGNED WITH INDUSTRY STANDARDS" if David provides new copy (keep as-is until confirmed)
+- [x] **1.12** Remove or hide the FloatingCTA on the homepage (it stays on other pages for now, until confirmed it's fully removed on main)
 
-- [ ] 1.3 Create `src/components/ailana-ui/ChannelSwitcher.tsx`
-  - Four pill buttons: Avatar (blue when active), Voice, Text, Loan Officer (green outline)
-  - `compact` prop: on mobile (≤480px) shows icons only, no text
-  - "SWITCH TO:" label (or "SWITCH:" on mobile)
-
-- [ ] 1.4 Create `src/components/ailana-ui/CCToggle.tsx`
-  - Single button, upper-right of video area
-  - Toggles closed captions on/off
-
-- [ ] 1.5 Create `src/components/ailana-ui/ComplianceFooter.tsx`
-  - `variant="welcome"` → Equal Housing Lender icon + text + AI disclosure + NMLS + Privacy link (two lines)
-  - `variant="conversation"` → single compact line
-  - `variant="mobile"` → merged single text line
-
-- [ ] 1.6 Create `src/components/ailana-ui/MLOBar.tsx`
-  - Hidden by default; shown when `mlo` prop is provided
-  - Green left-border, initials badge, name, NMLS, title, phone link
-
-- [ ] 1.7 Create `src/hooks/ailana/useMediaQuery.ts`
-  - `useIsMobile()` → breakpoint 480px
-
----
-
-## Phase 2 — Welcome Screen
-**Goal:** Static/interactive Welcome Screen at `/ailana`. No live LiveKit yet — works with placeholder avatar.
-
-### Tasks
-- [ ] 2.1 Create `src/components/ailana-ui/welcome/AvatarFrame.tsx`
-  - 16:9 dark container
-  - LIVE badge (green dot + "LIVE") upper-left
-  - CC toggle upper-right
-  - Placeholder silhouette in center
-  - Captions area at bottom (hidden by default, shown when CC active)
-
-- [ ] 2.2 Create `src/components/ailana-ui/welcome/ConsentBar.tsx`
-  - Blue info icon + "This conversation is recorded for quality and compliance." + "Got it" button
-  - Hidden until `visible` prop true
-  - Animates out on accept (slide down / fade)
-
-- [ ] 2.3 Create `src/components/ailana-ui/welcome/ListeningBar.tsx`
-  - Microphone icon + "Speak or type your question..." placeholder + waveform bars
-  - Inactive/greyed when `active={false}` (before consent)
-  - Blue glow when `active={true}` (after consent)
-
-- [ ] 2.4 Create `src/components/ailana-ui/welcome/WelcomeScreen.tsx`
-  - Orchestrates: consent state, CC state, channel state, isMobile
-  - Layout top to bottom: TopBar → AvatarFrame → ConsentBar → ListeningBar → ChannelSwitcher → ComplianceFooter
-  - Consent flow: consentBar visible after simulated greeting delay → user clicks "Got it" → listeningBar activates
-
-- [ ] 2.5 Create route `src/app/ailana/page.tsx`
-  - Renders `<WelcomeScreen />`
-  - Full-screen dark background, no site navbar
-
-- [ ] 2.6 Test: Welcome Screen renders correctly on desktop and mobile (375px)
-
----
-
-## Phase 3 — In-Conversation Screen
-**Goal:** Static In-Conversation Screen at `/ailana/conversation`. Matches mockup exactly before any live integration.
-
-### Tasks
-- [ ] 3.1 Create `src/components/ailana-ui/conversation/VideoArea.tsx`
-  - Full-width dark container
-  - REC indicator (red dot + "REC") + elapsed timer, upper-left
-  - CC toggle upper-right
-  - Placeholder avatar silhouette fills area
-  - "Ailana AI" label with green dot, lower-left
-  - Self-view PIP (small rounded box), lower-right
-  - Captions at bottom when CC active
-
-- [ ] 3.2 Create `src/components/ailana-ui/conversation/CallControls.tsx`
-  - Five buttons: Mute (mic icon), Video (camera icon), End (red circle), Share, More (···)
-  - Labels below each icon
-
-- [ ] 3.3 Create `src/components/ailana-ui/conversation/ControlsArea.tsx`
-  - Stacks: CallControls → ChannelSwitcher → MLOBar (if assigned) → ComplianceFooter
-
-- [ ] 3.4 Create `src/components/ailana-ui/conversation/ConversationScreen.tsx`
-  - Orchestrates: MLO state, timer, mobile detection
-  - Layout: TopBar → VideoArea → ControlsArea
-
-- [ ] 3.5 Create route `src/app/ailana/conversation/page.tsx`
-  - Renders `<ConversationScreen />`
-  - Full-screen dark background, no site navbar
-
-- [ ] 3.6 Test: In-Conversation Screen matches mockup on desktop and mobile
-  - Desktop: avatar video full-width, PIP lower-right, MLO bar visible (with mock data)
-  - Mobile (375px): icon-only channel pills, MLO + footer merged to single line
-
----
-
-## Phase 4 — LiveKit & Avatar Hooks
-**Goal:** Wire up real LiveKit connection and avatar state. The screens become live.
-
-### Tasks
-- [ ] 4.1 Create `src/hooks/ailana/useAvatarSession.ts`
-  - Creates LiveKit `Room` with `adaptiveStream` and `dynacast`
-  - Subscribes to `RoomEvent.TrackSubscribed` → video to avatarVideoRef, audio to avatarAudioRef
-  - Listens for `RoomEvent.DataReceived` for LemonSlice avatar state messages
-  - Provides `connect()`, `disconnect()`, `toggleMute()`, `toggleVideo()`, elapsed time
-  - States: `idle | connecting | connected | error`
-
-- [ ] 4.2 Create `src/hooks/ailana/useConsent.ts`
-  - `grantConsent()` → logs `{ type: 'consent_granted', sessionId, timestamp }` to console (TODO: wire to audit API)
-  - `revokeConsent()` → logs `{ type: 'consent_revoked', ... }`
-  - Returns `{ consented, grantConsent, revokeConsent }`
-
-- [ ] 4.3 Create `src/hooks/ailana/useChannel.ts`
-  - Tracks active channel: `'avatar' | 'voice' | 'text' | 'loan_officer'`
-  - `setChannel()` with callback for each transition
-  - Avatar → no change (default); Voice → stub; Text → stub; Loan Officer → stub
-
-- [ ] 4.4 Create `src/hooks/ailana/useCaptions.ts`
-  - `ccEnabled` toggle state
-  - `captionText` buffer (empty stub — will be wired to LiveKit data channel later)
-
-- [ ] 4.5 Create `src/app/api/ailana/token/route.ts`
-  - Uses existing `livekit-server-sdk` (already in package.json)
-  - Reads `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_URL` from env
-  - Generates participant token for LemonSlice avatar session
-  - Reuses pattern from existing `src/app/api/get-token/route.ts`
-
-- [ ] 4.6 Wire `useAvatarSession` into `WelcomeScreen`
-  - On page load: `connect()` → avatar video appears, greeting plays
-  - After greeting completes (~3s): consent bar slides in
-  - After consent: `grantConsent()`, mic activates
-
-- [ ] 4.7 Wire `useAvatarSession` into `ConversationScreen`
-  - Avatar video plays in VideoArea
-  - Self-view PIP uses local camera track
-  - Timer ticks from connection time
-  - Mute/Video controls call `toggleMute()` / `toggleVideo()`
-  - End button calls `disconnect()` → navigates back to `/ailana`
-
----
-
-## Phase 5 — Carry Over Existing Functionality
-**Goal:** Bring affordability panel, OTP, transcript, MLO detection, calendar, and other existing FloatingCTA features into the new screens.
-
-### Tasks
-- [ ] 5.1 Wire `AffordabilityPanelNew` into ConversationScreen (shows when stage transitions to affordability)
-- [ ] 5.2 Wire `OtpVerificationModal` into ConversationScreen
-- [ ] 5.3 Wire `ContactConfirmCard` into ConversationScreen
-- [ ] 5.4 Wire `MloDetector` → when MLO assigned, `MLOBar` appears with their data
-- [ ] 5.5 Wire `GoogleCalendarScheduler` into ConversationScreen
-- [ ] 5.6 Wire `StageListener` to track stage transitions
-- [ ] 5.7 Wire `NetworkQualityBanner` and `NetworkStrengthBars`
-- [ ] 5.8 Wire `SessionRecoveryBanner` for reconnection
-- [ ] 5.9 Wire `TranscriptOverlay` / `InRoomChatPanel` for CC captions
-- [ ] 5.10 Loan Officer channel button → triggers existing `LoanOfficerQueueUI` / warm transfer flow
-- [ ] 5.11 Text channel button → shows `InRoomChatPanel`
-
----
-
-## Phase 6 — Entry Point & Link From Main Site
-**Goal:** Connect the new screens to the existing marketing site.
-
-### Tasks
-- [ ] 6.1 Update existing floating CTA button (or hero CTA) to link/navigate to `/ailana` instead of opening inline widget
-  - Keep the existing floating CTA as-is on other pages for rollback safety
-  - Only change the entry point, not the existing component
-
-- [ ] 6.2 Add `/ailana` link to the hero "Talk to Ailana" or "Get Started" CTA on the homepage
-
-- [ ] 6.3 Ensure the existing FloatingCTA still works on all pages (no breaking changes)
-
----
-
-## Phase 7 — Compliance Review & QA
-**Goal:** Verify all regulatory requirements are met before shipping.
-
-### Tasks
-- [ ] 7.1 Compliance checklist — verify on EVERY screen:
-  - [ ] Equal Housing Lender icon + text in footer
-  - [ ] "AI-assisted process" text in footer
-  - [ ] Institutional NMLS number visible
-  - [ ] Individual MLO NMLS visible only after assignment
-  - [ ] "Ailana AI" label visible during avatar interaction
-  - [ ] Consent bar fires before mic activates
-  - [ ] Ailana never claims to be a licensed loan officer
-
-- [ ] 7.2 Replace placeholder NMLS `#12345` with actual company NMLS in `src/lib/ailana-compliance.ts`
-
-- [ ] 7.3 Replace `/privacy` link with actual privacy policy URL
-
-- [ ] 7.4 Cross-browser test: Chrome, Safari, Firefox, Chrome Mobile
-
-- [ ] 7.5 Responsive test: 375px (mobile), 768px (tablet), 1280px (desktop)
-
-- [ ] 7.6 Accessibility: keyboard navigation, focus states, aria labels on icon buttons
-
----
-
-## Phase 8 — P1 Improvements (after first live test)
-**Goal:** Polish items for after Phase 7 passes.
-
-### Tasks
-- [ ] 8.1 End session flow — End button → clean disconnect → route to thank-you or back to welcome
-- [ ] 8.2 Error / reconnection states — surface error overlay, auto-reconnect
-- [ ] 8.3 Loading / connecting state — spinner/skeleton in avatar frame while connecting
-- [ ] 8.4 Caption source — wire to STT/data channel for real-time transcription
-- [ ] 8.5 Share / More buttons — decide on functionality
-
----
-
-## Dependency Order
-
+### Component Structure
 ```
-Phase 1 (tokens + shared components)
-  ↓
-Phase 2 (Welcome Screen — static)   Phase 3 (Conversation Screen — static)
-  ↓                                       ↓
-Phase 4 (LiveKit hooks — wires both screens)
-  ↓
-Phase 5 (Carry over existing features)
-  ↓
-Phase 6 (Entry point from main site)
-  ↓
-Phase 7 (Compliance + QA)
-  ↓
-Phase 8 (P1 polish)
+src/components/website-ailana/
+├── AvatarCard.tsx          — Main card container (video area + controls + input)
+├── AvatarCard.module.css   — Card styles (or Tailwind — match existing project convention)
+├── GreetingVideo.tsx       — Pre-recorded video player with crossfade logic
+├── LiveBadge.tsx           — "Live" / "Recording" status badges
+├── AvatarInput.tsx         — Text input + mic + speaker + expand buttons
+├── ExpandedModal.tsx       — Full-screen modal with avatar + transcription
+└── index.ts                — Barrel export
 ```
 
-Phases 2 and 3 can be done in parallel. Phase 4 requires both Phase 2 and 3 to be complete.
+---
+
+## Phase 2 — Greeting Video + LiveKit Preload
+**Status:** `[x] Complete` (2026-12-06)
+**Goal:** Greeting video plays on page load while LiveKit connects silently in background
+
+### Tasks
+
+- [x] **2.1** Using existing `public/ailana_intro.mp4` (6.7MB) as the greeting video
+- [x] **2.2** Built `GreetingVideo.tsx` — autoplays muted on load, fades out when done
+- [x] **2.3** Built `useWebsiteAilanaSession` hook (`src/hooks/useWebsiteAilanaSession.ts`) — connects to LiveKit on page load, runs in parallel with video
+- [x] **2.4** Uses existing `/api/get-token` with `mode: "website-ailana"` flag to distinguish sessions (backend persona routing comes in Phase 5)
+- [x] **2.5** Connection states: `idle → connecting → waiting-for-agent → ready → error`
+- [x] **2.6** Cross-fade: when video ends AND status is `ready`, phase moves to `live` with a 700ms opacity transition on the live video element
+- [x] **2.7** Fallback: if agent isn't ready when video ends, shows "Ailana is getting ready..." spinner overlay, auto-transitions to live when ready
+- [x] **2.8** Autoplay restriction: if browser blocks autoplay, shows "Click to meet Ailana" play button overlay
 
 ---
 
-## Key Technical Notes
+## Phase 3 — Live Avatar Integration
+**Status:** `[x] Complete` (2026-12-06)
+**Goal:** Live two-way conversation with Ailana in the hero card
 
-### Stack differences — David's spec vs existing codebase
-| David's spec | Existing codebase | Decision |
-|---|---|---|
-| Next.js 14 | Next.js 16.2 + React 19 | Use existing (Next.js 16) |
-| CSS Modules | Tailwind CSS | Use Tailwind — rewrite spec's CSS as Tailwind utilities |
-| livekit-client ^2.6.0 | livekit-client ^2.22.3 | Use existing (newer) |
-| @livekit/components-react ^2.6.0 | ^2.9.26 | Use existing |
+### Tasks
 
-### New files to create
-All new files go under `src/components/ailana-ui/` and `src/hooks/ailana/` to namespace them and avoid any risk of colliding with existing components.
-
-### Existing FloatingCTA — do not modify
-The existing `src/components/floating-cta/` files are **not touched** during phases 1–4. In Phase 5 we import their components into the new screens. In Phase 6 we only update the entry point href. The FloatingCTA itself stays intact as a fallback.
+- [x] **3.1** `useWebsiteAilanaSession` hook wires to LiveKit Room — subscribes to remote video/audio tracks via `RoomEvent.TrackSubscribed`, attaches video to ref, creates audio elements for agent audio
+- [x] **3.2** Mic toggle: `room.localParticipant.setMicrophoneEnabled()` with echo cancellation + auto gain control. State tracked in hook.
+- [x] **3.3** Text input: sends messages as `{ message: text }` JSON via `publishData()` on `lk-chat` topic (matches existing CTA pattern)
+- [x] **3.4** Speaker toggle: mutes/unmutes all remote audio elements. State tracked in hook.
+- [x] **3.5** Caption display: hook listens to `DataReceived` for `transcript`, `agent_transcript`, and standard `lk-chat` messages. Updates `captionText` state shown in AvatarCard and ExpandedModal.
+- [x] **3.6** Recording consent: "Captions on. Sound starts when you engage. This session may be recorded." shown below input. Recording badge only appears after first user interaction (mic or text send). `hasInteracted` state gates this.
+- [x] **3.7** Visual speaking feedback: `isSpeaking` state from `avatar_state` data messages. When speaking: blue ring on video area + gradient pulse bar at bottom of video. Smooth transitions via Tailwind.
 
 ---
 
-## Progress Tracking
+## Phase 4 — Expanded Modal View
+**Status:** `[x] Complete` (2026-12-06)
+**Goal:** Expand button opens Ailana in a full-screen modal with transcription
 
-| Phase | Status | Notes |
-|-------|--------|-------|
-| Phase 1 — Foundation | ⬜ Not started | |
-| Phase 2 — Welcome Screen | ⬜ Not started | |
-| Phase 3 — Conversation Screen | ⬜ Not started | |
-| Phase 4 — LiveKit Hooks | ⬜ Not started | |
-| Phase 5 — Carry Over Features | ⬜ Not started | |
-| Phase 6 — Entry Point | ⬜ Not started | |
-| Phase 7 — Compliance + QA | ⬜ Not started | |
-| Phase 8 — P1 Polish | ⬜ Not started | |
+### Tasks
+
+- [x] **4.1** `ExpandedModal.tsx` built — full viewport overlay, dark backdrop with blur, avatar image (live video attachment in later phase when dual-consumer support added)
+- [x] **4.2** Session stays active — same `useWebsiteAilanaSession` instance. Modal uses shared mic/speaker/send callbacks. No reconnection.
+- [x] **4.3** Caption bar at bottom center — shows latest message (agent or user) in a subtle bg pill
+- [x] **4.4** Controls: text input + send button, mic toggle, speaker toggle, close (×) — all functional, same callbacks as hero card
+- [x] **4.5** Close returns to hero card, session uninterrupted
+- [x] **4.6** Mobile: responsive padding (`px-4 sm:px-6`), controls wrap naturally
+- [x] **4.7** ESC key closes modal. Backdrop click closes modal. `body.overflow = hidden` while open.
+
+---
+
+## Phase 5 — Backend: Website Ailana Agent (Same Stack as CTA)
+**Status:** `[x] Complete` (2026-12-07)
+**Goal:** Website Ailana agent using the same LiveKit Agents + Gemma 4 + LemonSlice pipeline as CTA Ailana, with a different persona and knowledge base
+
+### Architecture — Same Stack as CTA Ailana (per David's direction, 2026-12-06)
+
+Website Ailana reuses the **exact same tech stack** as CTA Ailana on dev. No Bedrock, no separate embedding service. The only differences are the **system prompt** (ConvergentAI platform knowledge instead of mortgage intake) and the **conversation flow** (open Q&A instead of Section 0 field extraction).
+
+**Voice Pipeline (identical to CTA):**
+```
+User Audio → Silero VAD → Cartesia Ink-2 STT → Gemma 4 31B LLM → Cartesia Sonic 3.6 TTS → LemonSlice Avatar
+```
+
+**Stack:**
+| Component | Technology | Package |
+|-----------|-----------|---------|
+| Agent Framework | LiveKit Agents SDK (Node.js/TS) | `@livekit/agents` |
+| LLM | Gemma 4 31B (`google/gemma-4-31b-it`) | `@livekit/agents` (inference.LLM) |
+| STT | Cartesia Ink-2 | `@livekit/agents` (inference.STT) |
+| TTS | Cartesia Sonic 3.6 (expressive mode) | `@livekit/agents` (inference.TTS) |
+| Avatar | LemonSlice | `@livekit/agents-plugin-lemonslice` |
+| VAD | Silero | `@livekit/agents-plugin-silero` |
+| Turn Detection | LiveKit Inference Turn Detector | `@livekit/agents` (inference.TurnDetector) |
+| Noise Cancellation | LiveKit BVC | `@livekit/noise-cancellation-node` |
+
+**What's different from CTA:**
+- System prompt → ConvergentAI platform knowledge (from training corpus Part 1)
+- Knowledge context → 11 knowledge docs + 13 conversation prompts + 40+ Q&A pairs (from Parts 2-4)
+- Conversation flow → Open Q&A with visitor classification, demo scheduling, content delivery — NOT mortgage intake / Section 0 field extraction
+- Session routing → Based on `mode: "website-ailana"` from token metadata
+
+### Tasks
+
+- [x] **5.1** Create a Website Ailana agent entry point in `backend/src/website-ailana/agent.ts` — reuses the same voice pipeline (Silero VAD → Cartesia STT → Gemma 4 LLM → Cartesia TTS → LemonSlice) with Website Ailana system prompt
+- [x] **5.2** Route sessions: `ctx.room.name?.startsWith('website-ailana-')` in `agent.ts` early returns to `runWebsiteAilanaSession(ctx)`. Uses `WebsiteAilanaAgent` subclass with llmNode override for knowledge injection.
+- [x] **5.3** System prompt built in `backend/src/website-ailana/system-prompt.ts` — 11 sections from training corpus Part 1 (§1-§13)
+- [x] **5.4** Knowledge context loading in `backend/src/website-ailana/knowledge-router.ts` — 11 knowledge docs + 13 conversation prompts stored inline, topic-routed per turn via keyword/regex matching
+- [x] **5.5** Visitor type detection: `classifyVisitor()` in knowledge-router.ts — CUSO/CU/Unknown from conversation signals, adjusts knowledge routing
+- [x] **5.6** Meeting scheduling: `buildSchedulingTool()` returns NeetoCal URL as an LLM tool
+- [ ] **5.7** Compliance: 7 mandatory formulations as FIXED TEXT (bypassing LLM) — deferred to Phase 8
+- [ ] **5.8** Verify `/api/get-token` endpoint metadata — deferred to Phase 8 (currently routing by room name prefix)
+
+### Compliance rules from the training corpus (non-negotiable)
+- SAFE Act, TRID, Reg B/ECOA, UDAAP, RESPA, FCC AI Disclosure, FCRA, E-SIGN/UETA
+- 10 absolute prohibitions (never quote rates, never promise approval, never ask age/marital status, etc.)
+- Vendor non-disclosure: never reveal LiveKit, LemonSlice, AWS, or any of the 40+ vendor names
+- "Member" not "customer", "credit union" not "bank"
+
+---
+
+## Phase 6 — Knowledge Base & Prompt Engineering
+**Status:** `[x] Complete` (2026-12-07) — all knowledge docs, prompts, and router built; testing in Phase 8
+**Goal:** Process training corpus into structured knowledge files and build the prompt context pipeline
+
+### Approach — Context Loading (No Vector Store)
+
+Instead of RAG with embeddings and a vector store, Website Ailana loads knowledge directly into the LLM context window. Gemma 4 31B supports 128K tokens. The training corpus is organized into:
+- **Layer 1 — System prompt** (~6-8K tokens, always loaded): Identity, tone, compliance, session structure
+- **Layer 2 — Knowledge context** (~10-20K tokens, topic-routed per turn): Relevant knowledge docs + matching conversation prompt
+- **Layer 3 — Conversation history** (~2-6K tokens, sliding window of 20 turns)
+
+Total per-turn context: ~20-35K tokens — well within the 128K limit.
+
+### Training Documents Received
+
+| Document | Size | Contents |
+|----------|------|----------|
+| `Ailana-Complete-Training-Corpus.md` | 286KB, 4,470 lines | 5 parts: System Prompt, Knowledge Base (11 docs), Conversation Prompts (13), Website Q&A (40+), Architecture References |
+| `Ailana-Bedrock-Integration-Guide.docx` | — | Integration spec (originally Bedrock-specific, still useful for prompt structure and compliance enforcement patterns) |
+
+### Knowledge Base — 11 Documents (Part 2)
+
+| ID | Topic | Key Content |
+|----|-------|-------------|
+| knowledge-01 | Company Overview | Identity, mission, leadership, value props, HQ Chattanooga |
+| knowledge-02 | Platform Capabilities | 6 pillars: member journeys, BranchPortal, mortgage acceleration, omnichannel, AI avatars, integrations |
+| knowledge-03 | AI Avatars & Ailana | Technology, persona, cognitive empathy |
+| knowledge-04 | Credit Unions & CUSOs | Industry context, terminology, cooperative model |
+| knowledge-05 | Guardrails & Response Policies | Information boundaries, redirect scripts |
+| knowledge-06 | Demo Recommendation Logic | Hybrid approach, 8 demos available |
+| knowledge-07 | Content Delivery & Resources Panel | 3 mechanisms, trigger maps, email delivery, panel filtering |
+| knowledge-08 | convergentai.tech Website Content | Complete reference of all 5 website pages |
+| knowledge-09 | CRM & LiveAgent Platform | Contacts, pipeline, communication, billing |
+| knowledge-10 | Enterprise Telephony & Routing | Call queues, SAFE Act routing, softphone |
+| knowledge-11 | How CUs Can Double Market Share | 3 growth levers, industry stats |
+
+### Conversation Prompts — 13 Topic-Specific Guides (Part 3)
+
+RAG-01 through RAG-13: Company Overview, Platform Features, AI Avatars, CU/CUSO Industry, Compliance/Security, Pricing/Business Model, Mortgage/HELOC, New Accounts, Auto/Consumer/Business Loans, Insurance/Wealth Mgmt, Implementation/Deployment, Demos/Walkthroughs, Website Q&A. Each has retrieval signals, context, response guidelines, sample Q&A.
+
+### Tasks
+
+- [x] **6.1** Knowledge content stored inline in `backend/src/website-ailana/knowledge-router.ts` — all 11 knowledge docs + 13 conversation prompts as module-level constants. Also created modular TypeScript files in `backend/src/website-ailana/knowledge/` (doc-01 through doc-11 + index.ts + topic-router.ts) for maintainability.
+- [x] **6.2** Topic router built: `routeKnowledge(userMessage, visitorType)` matches user message against keyword RegExp patterns on each knowledge doc and conversation prompt, selects top matches (max 3 docs + 2 prompts per turn)
+- [x] **6.3** Always-loaded context: knowledge-01 (Company Overview) + knowledge-05 (Guardrails) included every turn via `ALWAYS_LOADED_IDS` set
+- [x] **6.4** Conversation prompt injection: 13 prompts (RAG-01 through RAG-13) with signal RegExp patterns; matched prompts included alongside knowledge docs in context block
+- [x] **6.5** `WebsiteAilanaAgent` class in agent.ts overrides `llmNode()` to inject knowledge context as system message per turn — conversation history managed by LiveKit SDK's sliding window
+- [x] **6.5** Sliding window in `WebsiteAilanaAgent.applyConversationWindow()` — keeps last 20 turns, trims older messages and injects a one-line summary of trimmed topics
+- [x] **6.6** Test: topic routing covers all 11 knowledge areas — `website-ailana-knowledge-router.test.ts` (45/45 pass)
+- [x] **6.7** Test: visitor classification (CUSO/CU/Unknown) detects signals and injects type-specific hints
+- [x] **6.8** Test: 7 vendor probe queries all route to Guardrails doc (vendor non-disclosure coverage)
+- [x] **6.9** Test: rate, compliance, and pricing queries route to correct mandatory-formulation prompts
+- [x] **6.10** Test: off-topic queries get exactly 2 always-loaded docs (Company Overview + Guardrails) — no spurious topic matches
+- [x] **6.11** Test: 8 representative Website Q&A queries route to correct knowledge docs and response guides. Full 40+ Q&A coverage deferred to live agent simulation (Phase 8)
+
+---
+
+## Phase 7 — Content Delivery & Resources System
+**Status:** `[x] Complete` (2026-12-07) — 36/36 tests pass; email delivery deferred until backend email service exists
+**Goal:** Ailana proactively suggests and delivers resources during conversation
+
+### Resource Catalog (from Part 5 of training corpus)
+
+The training corpus provides a full `content-catalog.ts` TypeScript schema with 17 core resources (CTN-01 through CTN-U06), panel priority by visitor type, and proactive offer scripts. **All resource files are currently `status: "placeholder"`** — actual PDFs/videos not yet produced by David.
+
+### Tasks
+
+- [x] **7.1** `backend/src/website-ailana/content-catalog.ts` — `ResourceItem` interface, 17 resources (6 general + 5 CUSO + 6 CU), `getPanelResources(visitorType)` with per-type ordering + hiding
+- [x] **7.2** `ContentSuggestionEngine` class — `checkForSuggestion(msg, visitorType)` with max 3 offers/session, one per topic, audience filtering. `offerResource` LLM tool wired into agent.
+- [x] **7.3** `src/components/website-ailana/ResourcesPanel.tsx` — slide-out side panel with resource cards (title, description, format badge, View + Email to me buttons), "Send all to my email" footer. Resources icon button with badge count in AvatarInput toolbar.
+- [x] **7.4** Panel filtering by visitor type: CUSO sees CTN-C01–C05 + general (hides CU operational docs), CU sees CTN-U01–U06 + general (hides CUSO docs), Unknown sees general only (CTN-01–CTN-06). `getPanelResources()` enforces ordering + hiding per §6.3–6.5.
+- [x] **7.5** Email capture scaffolded (logs to console). Actual email delivery deferred — requires backend email service (SendGrid/SES) not yet configured.
+- [x] **7.6** Post-session email structure defined in content-catalog.ts (CUSO vs CU variants from Revision Guide §5.5). Implementation deferred to Phase 8 when email service is available.
+- [x] **7.7** Delivery scripts from Revision Guide §8 — `DELIVERY_SCRIPTS` object with all script templates + per-resource `buildOfferScript()` with CUSO-specific (CTN-C01, C05) and CU-specific (CTN-U02, U04) custom scripts.
+- [x] **7.8** Session limits in `ContentSuggestionEngine`: `MAX_OFFERS_PER_SESSION = 3`, `offeredTopics` set prevents re-offers, `canOffer`/`offersRemaining` getters, delivery preference tracking (immediate/queued).
+- [x] **7.9** All 17 resources have `status: 'placeholder'`. ResourcesPanel shows "Coming soon" and disables View/Email buttons for placeholder resources.
+
+---
+
+## Phase 8 — Polish, Testing & Launch
+**Status:** `[~] In progress` (8.1–8.3, 8.6 complete — 8.4/8.5/8.7 manual, 8.8/8.9 pending)
+**Goal:** Production-ready Website Ailana on convergentai.tech
+
+### Tasks
+
+- [x] **8.1** Performance: `<link rel="preload">` for greeting video + fallback image, lazy-load ExpandedModal + ResourcesPanel via `React.lazy()`, LiveKit connection runs during greeting video
+- [x] **8.2** Error handling: auto-retry (2 attempts, exponential backoff 2s/5s/10s), graceful fallback overlay with "Schedule a Demo" + "Try again" buttons, disabled input during error state
+- [x] **8.3** Analytics: `website-ailana-analytics.ts` utility tracking all events (greeting_started/ended, session_started/ready/error/ended, message_sent, mic/speaker_toggled, modal/panel opened/closed, resource_emailed). Fires custom DOM events (`ailana:event`) for GTM/Segment integration + dev-mode console logging
+- [ ] **8.4** Mobile testing: verify hero layout, avatar card, expanded modal on iOS Safari, Android Chrome *(manual — requires device testing)*
+- [ ] **8.5** Cross-browser testing: Chrome, Firefox, Safari, Edge *(manual)*
+- [x] **8.6** Accessibility: `role="region"` + `aria-label` on avatar card, `role="dialog"` + `aria-modal` on expanded modal + resources panel, focus trapping (Tab cycles within modal), focus restoration on close, `aria-live="polite"` on caption area for screen readers, `aria-hidden` on decorative elements, `role="status"` on spinners
+- [ ] **8.7** Load testing: verify LiveKit can handle concurrent Website Ailana sessions alongside CTA sessions *(manual — requires staging environment)*
+- [ ] **8.8** Final review with David *(manual)*
+- [ ] **8.9** Deploy to production on main branch *(manual)*
+
+---
+
+## Progress Summary
+
+| Phase | Description | Status | Blocked? |
+|-------|-------------|--------|----------|
+| 1 | Hero Layout Redesign | **Complete** (2026-12-06) | No |
+| 2 | Greeting Video + LiveKit Preload | **Complete** (2026-12-06) | No |
+| 3 | Live Avatar Integration | **Complete** (2026-12-06) | No |
+| 4 | Expanded Modal View | **Complete** (2026-12-06) | No |
+| 5 | Backend: Website Ailana Agent (LiveKit Agents + Gemma 4) | **Complete** (2026-12-07) | No |
+| 6 | Knowledge Base & Prompt Engineering | **Complete** (2026-12-07) | No |
+| 7 | Content Delivery & Resources | **Complete** (2026-12-07) | No (resource files are placeholders — waiting on David) |
+| 8 | Polish, Testing & Launch | **In progress** (8.1-8.3, 8.6 done) | 8.4/8.5/8.7 manual testing, 8.8/8.9 pending David |
+
+---
+
+## Key Decisions & Constraints
+
+1. **This is NOT the CTA Ailana.** The CTA flow (FloatingCTA, channel cards, compliance gate, OTP, mortgage intake) stays on the dev branch. Main branch gets Website Ailana only.
+2. **Avatar-first, no gate.** Ailana appears live on page load. No channel selection, no gate screen.
+3. **Greeting video bridges load time.** The pre-recorded video plays while LiveKit connects so users never see a loading spinner. Part 5 of the training corpus specifies a 14-second video with 500ms crossfade.
+4. **Same tech stack as CTA** (per David, 2026-12-06). Website Ailana uses the **exact same pipeline**: LiveKit Agents + Gemma 4 31B + Cartesia STT/TTS + LemonSlice avatar. No Bedrock. The only difference is the system prompt and knowledge context.
+5. **Context-loaded knowledge (no vector store).** Layer 1: System prompt (always loaded, ~6-8K tokens). Layer 2: Topic-routed knowledge docs (~10-20K tokens). Layer 3: Conversation history (sliding window, ~2-6K tokens). All within Gemma 4's 128K context window.
+6. **Training docs drive knowledge.** Ailana only knows what's in the training corpus. The corpus has 11 knowledge docs, 13 conversation prompts, 40+ Q&A pairs. No hallucination.
+7. **Text changes: "member" not "customer", "credit unions and CUSOs" not "banks and lenders".** Per §2 of the system prompt and the Content Delivery Revision Guide.
+8. **Vendor non-disclosure.** 40+ vendor names (LiveKit, LemonSlice, AWS, etc.) must never be disclosed. Redirect scripts provided in §5 of the system prompt.
+9. **Mandatory formulations are fixed text.** 7 compliance formulations are injected by application code, not generated by the LLM — they must be exact.
+10. **Resource files are placeholders.** The content catalog schema (25+ resources) is defined but actual PDFs/videos have not been produced yet. Show "Coming soon" for unavailable resources.
+11. **Components use Tailwind** (matching the existing project convention), not CSS Modules.
