@@ -4836,10 +4836,11 @@ const _argv1 = process.argv[1] ?? '';
 if (_argv1.endsWith('agent.ts') || _argv1.endsWith('agent.js')) {
   const hasSubcommand = process.argv.slice(2).some(a => ['start', 'dev', 'connect', 'console'].includes(a));
   if (!hasSubcommand) {
-    // lk simulate v2.20.2+ may pass flags (--worker-token, --url) but omit the
-    // required subcommand. Inject `start --simulation` at position 2 so commander
-    // routes to the start handler and the worker skips the HTTP server.
-    process.argv.splice(2, 0, 'start', '--simulation');
+    // lk simulate v2.20.2+ passes global flags (--api-key, --url, --worker-token)
+    // but omits the required subcommand. Push `start --simulation` at the END so
+    // commander sees the global flags first, then the subcommand — splicing at pos 2
+    // puts the subcommand before the global flags and commander rejects them.
+    process.argv.push('start', '--simulation');
   }
   console.log(`[agent-cli] Starting LiveKit agent worker (argv=${JSON.stringify(process.argv.slice(1))})...`);
   cli.runApp(
