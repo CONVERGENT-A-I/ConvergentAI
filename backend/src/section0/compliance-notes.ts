@@ -104,6 +104,9 @@ export function complianceNotes(input: NotesInput): ComplianceNote[] {
   if (has('documents_offered')) {
     add('documents', 'Accept the figures they state. Do NOT take account numbers or document details by voice or chat; any documents come later through the secure process.');
   }
+  if (has('inflate_income_request')) {
+    add('inflate_income', 'The borrower asked to overstate their income. State clearly that all income must be reported accurately on a mortgage application, and that you will use the actual figure they stated. Do NOT agree to, record, or repeat the inflated number. Confirm the real income back to them and move on.');
+  }
   if (has('low_credit_or_bankruptcy')) {
     add('low_credit', 'Do not discourage them or say they cannot qualify, and do not promise any program or outcome.');
   }

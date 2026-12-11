@@ -305,6 +305,9 @@ export function section0TaskText(decision: Section0Decision | null, ledger: Fact
       if (decision.which === 'cash_out_vs_equity') {
         return `CURRENT TASK (Section 0):\n${answerFirst}ask ONE question: would they like to keep their current first mortgage and borrow against their equity, or replace it with a new, larger mortgage (a cash-out refinance)?`;
       }
+      if (decision.which === 'inherited_home_plan') {
+        return `CURRENT TASK (Section 0):\n${answerFirst}They inherited a home and are still deciding what to do. Ask warmly what they are leaning toward — keeping it, selling it, or borrowing against the equity — without choosing a product for them. Do NOT give legal or tax advice.`;
+      }
       if (decision.which === 'which_goal_first') {
         const a = GOAL_WORDS[ledger.value<string>('goal.primary') ?? ''] ?? 'their first goal';
         const b = GOAL_WORDS[ledger.value<string>('goal.secondary') ?? ''] ?? 'their second goal';

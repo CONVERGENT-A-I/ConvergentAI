@@ -34,12 +34,14 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
     },
   },
   {
-    keys: ['occupancy'],
+    keys: ['occupancy', 'property.rental_plan'],
     write: (l) => {
       const v = l.value<string>('occupancy');
       const map: Record<string, BorrowerProfile['occupancy']> = { primary: 'primary', second_home: 'secondary', investment: 'investment' };
       const o = v ? map[v] : undefined;
-      return o ? { occupancy: o, occupancy_confirmed: true } : null;
+      if (o) return { occupancy: o, occupancy_confirmed: true };
+      if (l.value<boolean>('property.rental_plan') === true) return { occupancy: 'investment' as const, occupancy_confirmed: true };
+      return null;
     },
   },
   {

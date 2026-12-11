@@ -10,7 +10,7 @@
 import type { GoalClass, Intent } from './fact-schema.js';
 
 export type Track = 'TT-PUR' | 'TT-REF' | 'TT-HEL' | 'TT-HEQ';
-export type ClarifyKind = 'cash_out_vs_equity' | 'heloc_vs_heq' | 'which_goal_first' | 'three_options' | 'intent_rephrase';
+export type ClarifyKind = 'cash_out_vs_equity' | 'heloc_vs_heq' | 'which_goal_first' | 'three_options' | 'intent_rephrase' | 'inherited_home_plan';
 
 export interface Section0State {
   intentAsked: boolean;
@@ -59,6 +59,8 @@ export interface RouterInput {
   paidOff?: boolean | null;
   /** Behind on payments / hardship (compliance flag or stated delinquency). */
   hardship?: boolean;
+  /** situation.inherited_home — the caller inherited a home and may not know what to do with it. */
+  inheritedHome?: boolean;
 }
 
 export interface RouterOutput {
@@ -170,6 +172,11 @@ export function routeSection0(input: RouterInput): RouterOutput {
       case 'equity_unclear':
         return routeEquity(state, input.equityFixed ?? null, answerQuestion);
     }
+  }
+
+  // ── 2b. Inherited home with no clear goal — ask what they want to do with it ──
+  if (!goal && input.inheritedHome && !state.clarifyAsked.includes('inherited_home_plan')) {
+    return clarifyOnce(state, 'inherited_home_plan', answerQuestion);
   }
 
   // ── 3. No usable goal yet ──────────────────────────────────────────────────

@@ -2159,6 +2159,7 @@ export class SessionContextManager {
       paidOff: this.ledger.value<boolean>("equity.paid_off") ?? null,
       hardship:
         (this.ledger.value<number>("situation.delinquent_months") ?? 0) > 0, // behind on payments (a fact); the general hardship flag only adds the compliance note
+      inheritedHome: this.ledger.value<boolean>("situation.inherited_home") === true,
     });
     this.section0State = out.state;
     this.section0Decision = out.decision;

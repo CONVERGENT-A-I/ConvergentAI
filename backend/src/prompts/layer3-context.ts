@@ -512,7 +512,11 @@ export function buildLayer3TurnContext(
         : profile.transaction_type === 'TT-HEL' || profile.transaction_type === 'TT-HEQ'
           ? "Great — accessing your equity is a smart move."
           : "Wonderful — let's explore your home purchase together.";
-      taskLine = `CURRENT TASK:\nCollect occupancy\n\nTransition warmly and ask: "${trans} Are you looking for a primary residence, a second home, or an investment property?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
+      const hasCoBorrower = profile.co_borrower === 'yes' && profile.co_borrower_confirmed;
+      const occupancyQ = hasCoBorrower
+        ? `${trans} Who will be living in the home — and will it be a primary residence, a second home, or an investment property?`
+        : `${trans} Are you looking for a primary residence, a second home, or an investment property?`;
+      taskLine = `CURRENT TASK:\nCollect occupancy\n\nTransition warmly and ask: "${occupancyQ}"\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (pendingField === 'existing_relationship') {
       taskLine = `CURRENT TASK:\nCollect existing_relationship\n\nAsk: "Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (pendingField === 'timeline') {
