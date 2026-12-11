@@ -4846,6 +4846,7 @@ if (_argv1.endsWith('agent.ts') || _argv1.endsWith('agent.js')) {
   cli.runApp(
     new ServerOptions({
       agent: fileURLToPath(import.meta.url),
+      agentName: process.env.LIVEKIT_AGENT_NAME ?? 'ailana',
       initializeProcessTimeout: 60000,
     }),
   );
