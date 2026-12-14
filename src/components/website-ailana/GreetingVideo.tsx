@@ -1,87 +1,102 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect } from "react";
+import { Volume2 } from "lucide-react";
 import { trackAilanaEvent } from "@/lib/website-ailana-analytics";
 
 interface GreetingVideoProps {
   src: string;
-  onEnded: () => void;
   isVisible: boolean;
-  className?: string;
+  onEnded: () => void;
+  onFailed: () => void;
 }
 
-export function GreetingVideo({ src, onEnded, isVisible, className = "" }: GreetingVideoProps) {
+// The intro file is 16:9 with Ailana in portrait between black bars. object-cover in the square
+// card keeps her full height; clipping ~19.5% per side removes the bars so the blurred copy shows,
+// matching the live avatar layout.
+export function GreetingVideo({ src, isVisible, onEnded, onFailed }: GreetingVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [needsInteraction, setNeedsInteraction] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
+  const backdropRef = useRef<HTMLVideoElement>(null);
+  const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !isVisible) return;
+    if (!video) return;
+    let cancelled = false;
 
-    const tryAutoplay = async () => {
+    const start = async () => {
+      backdropRef.current?.play().catch(() => {});
       try {
-        video.muted = true;
+        video.muted = false;
         await video.play();
-        setHasStarted(true);
-        trackAilanaEvent("greeting_started");
       } catch {
-        setNeedsInteraction(true);
+        // Browsers block autoplay with sound until the visitor interacts with the page.
+        try {
+          video.muted = true;
+          await video.play();
+          if (!cancelled) setIsMuted(true);
+        } catch {
+          if (!cancelled) onFailed();
+          return;
+        }
       }
+      trackAilanaEvent("greeting_started", { muted: video.muted });
     };
 
-    tryAutoplay();
-  }, [isVisible]);
+    start();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const handleInteractionPlay = useCallback(() => {
+  const handleUnmute = () => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = false;
-    video.play().then(() => {
-      setHasStarted(true);
-      setNeedsInteraction(false);
-      trackAilanaEvent("greeting_started");
-    }).catch(() => {
-      video.muted = true;
-      video.play().then(() => {
-        setHasStarted(true);
-        setNeedsInteraction(false);
-        trackAilanaEvent("greeting_started");
-      });
-    });
-  }, []);
+    setIsMuted(false);
+  };
 
-  const handleEnded = useCallback(() => {
+  const handleEnded = () => {
+    trackAilanaEvent("greeting_ended");
     onEnded();
-  }, [onEnded]);
+  };
 
   return (
-    <div className={`absolute inset-0 ${className}`}>
+    <div
+      className={`absolute inset-0 transition-opacity duration-700 ${
+        isVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+      }`}
+    >
+      <div className="absolute inset-0 bg-[#0a0f1e]" aria-hidden="true" />
+      <video
+        ref={backdropRef}
+        src={src}
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover scale-[1.7] blur-2xl brightness-75"
+      />
+      <div className="absolute inset-0 bg-black/30" aria-hidden="true" />
       <video
         ref={videoRef}
         src={src}
         playsInline
         preload="auto"
         onEnded={handleEnded}
-        className={`w-full h-full object-cover transition-opacity duration-500 ${
-          isVisible ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        onError={onFailed}
+        className="absolute inset-0 w-full h-full object-cover [clip-path:inset(0_19.5%)]"
       />
 
-      {/* Click-to-play fallback if autoplay is blocked */}
-      {needsInteraction && !hasStarted && (
+      {isMuted && isVisible && (
         <button
           type="button"
-          onClick={handleInteractionPlay}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/60 backdrop-blur-sm cursor-pointer transition-all hover:bg-black/50"
-          aria-label="Play greeting video"
+          onClick={handleUnmute}
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 backdrop-blur-sm text-white text-xs font-semibold cursor-pointer hover:bg-black/75 transition-all"
         >
-          <div className="w-14 h-14 rounded-full bg-brand-blue/90 flex items-center justify-center shadow-lg shadow-brand-blue/30">
-            <svg className="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </div>
-          <span className="text-sm font-medium text-white/90">Click to meet Ailana</span>
+          <Volume2 className="w-4 h-4" />
+          Tap for sound
         </button>
       )}
     </div>

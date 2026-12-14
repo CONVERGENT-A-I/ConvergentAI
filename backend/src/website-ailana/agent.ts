@@ -16,7 +16,8 @@ import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
 import { RoomEvent, TrackKind } from '@livekit/rtc-node';
 import { z } from 'zod';
 import { ailanaConfig } from '../config/ailana-config.js';
-import { buildWebsiteAilanaSystemPrompt, WEBSITE_AILANA_GREETING } from './system-prompt.js';
+import { buildWebsiteAilanaSystemPrompt, WEBSITE_AILANA_INTRO_SCRIPT } from './system-prompt.js';
+import { pronunciationTransform } from './pronunciation.js';
 import { routeKnowledge, classifyVisitor, type VisitorType } from './knowledge-router.js';
 import {
   ContentSuggestionEngine,
@@ -191,6 +192,10 @@ class WebsiteAilanaAgent extends voice.Agent {
     return super.llmNode(chatCtx, toolCtx, modelSettings);
   }
 
+  override async ttsNode(text: ReadableStream<string>, modelSettings: any) {
+    return super.ttsNode(text.pipeThrough(pronunciationTransform()), modelSettings);
+  }
+
   private applyConversationWindow(chatCtx: any): void {
     const items: any[] = chatCtx?.items || [];
 
@@ -288,9 +293,14 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
   const schedulingTool = buildSchedulingTool();
   const contentEngine = new ContentSuggestionEngine();
 
+  // The homepage intro video already greeted the visitor, so she starts with that line in her history
+  const initialChatCtx = llm.ChatContext.empty();
+  initialChatCtx.addMessage({ role: 'assistant', content: WEBSITE_AILANA_INTRO_SCRIPT });
+
   const agent = new WebsiteAilanaAgent({
     vad,
     instructions: systemPrompt,
+    chatCtx: initialChatCtx,
     stt: sessionStt,
     llm: new inference.LLM({ model: 'google/gemma-4-31b-it' }),
     tts: sessionTts,
@@ -447,7 +457,6 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
       const parsed = JSON.parse(str);
       const messageText = parsed.message;
       if (!messageText || typeof messageText !== 'string') return;
-      if (messageText.startsWith('SYSTEM_')) return;
 
       console.log(`[website-ailana]: Typed message received: "${messageText}"`);
       session.generateReply({ userInput: messageText });
@@ -456,8 +465,6 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
     }
   });
 
-  // ── Greeting ───────────────────────────────────────────────────────────────
-  console.log(`[website-ailana]: Delivering greeting...`);
-  await session.say(WEBSITE_AILANA_GREETING, { addToChatCtx: true });
-  console.log(`[website-ailana]: Greeting delivered — session live.`);
+  // No spoken greeting: the homepage intro video is the greeting. She waits for the visitor.
+  console.log(`[website-ailana]: Session live — waiting for the visitor.`);
 }

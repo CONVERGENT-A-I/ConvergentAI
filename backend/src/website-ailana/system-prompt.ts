@@ -245,5 +245,7 @@ For deeper technical security questions, say: "Our solutions engineering team ca
 `.trim();
 }
 
-export const WEBSITE_AILANA_GREETING =
-  "I'm Ailana, an AI assistant for ConvergentAI. This conversation may be recorded for quality purposes. How can I help you today?";
+// What the pre-recorded homepage intro video says. The live agent doesn't speak a greeting;
+// this goes into her chat history so she knows she has already introduced herself.
+export const WEBSITE_AILANA_INTRO_SCRIPT =
+  "Hi there — I'm Ailana, ConvergentAI's AI concierge, built specifically for credit unions and CUSOs. I know the platform inside and out, and I'm here for you around the clock. What can I help you with?";

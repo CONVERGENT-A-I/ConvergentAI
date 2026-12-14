@@ -6,6 +6,7 @@ import { Calendar } from "lucide-react";
 import { LiveBadge } from "./LiveBadge";
 import { AvatarInput } from "./AvatarInput";
 import { LogoLoader } from "./LogoLoader";
+import { GreetingVideo } from "./GreetingVideo";
 import { useWebsiteAilanaSession } from "@/hooks/useWebsiteAilanaSession";
 import { trackAilanaEvent } from "@/lib/website-ailana-analytics";
 
@@ -20,14 +21,17 @@ const SCHEDULE_URL =
   "https://convergentai.neetocal.com/meeting-with-david-patten";
 
 type CardPhase = "loading" | "live";
+type IntroState = "playing" | "ended" | "failed";
 
 export function AvatarCard() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const [phase, setPhase] = useState<CardPhase>("loading");
+  const [introState, setIntroState] = useState<IntroState>("playing");
   const [hasInteracted, setHasInteracted] = useState(false);
 
   const liveVideoRef = useRef<HTMLVideoElement>(null);
+  const backdropVideoRef = useRef<HTMLVideoElement>(null);
   const session = useWebsiteAilanaSession();
 
   // Start LiveKit connection on mount
@@ -41,24 +45,26 @@ export function AvatarCard() {
     if (liveVideoRef.current) {
       session.setAvatarVideoRef(liveVideoRef.current);
     }
+    if (backdropVideoRef.current) {
+      session.setAvatarBackdropRef(backdropVideoRef.current);
+    }
   }, [phase, session]);
 
-  // Go live once the session is ready and video track is attached
+  const introOver = introState !== "playing";
+
+  // Go live once the intro is over and the session is ready with the avatar video attached
   useEffect(() => {
-    if (phase === "loading" && session.status === "ready" && session.hasVideoTrack) {
+    if (phase === "loading" && introOver && session.status === "ready" && session.hasVideoTrack) {
       setPhase("live");
     }
-  }, [phase, session.status, session.hasVideoTrack]);
+  }, [phase, introOver, session.status, session.hasVideoTrack]);
 
   // Fallback: if session is ready but video track never arrives, go live after timeout
   useEffect(() => {
-    if (phase !== "loading" || session.status !== "ready") return;
-    const timer = setTimeout(() => {
-      if (phase === "loading") setPhase("live");
-    }, 8000);
+    if (phase !== "loading" || !introOver || session.status !== "ready") return;
+    const timer = setTimeout(() => setPhase("live"), 8000);
     return () => clearTimeout(timer);
-  }, [phase, session.status]);
-
+  }, [phase, introOver, session.status]);
   // Mark first interaction for consent/recording purposes
   const markInteracted = useCallback(() => {
     if (!hasInteracted) setHasInteracted(true);
@@ -130,12 +136,48 @@ export function AvatarCard() {
             priority
           />
 
-          {/* Logo loader — shows until Ailana's live avatar connects */}
-          {isLoading && !isError && <LogoLoader />}
+          {/* Intro video plays while the live avatar connects, then fades out */}
+          {introState !== "failed" && (
+            <GreetingVideo
+              src="/ailana_intro.mp4"
+              isVisible={isLoading}
+              onEnded={() => setIntroState("ended")}
+              onFailed={() => setIntroState("failed")}
+            />
+          )}
+
+          {/* Intro finished before Ailana is ready: hold the last frame with a quiet status */}
+          {isLoading && introState === "ended" && !isError && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 text-white/80 text-xs font-medium" role="status">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal animate-pulse" />
+              Connecting to Ailana...
+            </div>
+          )}
+
+          {/* Logo loader — only if the intro video can't play */}
+          {isLoading && introState === "failed" && !isError && <LogoLoader />}
 
           {/* Solid background — hides fallback image behind avatar when live */}
           <div
             className={`absolute inset-0 bg-[#0a0f1e] transition-opacity duration-700 ${
+              isLive ? "opacity-100" : "opacity-0"
+            }`}
+            aria-hidden="true"
+          />
+
+          {/* Blurred, zoomed copy of the live video fills the side bars around the portrait avatar */}
+          <video
+            ref={backdropVideoRef}
+            autoPlay
+            playsInline
+            muted
+            aria-hidden="true"
+            className={`absolute inset-0 w-full h-full object-cover scale-125 blur-2xl brightness-75 transition-opacity duration-700 ${
+              isLive ? "opacity-100" : "opacity-0"
+            }`}
+          />
+          <div
+            className={`absolute inset-0 bg-black/30 transition-opacity duration-700 ${
               isLive ? "opacity-100" : "opacity-0"
             }`}
             aria-hidden="true"
@@ -151,8 +193,8 @@ export function AvatarCard() {
             }`}
           />
 
-          {/* Error state */}
-          {isError && !isAutoRetrying && (
+          {/* Error state — never shown over the intro while it plays */}
+          {introOver && isError && !isAutoRetrying && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm z-10 px-6 text-center">
               <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-3">
                 <svg className="w-6 h-6 text-white/70" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -187,7 +229,7 @@ export function AvatarCard() {
           )}
 
           {/* Auto-retry indicator */}
-          {isError && isAutoRetrying && (
+          {introOver && isError && isAutoRetrying && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] z-10">
               <div className="w-8 h-8 border-2 border-brand-blue/30 border-t-brand-blue rounded-full animate-spin" role="status" aria-label="Reconnecting" />
               <p className="mt-3 text-xs text-white/70 font-medium">

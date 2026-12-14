@@ -43,6 +43,7 @@ interface WebsiteAilanaSession {
   toggleSpeaker: () => void;
   sendTextMessage: (text: string) => void;
   setAvatarVideoRef: (el: HTMLVideoElement | null) => void;
+  setAvatarBackdropRef: (el: HTMLVideoElement | null) => void;
 }
 
 const MAX_AUTO_RETRIES = 2;
@@ -69,6 +70,7 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
 
   const roomRef = useRef<Room | null>(null);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
+  const backdropElRef = useRef<HTMLVideoElement | null>(null);
   const audioElsRef = useRef<HTMLAudioElement[]>([]);
   const participantIdRef = useRef<string>(`web_${Math.random().toString(36).slice(2, 9)}`);
   const roomNameRef = useRef<string>(`website-ailana-${Math.random().toString(36).slice(2, 11)}`);
@@ -83,6 +85,10 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
     videoElRef.current = el;
   }, []);
 
+  const setAvatarBackdropRef = useCallback((el: HTMLVideoElement | null) => {
+    backdropElRef.current = el;
+  }, []);
+
   const attachTrack = useCallback((publication: RemoteTrackPublication) => {
     const track = publication.track;
     if (!track) return;
@@ -92,6 +98,9 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
       if (videoEl) {
         track.attach(videoEl);
         setHasVideoTrack(true);
+      }
+      if (backdropElRef.current) {
+        track.attach(backdropElRef.current);
       }
     }
 
@@ -337,5 +346,6 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
     toggleSpeaker,
     sendTextMessage,
     setAvatarVideoRef,
+    setAvatarBackdropRef,
   };
 }
