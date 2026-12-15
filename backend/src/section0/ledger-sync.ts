@@ -146,7 +146,8 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
       const map: Record<string, BorrowerProfile['rent_own']> = { rent: 'rent', own: 'own', own_selling: 'own_selling', own_keeping: 'own' };
       const r = v ? map[v] : undefined;
       if (!r) return null;
-      return r === 'own_selling'
+      // Selling or keeping was already said — never ask "sell or keep?" again.
+      return r === 'own_selling' || v === 'own_keeping'
         ? { rent_own: r, rent_own_confirmed: true, rent_own_sell_intent_confirmed: true }
         : { rent_own: r, rent_own_confirmed: true };
     },
@@ -171,13 +172,15 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
   },
   {
     keys: ['location.area'],
-    write: (l) => {
+    write: (l, profile) => {
       const v = l.value<{ zip?: string; city?: string; state?: string; area?: string }>('location.area');
       if (!v) return null;
-      // Only write zip_code when we have an actual numeric ZIP — a city+state label
-      // must not overwrite an auto-detected numeric ZIP stored at session start.
       if (v.zip) return { zip_code: String(v.zip) };
-      return null;
+      // A named place ("near UTC", "East Ridge") counts as the area so it is not asked again,
+      // but never overwrites a ZIP already on the profile; a state still being checked waits.
+      if (profile.zip_code || l.get('location.area')?.status === 'needs_clarification') return null;
+      const label = v.city ? (v.state ? `${v.city}, ${v.state}` : v.city) : v.area;
+      return label ? { zip_code: String(label) } : null;
     },
   },
   {

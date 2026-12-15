@@ -263,6 +263,7 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   await turn(cm, ex({ goal: 'purchase', facts: [{ key: 'housing.retained_home', value: { plan: 'rent' }, raw: '' }] }));
   const prof = cm.getProfile() as any;
   for (const k of ['borrower_name', 'occupancy', 'existing_relationship', 'timeline', 'co_borrower', 'gross_annual_income', 'monthly_debt', 'credit_range', 'down_payment', 'rent_own', 'realtor_status', 'target_price', 'property_type', 'military_rural', 'job_tenure_type']) prof[`${k}_confirmed`] = true;
+  prof.zip_code = '37421';
   cm.setActiveStage('2');
   quietly(() => cm.advanceWorkflow());
   assert(cm.getPendingField() === 'section0_followup', 'follow-up pending');
