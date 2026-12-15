@@ -484,7 +484,7 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   const cm = newManager();
   await turn(cm, ex({ goal: 'unclear', facts: [{ key: 'situation.inherited_home', value: true, raw: '' }] }));
   const ctx = cm.getDynamicContext();
-  assert(/tied to what they told you/.test(ctx) && !/ask exactly: "Great\. What brings you here today/.test(ctx), '#19: asks what they want to do with what they described');
+  assert(/keeping it, selling it, or borrowing against the equity/.test(ctx) && /without choosing a product/.test(ctx) && !/ask exactly: "Great\. What brings you here today/.test(ctx), '#19: asks what they want to do with the inherited home before choosing a product');
 }
 
 {
