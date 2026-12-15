@@ -50,9 +50,13 @@ const MAX_AUTO_RETRIES = 2;
 const RETRY_DELAYS = [2000, 5000, 10000];
 
 function getBackendUrl() {
-  // Website Ailana always uses the Next.js proxy route (same origin)
-  // to avoid port-mismatch issues. The proxy forwards to Express.
-  return "";
+  // Same as CTA Ailana: call the backend directly. On AWS the frontend and backend run in
+  // separate containers, so the same-origin proxy (which forwards to localhost:3001) can't reach it.
+  // With no backend URL configured, fall back to the same-origin proxy route.
+  return (
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    (process.env.NODE_ENV === "development" ? "http://localhost:3001" : "")
+  );
 }
 
 const LK_CHAT_TOPIC = "lk-chat";
