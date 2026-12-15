@@ -345,7 +345,7 @@ ${answerFirst}Do NOT ask discovery questions (no intent, co-borrower, occupancy,
       return 'CURRENT TASK (Section 0):\nThe borrower asked for a loan officer. Confirm briefly that you are connecting them.';
     case 'set_track':
       if (decision.answerQuestion) {
-        return `CURRENT TASK (Section 0 — route confirmed):\nFirst, in one or two sentences and without promising any specific program, rate, or approval, briefly acknowledge their question (e.g. if they asked about first-time buyer help or down payment programs, note that options vary by area and loan type and that a loan officer will confirm what applies). Then ask the first missing field.`;
+        return `CURRENT TASK (Section 0 — route confirmed):\nFirst, in one or two sentences, answer their question or concern in general terms — never say yes or no on eligibility and never promise any program, rate, or approval (e.g. if they asked about first-time buyer help or down payment programs, note that options vary by area and loan type and that a loan officer will confirm what applies). Then ask the first missing field.`;
       }
       return '';
   }

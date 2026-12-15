@@ -98,6 +98,7 @@ INTENT (exactly one): ${INTENTS.join(' | ')}.
 - asks_about_human_later = asks whether a person can help later, without asking for one now. requests_callback = wants a call back / appointment.
 - cancels_transfer = takes back a request for a person. declines_to_answer = refuses or doesn't know. concern_or_worry = expresses worry.
 - off_topic = not about home financing. asks_if_human = asks whether you are a person or AI. ends_conversation = they are wrapping up (done for now, thanks, goodbye).
+- A message that shares information AND asks something or voices a worry = asks_question or concern_or_worry, never states_goal_or_facts (the facts are still extracted). The human-help intents above still come first.
 
 COMPLIANCE FLAGS (any that apply): ${COMPLIANCE_FLAGS.join(' | ')}.
 - approval_guarantee_or_preapproval_letter = they mention a pre-approval, approval, letter or offer they received (from anyone), or ask for a guarantee. Also set situation.preapproval_letter = true.
