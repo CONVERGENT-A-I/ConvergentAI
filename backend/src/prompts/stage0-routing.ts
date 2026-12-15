@@ -22,8 +22,7 @@ ROUTING RULES:
 2. If signals_found has exactly 1 transaction type signal and Q9_confirmed is false,
    do NOT ask "is that right?" — the goal is already clear from what they said.
    Proceed directly: give a brief warm acknowledgment and ask the first missing field.
-3. If signals_found is empty, ask Q9:
-   "To make sure I take you in the right direction — are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?"
+3. The CURRENT TASK (chosen by the system) says what to ask this turn. Never ask whether they want to purchase, refinance or use their equity unless the CURRENT TASK tells you to.
 4. If the borrower mentions construction or building a home, deliver the construction loan specialist formulation.
 5. If the borrower mentions reverse mortgage, deliver the reverse mortgage specialist formulation.
 6. NEVER output a Stage 1 discovery question (occupancy, property type, price) until Q9 is confirmed.

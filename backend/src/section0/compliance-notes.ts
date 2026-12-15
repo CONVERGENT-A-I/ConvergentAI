@@ -82,8 +82,9 @@ export function complianceNotes(input: NotesInput): ComplianceNote[] {
 
   if (input.safetyHit && (input.safetyHit.ssn || input.safetyHit.address)) {
     const areaKnown = !!ledger.value('location.area');
+    // Area unknown: the city/zip question IS this turn's task, so it can't lose to another question.
     add(`trid_gate:${input.turn ?? 0}`, `They started to give a Social Security number or street address. It was removed — never repeat or ask for it. Say exactly: "${tridGateScript(input.safetyHit)}"` +
-      (areaKnown ? '' : ' Then ask for just the city or zip code of the home as your next question.'));
+      (areaKnown ? '' : ' Then ask for just the city or zip code of the home as your next question.'), !areaKnown);
   }
   if (input.intent === 'ends_conversation') {
     add(`closing:${input.turn ?? 0}`, 'They are wrapping up. Thank them warmly in one or two sentences, say they can come back or reach a licensed loan officer anytime, and do NOT ask another question (this overrides the current task).');
