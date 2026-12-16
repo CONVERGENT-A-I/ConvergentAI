@@ -344,6 +344,9 @@ ${answerFirst}Do NOT ask discovery questions (no intent, co-borrower, occupancy,
     case 'transfer':
       return 'CURRENT TASK (Section 0):\nThe borrower asked for a loan officer. Confirm briefly that you are connecting them.';
     case 'set_track':
+      if (decision.humanLater) {
+        return 'CURRENT TASK (Section 0 — route confirmed):\nFirst, in one sentence, say they can talk with a licensed loan officer whenever they like — now or later. Do NOT start a transfer or book anything. Then ask the first missing field.';
+      }
       if (decision.answerQuestion) {
         return `CURRENT TASK (Section 0 — route confirmed):\nFirst, in one or two sentences, answer their question or concern in general terms — never say yes or no on eligibility and never promise any program, rate, or approval (e.g. if they asked about first-time buyer help or down payment programs, note that options vary by area and loan type and that a loan officer will confirm what applies). Then ask the first missing field.`;
       }

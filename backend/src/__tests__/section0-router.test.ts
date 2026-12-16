@@ -109,6 +109,12 @@ assert(route(null, 'off_topic').decision.kind === 'off_topic', 'weather → one-
 assert(route('purchase', 'requests_transfer_now').decision.kind === 'transfer', 'transfer request wins even with a goal (T1/T2)');
 assert(route(null, 'asks_about_human_later').decision.kind === 'explain_human_later', '"talk to someone later?" → explain, no transfer (T4)');
 {
+  const h = route('purchase', 'asks_about_human_later');
+  assert(h.decision.kind === 'set_track' && h.decision.track === 'TT-PUR' && (h.decision as any).humanLater === true && h.state.trackSet, '"buy a home… talk to someone later?" → purchase track set AND loan officer explained (T4)', h.decision);
+  const hc = route('cash_out_unclear', 'asks_about_human_later');
+  assert(hc.decision.kind === 'explain_human_later', 'goal still needs a clarifying question → explain only, ask next turn', hc.decision);
+}
+{
   const t = route(null, 'requests_transfer_now');
   const c = routeSection0({ goal: null, intent: 'cancels_transfer', state: t.state });
   assert(c.decision.kind === 'resume' && !c.state.transferPending, 'cancel before transfer → resume (T5)');

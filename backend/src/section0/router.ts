@@ -28,7 +28,7 @@ export function initialSection0State(): Section0State {
 }
 
 export type Section0Decision =
-  | { kind: 'set_track'; track: Track; refinanceType?: 'cash_out' | 'rate_term'; answerQuestion: boolean }
+  | { kind: 'set_track'; track: Track; refinanceType?: 'cash_out' | 'rate_term'; answerQuestion: boolean; humanLater?: boolean }
   | { kind: 'clarify'; which: ClarifyKind; answerQuestion: boolean }
   | { kind: 'ask_intent'; answerQuestion: boolean }
   | { kind: 'offer_general_or_lo'; answerQuestion: boolean }
@@ -123,6 +123,9 @@ export function routeSection0(input: RouterInput): RouterOutput {
     return { decision: { kind: 'holdout_followup', answerQuestion }, state };
   }
   if (intent === 'asks_about_human_later') {
+    // A goal stated in the same message still starts its track (otherwise the goal gets asked again).
+    const routed = routeSection0({ ...input, intent: 'states_goal_or_facts', state });
+    if (routed.decision.kind === 'set_track') return { decision: { ...routed.decision, humanLater: true }, state: routed.state };
     return { decision: { kind: 'explain_human_later' }, state };
   }
 
