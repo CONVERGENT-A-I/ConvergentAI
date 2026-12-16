@@ -36,6 +36,21 @@ const ids = (n: Array<{ id: string }>) => n.map((x) => x.id);
   assert(complianceNotes({ ...base, flags: ['protected_class_topic'], ledger: empty(), shown: ['protected_class'] }).length === 0, 'a note already shown is never repeated');
 }
 
+// Pricing (#10, #20) and inflated income (#24)
+{
+  for (const flag of ['rate_or_payment_request', 'competitor_rate_mentioned'] as const) {
+    const n = complianceNotes({ ...base, flags: [flag], ledger: empty() });
+    assert(n.length === 1 && n[0]!.id === 'pricing', `${flag} → pricing note`, ids(n));
+    assert(/Do NOT quote, estimate, compare/.test(n[0]!.text) && /offer to connect them with one/.test(n[0]!.text), `${flag}: no quote or comparison, loan officer offered`);
+    assert(!n[0]!.takesTurn && /Do not start a transfer unless they ask/.test(n[0]!.text), `${flag}: intake continues, no transfer without consent`);
+  }
+  const both = complianceNotes({ ...base, flags: ['rate_or_payment_request', 'competitor_rate_mentioned'], ledger: empty() });
+  assert(ids(both).filter((i) => i === 'pricing').length === 1, 'both pricing flags → one note');
+  assert(complianceNotes({ ...base, flags: ['rate_or_payment_request'], ledger: empty(), shown: ['pricing'] }).length === 0, 'pricing note given once per session');
+  const inflate = complianceNotes({ ...base, flags: ['inflate_income_request'], ledger: empty() });
+  assert(inflate.length === 1 && /reported accurately/.test(inflate[0]!.text) && /Do NOT agree to, record, or repeat the inflated number/.test(inflate[0]!.text), 'inflate_income_request → accurate-income note');
+}
+
 // Fact-driven notes
 {
   const l = empty();

@@ -96,6 +96,9 @@ export function complianceNotes(input: NotesInput): ComplianceNote[] {
   if (has('approval_guarantee_or_preapproval_letter') || ledger.value('situation.preapproval_letter') === true) {
     add('preapproval', 'Do NOT confirm or imply any pre-approval, approval or amount you did not issue, and say you cannot verify a letter you did not send. Ask what the letter or offer is about.', true);
   }
+  if (has('rate_or_payment_request') || has('competitor_rate_mentioned')) {
+    add('pricing', "They asked about a rate or payment, or mentioned another lender's offer. Do NOT quote, estimate, compare or comment on any rate, payment or other lender's offer. Say a licensed loan officer handles pricing and offer to connect them with one now or whenever they like, then continue with the current task. Do not start a transfer unless they ask for one.");
+  }
   if (has('protected_class_topic')) {
     add('protected_class', 'Explain that loan programs are never based on race, ethnicity, national origin, religion, sex, age, marital or familial status, and do not ask about or repeat any of these. You may mention programs that depend on things like first-time-buyer status, income or location.');
   }
