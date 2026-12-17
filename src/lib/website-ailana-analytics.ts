@@ -6,6 +6,7 @@ export type AilanaEvent =
   | "session_error"
   | "message_sent"
   | "mic_toggled"
+  | "mic_failed"
   | "speaker_toggled"
   | "modal_opened"
   | "modal_closed"

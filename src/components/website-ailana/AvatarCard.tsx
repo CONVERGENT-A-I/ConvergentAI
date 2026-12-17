@@ -23,11 +23,16 @@ const SCHEDULE_URL =
 type CardPhase = "loading" | "live";
 type IntroState = "playing" | "ended" | "failed";
 
+// Live Ailana dissolves in over the intro's last frame; the intro is removed once she fully covers it.
+const LIVE_DISSOLVE_MS = 1000;
+
 export function AvatarCard() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const [phase, setPhase] = useState<CardPhase>("loading");
   const [introState, setIntroState] = useState<IntroState>("playing");
+  const [introCovered, setIntroCovered] = useState(false);
+  const [liveFrameReady, setLiveFrameReady] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
 
   const liveVideoRef = useRef<HTMLVideoElement>(null);
@@ -52,12 +57,25 @@ export function AvatarCard() {
 
   const introOver = introState !== "playing";
 
-  // Go live once the intro is over and the session is ready with the avatar video attached
+  // Go live once the intro is over and live Ailana's video has drawn its first frame
   useEffect(() => {
-    if (phase === "loading" && introOver && session.status === "ready" && session.hasVideoTrack) {
+    if (
+      phase === "loading" &&
+      introOver &&
+      session.status === "ready" &&
+      session.hasVideoTrack &&
+      liveFrameReady
+    ) {
       setPhase("live");
     }
-  }, [phase, introOver, session.status, session.hasVideoTrack]);
+  }, [phase, introOver, session.status, session.hasVideoTrack, liveFrameReady]);
+
+  // Keep the intro's last frame underneath until live Ailana has fully dissolved in over it
+  useEffect(() => {
+    if (phase !== "live") return;
+    const timer = setTimeout(() => setIntroCovered(true), LIVE_DISSOLVE_MS + 100);
+    return () => clearTimeout(timer);
+  }, [phase]);
 
   // Fallback: if session is ready but video track never arrives, go live after timeout
   useEffect(() => {
@@ -127,20 +145,20 @@ export function AvatarCard() {
               : ""
           } transition-shadow duration-300`}
         >
-          {/* Static fallback image (always rendered, behind everything) */}
-          <Image
+          {/* Static fallback image — only if the intro video can't play */}
+          {introState === "failed" && !isLive && <Image
             src="/friendly_ai_avatar_v2.png"
             alt="Ailana — ConvergentAI AI Concierge"
             fill
             className="object-cover object-top"
-            priority
-          />
+          />}
 
-          {/* Intro video plays while the live avatar connects, then fades out */}
+          {/* Intro video plays while the live avatar connects; its last frame stays put until
+              live Ailana has dissolved in over it, so nothing behind it ever shows through */}
           {introState !== "failed" && (
             <GreetingVideo
               src="/ailana_intro.mp4"
-              isVisible={isLoading}
+              isVisible={!introCovered}
               onEnded={() => setIntroState("ended")}
               onFailed={() => setIntroState("failed")}
             />
@@ -157,9 +175,9 @@ export function AvatarCard() {
           {/* Logo loader — only if the intro video can't play */}
           {isLoading && introState === "failed" && !isError && <LogoLoader />}
 
-          {/* Solid background — hides fallback image behind avatar when live */}
+          {/* Solid background behind the live avatar */}
           <div
-            className={`absolute inset-0 bg-[#0a0f1e] transition-opacity duration-700 ${
+            className={`absolute inset-0 bg-[#0a0f1e] transition-opacity duration-1000 ease-in-out ${
               isLive ? "opacity-100" : "opacity-0"
             }`}
             aria-hidden="true"
@@ -172,24 +190,29 @@ export function AvatarCard() {
             playsInline
             muted
             aria-hidden="true"
-            className={`absolute inset-0 w-full h-full object-cover scale-125 blur-2xl brightness-75 transition-opacity duration-700 ${
+            className={`absolute inset-0 w-full h-full object-cover scale-125 blur-2xl brightness-75 transition-opacity duration-1000 ease-in-out ${
               isLive ? "opacity-100" : "opacity-0"
             }`}
           />
           <div
-            className={`absolute inset-0 bg-black/30 transition-opacity duration-700 ${
+            className={`absolute inset-0 bg-black/30 transition-opacity duration-1000 ease-in-out ${
               isLive ? "opacity-100" : "opacity-0"
             }`}
             aria-hidden="true"
           />
 
-          {/* Live video element — object-contain matches CTA LemonSlice rendering */}
+          {/* Live video — dissolves in from soft-focus over the intro's last frame, so her face
+              blends from the recording into the live avatar */}
           <video
             ref={liveVideoRef}
             autoPlay
             playsInline
-            className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ${
-              isLive ? "opacity-100" : "opacity-0"
+            onLoadedData={() => setLiveFrameReady(true)}
+            onPlaying={() => setLiveFrameReady(true)}
+            className={`absolute inset-0 w-full h-full object-contain transition-[opacity,filter,transform] duration-1000 ease-in-out ${
+              isLive
+                ? "opacity-100 [filter:blur(0px)] [transform:scale(1)]"
+                : "opacity-0 [filter:blur(8px)] [transform:scale(1.03)]"
             }`}
           />
 
@@ -258,6 +281,8 @@ export function AvatarCard() {
             onExpand={handleExpandOpen}
             onResources={handleResourcesOpen}
             isMicActive={session.isMicEnabled}
+            micReady={isLive && session.status === "ready"}
+            micError={session.micError}
             isSpeakerMuted={session.isSpeakerMuted}
             resourceCount={session.panelResources.length}
             disabled={isError && !isAutoRetrying}

@@ -16,6 +16,9 @@ import {
 
 export type SessionStatus = "idle" | "connecting" | "waiting-for-agent" | "ready" | "error";
 
+/** Why the mic couldn't turn on: the visitor blocked it, or there's no usable mic. */
+export type MicError = "denied" | "unavailable";
+
 export interface PanelResource {
   id: string;
   title: string;
@@ -31,6 +34,7 @@ interface WebsiteAilanaSession {
   error: string | null;
   retryCount: number;
   isMicEnabled: boolean;
+  micError: MicError | null;
   isSpeakerMuted: boolean;
   captionText: string;
   isSpeaking: boolean;
@@ -66,6 +70,7 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [isMicEnabled, setIsMicEnabled] = useState(false);
+  const [micError, setMicError] = useState<MicError | null>(null);
   const [isSpeakerMuted, setIsSpeakerMuted] = useState(false);
   const [captionText, setCaptionText] = useState("");
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -282,9 +287,15 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
         autoGainControl: true,
       });
       setIsMicEnabled(enabling);
+      setMicError(null);
       trackAilanaEvent("mic_toggled", { enabled: enabling });
     } catch (e) {
       console.warn("[WebsiteAilana] Failed to toggle microphone:", e);
+      const name = e instanceof Error ? e.name : "";
+      const reason: MicError =
+        name === "NotAllowedError" || name === "SecurityError" ? "denied" : "unavailable";
+      setMicError(reason);
+      trackAilanaEvent("mic_failed", { reason });
     }
   }, [isMicEnabled]);
 
@@ -338,6 +349,7 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
     error,
     retryCount,
     isMicEnabled,
+    micError,
     isSpeakerMuted,
     captionText,
     isSpeaking,

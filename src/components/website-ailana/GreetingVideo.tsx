@@ -11,9 +11,8 @@ interface GreetingVideoProps {
   onFailed: () => void;
 }
 
-// The intro file is 16:9 with Ailana in portrait between black bars. object-cover in the square
-// card keeps her full height; clipping ~19.5% per side removes the bars so the blurred copy shows,
-// matching the live avatar layout.
+// The intro file is portrait (9:16). object-contain shows all of it at full card height on every
+// screen size, and a blurred copy fills the sides, matching how the live avatar is shown.
 export function GreetingVideo({ src, isVisible, onEnded, onFailed }: GreetingVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const backdropRef = useRef<HTMLVideoElement>(null);
@@ -58,6 +57,7 @@ export function GreetingVideo({ src, isVisible, onEnded, onFailed }: GreetingVid
   };
 
   const handleEnded = () => {
+    setIsMuted(false); // nothing left to unmute — hide the "Tap for sound" button
     trackAilanaEvent("greeting_ended");
     onEnded();
   };
@@ -76,7 +76,7 @@ export function GreetingVideo({ src, isVisible, onEnded, onFailed }: GreetingVid
         playsInline
         preload="auto"
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover scale-[1.7] blur-2xl brightness-75"
+        className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl brightness-75"
       />
       <div className="absolute inset-0 bg-black/30" aria-hidden="true" />
       <video
@@ -86,7 +86,7 @@ export function GreetingVideo({ src, isVisible, onEnded, onFailed }: GreetingVid
         preload="auto"
         onEnded={handleEnded}
         onError={onFailed}
-        className="absolute inset-0 w-full h-full object-cover [clip-path:inset(0_19.5%)]"
+        className="absolute inset-0 w-full h-full object-contain"
       />
 
       {isMuted && isVisible && (
