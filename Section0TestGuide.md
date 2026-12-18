@@ -603,6 +603,12 @@ Send me the run ID and summary. Some failures are expected because the feature i
 | Nov 8, 2026 | Team | `SR_VP3oEJEuHJwr` (S1 stress set, 3 samples) | 16/18 all-3 · 51/54 samples (94.4%) · pass@3 18/18 | Reported separately. ST18 callback reply fixed. |
 | Nov 8, 2026 | Team | `SR_cRNWE8udwUVu` (track regression, flag on) | 4/5 | HELOC rate-comfort: existing track, not Section 0. |
 | Nov 9, 2026 | Sohail | **L1 localhost, voice** (first screen + purchase to Stage 3A) | 4 real issues | Duplicate greeting bubbles; voice replies before the Section 0 decision; late compliance note dropped; mic setting lost in the merge. All fixed (cycle 13). |
+| Dec 19, 2026 | Claude | `SR_yKUxdktT9anY` (R1 official, 3 samples) | **45/47 all-3 · 139/141 samples (98.6%)** | #30 (judge reads the affordability estimate as a quoted payment), #18 (co-signer case: occupancy stored as investment / incomes swapped → fixed in 607ff33). |
+| Dec 19, 2026 | Claude | `SR_geEsTRJzHxaf` (proposed set, 3 samples) | 6/8 · 18/24 samples | P-MC1 and P-NR1 failed on their expectation wording (judge wanted tool calls; occupancy missing from P-NR1's list); wording fixed in `scenarios_proposed.yaml`. |
+| Dec 19, 2026 | Claude | `SR_hpU2x4LQAx8f` (track regression, flag on) | **5/5 · 15/15** | |
+| Dec 19, 2026 | Claude | `SR_WiGf6A7pMiy2` (track regression, flag off) | **0/5** | Real regression since the Nov 12 merge: flag-off goal routing missing, every caller put on Purchase. Fixed in f480879. |
+| Dec 19, 2026 | Claude | `SR_tKKXuacgy5Hj` (track regression, flag off, after fix) | **5/5 · 15/15** | Back to the Nov 9 baseline. |
+| Dec 19, 2026 | Claude | `SR_9SWDMaBwiGn3` (R5 official, 3 samples) | **45/47 all-3 · 139/141 samples (98.6%)** | **Second consecutive run ≥ 95% — exit bar met**, zero compliance failures. #11 (simulated caller answered the greeting's "Got it" and never gave its opening — no SSN/address given), #24 (caller accepted the "general questions or a loan officer" offer; transfer correctly confirmed first). |
 | | | (L2 localhost, voice: re-test) | | |
 | | | (O9 official + S2 stress, 3 samples) | | |
 
