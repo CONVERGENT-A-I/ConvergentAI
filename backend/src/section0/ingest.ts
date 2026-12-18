@@ -37,6 +37,8 @@ const PLAIN_NUMBER_KEYS = new Set<FactKey>([
 ]);
 
 /** Choice-type facts the model may mark as ambiguous. Numbers are never "uncertain" — code checks them. */
+const OCCUPANCY_VALUES = ['primary', 'second_home', 'investment'];
+
 const CHOICE_KEYS = new Set<FactKey>(['occupancy', 'property.type', 'housing.current', 'employment.type', 'co_borrower.role', 'refi.loan_type']);
 
 const BOOL_KEYS = new Set<FactKey>([
@@ -104,6 +106,9 @@ const LIST_KEYS = new Set<FactKey>(['credit.events', 'debt.items', 'funds.source
 function normalizeFact(f: ExtractedFact, ledger: FactLedger, batchPrice: number | null): { value: unknown; clarify?: Clarify | string } | null {
   const { key } = f;
   const value = LIST_KEYS.has(key) && f.value !== null && typeof f.value === 'object' && !Array.isArray(f.value) ? [f.value] : f.value;
+
+  // Occupancy outside its three choices (e.g. "unclear") is not a fact — drop it so the question is asked normally.
+  if (key === 'occupancy' && !OCCUPANCY_VALUES.includes(String(value))) return null;
 
   if (key === 'income.borrower' || key === 'income.co_borrower') {
     const existing = ledger.get(key)?.value as IncomeComponent[] | undefined;
