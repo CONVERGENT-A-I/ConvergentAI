@@ -634,9 +634,21 @@ class AilanaVoiceAgent extends voice.Agent {
         }
       }
 
-      // 1e. Single-Signal: fall through to LLM — the router will confirm via setSection0Track
-      // (which sets Q9_confirmed=true), so the LLM will use Stage 1 context directly.
-      // Removed the echo-confirmation verbatim stream that was wasting a user turn.
+      // 1e. Single-Signal. Flag on: fall through to the LLM — the router confirms via
+      // setSection0Track (which sets Q9_confirmed=true), so no echo turn is needed.
+      // Flag off (demo build): keep the echo confirmation; the borrower's "yes" is what
+      // evaluateQ9Routing turns into Q9_confirmed.
+      if (!ailanaConfig.section0Enabled && signals.length === 1 && ttSignals.length === 1 && !signals.includes('TT-CON') && !signals.includes('TT-HECM')) {
+        const sig = ttSignals[0];
+        const goalStr = sig === 'TT-REF'
+          ? 'refinance your mortgage'
+          : (sig === 'TT-HEL' || sig === 'TT-HEQ' || sig === 'TT-HEL-AMBIG')
+            ? 'access your home equity'
+            : 'purchase a home';
+        const script = `That is such an exciting milestone. It sounds like you're looking to ${goalStr} — is that right?`;
+        console.log(`[agent-hook]: Delivering deterministic Section 0 single-signal confirmation via ReadableStream!`);
+        return createVerbatimStream(script) as any;
+      }
 
       // 1f. 0 Signals (Standard Q9 open routing or Fallback routing)
       if (signals.length === 0) {

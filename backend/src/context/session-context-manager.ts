@@ -1997,7 +1997,77 @@ export class SessionContextManager {
       return;
     }
 
+    // Flag off: the demo build's opening routing (signals, TRID gate, Q9 / Q9-MULTI /
+    // mixed intent / holdouts). Restored after the Nov 12 merge (e35c9d3) dropped it
+    // while keeping the "Stage 1 extraction needs Q9_confirmed" gate, so the goal
+    // could never be captured and every caller fell into the purchase questions.
+    if (await this.runFlagOffOpeningRouting(trimmed, preRedactionText, _perfOnUserTurnStart)) return;
+
     await this.runStageTurn(trimmed, _perfOnUserTurnStart);
+  }
+
+  /** Flag-off opening routing (Layer 0). Returns true when this turn is fully handled. */
+  private async runFlagOffOpeningRouting(
+    trimmed: string,
+    preRedactionText: string,
+    _perfOnUserTurnStart: number,
+  ): Promise<boolean> {
+    if (this.profile.holdout_routed && this.activeStage === "5") {
+      console.log("[section0]: 🚧 Holdout handoff complete in Stage 5 — saving turn.");
+      await this.saveConversationTurn("user", trimmed);
+      await this.syncToDatabase();
+      return true;
+    }
+
+    // First user turn in Stage 1: pure-regex signal scan + TRID gate + Q9-MULTI / mixed / holdout.
+    if (this.activeStage === "1" && this.turnCount === 1 && !this.profile.Q9_confirmed) {
+      const _tSection0 = performance.now();
+      this.extractOpeningSignals(preRedactionText, trimmed);
+      this.applyTridGate();
+
+      const holdout = getHoldoutFormulation(this.profile.signals_found || []);
+      if (holdout && !this.profile.holdout_routed) {
+        this.applyHoldoutRouting();
+        console.log(`[section0]: 🚧 Holdout signal ${holdout.signal} detected on opening turn — routed to MLO. Stage 1 blocked.`);
+      } else {
+        const ttSignals = (this.profile.signals_found || []).filter((s) => s.startsWith("TT-"));
+        if (ttSignals.length >= 2) {
+          console.log(`[section0]: 🔀 Mixed intent detected on opening turn: [${ttSignals.join(", ")}]. Awaiting borrower choice.`);
+        } else {
+          if ((this.profile.signals_found?.length ?? 0) >= 2 && !this.profile.Q9_MULTI_delivered) {
+            this.evaluateQ9Multi();
+          }
+          if (this.profile.signals_found?.includes("TT-HEL-AMBIG") && !this.profile.equity_disambig_delivered) {
+            this.profile.equity_disambig_delivered = true;
+            console.log("[section0]: ⚖️ Equity disambiguation delivered on opening turn (signals_found includes TT-HEL-AMBIG).");
+          }
+        }
+      }
+      console.log(`[perf] context-manager Section 0 extraction + TRID gate + Q9-MULTI/mixed/holdout: ${(performance.now() - _tSection0).toFixed(1)}ms`);
+      if (this.profile.holdout_routed || !this.profile.Q9_confirmed) {
+        await this.saveConversationTurn("user", trimmed);
+        await this.syncToDatabase();
+        return true;
+      }
+      return false;
+    }
+
+    // Turn 2+ in Stage 1 before the goal is confirmed: resolve Q9 / disambiguation / mixed / holdout.
+    if (this.activeStage === "1" && !this.profile.Q9_confirmed) {
+      if (this.profile.holdout_routed) {
+        console.log("[section0]: 🚧 Holdout active — maintaining Stage 1 block. Extracting holdout contact info.");
+        extractHoldoutContactInfo(trimmed, this.profile);
+      } else {
+        this.evaluateQ9Routing(trimmed);
+        if (this.profile.holdout_routed) {
+          console.log(`[perf] context-manager onUserTurn TOTAL (holdout routed on turn 2+): ${(performance.now() - _perfOnUserTurnStart).toFixed(1)}ms`);
+        }
+      }
+      await this.saveConversationTurn("user", trimmed);
+      await this.syncToDatabase();
+      return true;
+    }
+    return false;
   }
 
   /** The existing per-stage turn logic (unchanged). */
