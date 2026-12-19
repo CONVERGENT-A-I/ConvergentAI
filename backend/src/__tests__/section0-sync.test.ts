@@ -171,6 +171,13 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }, { type: 'salary', amount: 75000, frequency: 'yearly' }], raw: 'actually 75,000, not 70' }] }), L3, 2, '1');
   const inc3 = L3.value<any[]>('income.borrower')!;
   assert(inc3.length === 1 && inc3[0].annual === 75000, 'P-MC1: when extractor emits old+new salary in one turn, last value wins (no double-counting)');
+
+  // corrected value arrives WITHOUT a type tag → inherits type from the single prior item
+  const L4 = new FactLedger({ log: () => {} });
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }], raw: '70,000' }] }), L4, 1, '0');
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }, { amount: 75000, frequency: 'yearly' }], raw: 'actually 75,000, not 70' }] }), L4, 2, '1');
+  const inc4 = L4.value<any[]>('income.borrower')!;
+  assert(inc4.length === 1 && inc4[0].annual === 75000, 'P-MC1: corrected item without type tag inherits salary from the in-progress list (no double-counting)');
 }
 
 // ── 6. Declined → never asked again ──

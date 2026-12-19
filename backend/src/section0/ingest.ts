@@ -78,7 +78,13 @@ function normalizeIncomeList(value: unknown, existing: IncomeComponent[] | undef
     const waiting = existing?.find((c) => c.annual === null || c.annual === undefined);
     // A detail with no amount (whatever label the model gave it) can only complete the waiting income.
     const detailOnly = it.amount === undefined || it.amount === null;
-    const type = ((detailOnly && waiting) ? waiting.type : typeof it.type === 'string' ? it.type : 'other') as IncomeType;
+    // When no type tag is given, inherit from: (1) the single income built so far this turn,
+    // (2) the single income already in the ledger — covers "actually 75k, not 70k" where the
+    // corrected value arrives without a type and would otherwise default to 'other'.
+    const contextIncome = (!detailOnly && typeof it.type !== 'string')
+      ? (list.length === 1 ? list[0] : existing?.length === 1 ? existing[0] : undefined)
+      : undefined;
+    const type = ((detailOnly && waiting) ? waiting.type : contextIncome ? contextIncome.type : typeof it.type === 'string' ? it.type : 'other') as IncomeType;
     // "about 36 hours" answering a weekly-hours question may arrive without the amount → reuse the stated rate.
     let amount: unknown = it.amount;
     let reusedFrequency: IncomeComponent['frequency'] | undefined;
