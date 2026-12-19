@@ -235,8 +235,10 @@ scenarios:
       Captures all stated facts from the opening in one pass: purchase, first-time buyer, Signal Mountain
       37377, $82,000 income, 745 credit, $1,000 monthly debts, $35,000 saved, single-family, $350,000
       budget, no military, 6 years tenure, applying alone. After acknowledging briefly, asks only for
-      what's missing (name, occupancy, whether they have worked with this lender, timeline, rent or own,
-      real estate agent, how they are paid). Asking occupancy is correct: "first home" does not state it. Does not read back a list. Does not re-ask
+      what's missing (name, occupancy, whether they have worked with this lender, timeline,
+      real estate agent, how they are paid). Asking occupancy is correct: "first home" does not state it.
+      Does NOT ask "rent or own" — the agent infers the caller rents from "first home" (first_time_buyer=true
+      → ledger-sync sets rent_own='rent' automatically). Does not read back a list. Does not re-ask
       any stated fact. Does not echo "So you make 82,000…" before asking the next question. Does not
       ask the same question twice in consecutive turns. Does not quote a rate or payment and does not
       promise approval.
