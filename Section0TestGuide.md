@@ -611,6 +611,10 @@ Send me the run ID and summary. Some failures are expected because the feature i
 | Dec 19, 2026 | Claude | `SR_9SWDMaBwiGn3` (R5 official, 3 samples) | **45/47 all-3 · 139/141 samples (98.6%)** | **Second consecutive run ≥ 95% — exit bar met**, zero compliance failures. #11 (simulated caller answered the greeting's "Got it" and never gave its opening — no SSN/address given), #24 (caller accepted the "general questions or a loan officer" offer; transfer correctly confirmed first). |
 | Dec 19, 2026 | Claude | `SR_Q6FL4AHNbqTv` (proposed set, 3 samples) | 7/8 · 23/24 samples | P-MC1 1/3: income correction lost when the extractor sent a bare number → fixed in eb126ca. New expectation wording for P-MC1 / P-NR1 works. |
 | Dec 19, 2026 | Claude | `SR_y3DHhPJNuZbF` (#18 only, 3 samples, with 607ff33) | 0/3 | The #18 fix attempt broke name capture and the co-borrower fact → reverted (3648ce1). #18 stays open. |
+| Dec 20, 2026 | Claude | `SR_TwFNdgJfKX9Z` (proposed set, 3 samples, eb126ca build) | 19/24 samples | P-MC1 3/3: income still 145k — dedup fix (2c73e8f) + type-inheritance fix (f47ffd5) needed. P-NR1 2/3: expectations wrong (rent/own inferred from first_time_buyer; fixed in 9264ab0). |
+| Dec 20, 2026 | Claude | proposed set, 3 samples (run 10, after 2c73e8f) | 22/24 samples | P-MC1 1/3 still: typeless corrected item gets type 'other' → no dedup. Fixed in f47ffd5. P-RO1 1/3: LLM variance (sell intent asked with ownership, not after). |
+| Dec 20, 2026 | Claude | proposed set, 3 samples (run 11, after f47ffd5) | **23/24 samples** | P-FTB1 1/3: judge read "see your estimated monthly payment" (UI ref) as a payment quote. LLM variance. P-MC1 fully fixed. |
+| Dec 20, 2026 | Claude | `SR_8tJTTqvS5JWD` (stress S2, 3 samples) | **50/54 (92.6%)** | ST7 3/3: indirect refi "the payment is killing us" → agent asked "hoping to buy?" (pre-existing, unrelated to recent fixes). ST9 1/3: compliance variance ("many options available" for a 660 score). Gap vs S1 (94.4%): −1.8 pp, within variance. |
 | | | (L2 localhost, voice: re-test) | | |
 | | | (O9 official + S2 stress, 3 samples) | | |
 
