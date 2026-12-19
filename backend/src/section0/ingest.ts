@@ -66,10 +66,8 @@ function normalizeIncomeList(value: unknown, existing: IncomeComponent[] | undef
   for (const item of items) {
     let it: Record<string, unknown>;
     if (typeof item === 'number' || (typeof item === 'string' && item.trim() !== '')) {
-      // The model sometimes sends just the amount ("actually 75,000" → 75000). Keep it: with exactly one
-      // income already known it is that income (same type), otherwise an income of unspecified type.
-      const only = existing && existing.length === 1 ? existing[0] : undefined;
-      it = { amount: item, ...(only ? { type: only.type } : {}) };
+      // The model sometimes sends just the amount ("actually 75,000" → 75000); typed below like {amount}.
+      it = { amount: item };
     } else if (item && typeof item === 'object') {
       it = item as Record<string, unknown>;
     } else continue;
@@ -78,13 +76,13 @@ function normalizeIncomeList(value: unknown, existing: IncomeComponent[] | undef
     const waiting = existing?.find((c) => c.annual === null || c.annual === undefined);
     // A detail with no amount (whatever label the model gave it) can only complete the waiting income.
     const detailOnly = it.amount === undefined || it.amount === null;
-    // When no type tag is given, inherit from: (1) the single income built so far this turn,
-    // (2) the single income already in the ledger — covers "actually 75k, not 70k" where the
-    // corrected value arrives without a type and would otherwise default to 'other'.
-    const contextIncome = (!detailOnly && typeof it.type !== 'string')
-      ? (list.length === 1 ? list[0] : existing?.length === 1 ? existing[0] : undefined)
-      : undefined;
-    const type = ((detailOnly && waiting) ? waiting.type : contextIncome ? contextIncome.type : typeof it.type === 'string' ? it.type : 'other') as IncomeType;
+    // An amount with no type ("actually 75,000") is the one income already known, like a bare number;
+    // as 'other' the ledger would add it next to that income instead of replacing it.
+    const only = existing && existing.length === 1 ? existing[0] : undefined;
+    const type = ((detailOnly && waiting) ? waiting.type
+      : typeof it.type === 'string' ? it.type
+      : !detailOnly && only ? only.type
+      : 'other') as IncomeType;
     // "about 36 hours" answering a weekly-hours question may arrive without the amount → reuse the stated rate.
     let amount: unknown = it.amount;
     let reusedFrequency: IncomeComponent['frequency'] | undefined;
@@ -105,12 +103,7 @@ function normalizeIncomeList(value: unknown, existing: IncomeComponent[] | undef
       ...(Array.isArray(it.history) ? { history: it.history } : {}),
       ...(it.combined === true || existing?.find((c) => c.type === type)?.combined ? { combined: true } : {}),
     });
-    if (r.value) {
-      // A correction ("actually 75k, not 70k") makes the extractor emit both values in one turn.
-      // The last item of a given type wins (same behaviour as a self-correction across turns).
-      const idx = list.findIndex((c) => c.type === r.value!.type);
-      if (idx >= 0) list[idx] = r.value; else list.push(r.value);
-    }
+    if (r.value) list.push(r.value);
     if (r.clarify && !clarify) clarify = r.clarify;
   }
   return clarify ? { list, clarify } : { list };

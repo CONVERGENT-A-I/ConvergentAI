@@ -165,19 +165,25 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: 85000, raw: 'I make 85,000' }] }), L2, 1, '0');
   assert(L2.value<any[]>('income.borrower')?.[0]?.annual === 85000, 'P-MC1: a bare number with no known income is stored as an income');
 
-  // extractor emits BOTH old and new value in a single correction turn → deduplicate by type
+  // old and new salary in one list → the ledger's merge-by-type keeps the later one
   const L3 = new FactLedger({ log: () => {} });
   ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }], raw: '70,000' }] }), L3, 1, '0');
   ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }, { type: 'salary', amount: 75000, frequency: 'yearly' }], raw: 'actually 75,000, not 70' }] }), L3, 2, '1');
   const inc3 = L3.value<any[]>('income.borrower')!;
   assert(inc3.length === 1 && inc3[0].annual === 75000, 'P-MC1: when extractor emits old+new salary in one turn, last value wins (no double-counting)');
 
-  // corrected value arrives WITHOUT a type tag → inherits type from the single prior item
+  // what the extractor actually sent in the failing runs: an amount object with no type
   const L4 = new FactLedger({ log: () => {} });
   ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }], raw: '70,000' }] }), L4, 1, '0');
-  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }, { amount: 75000, frequency: 'yearly' }], raw: 'actually 75,000, not 70' }] }), L4, 2, '1');
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ amount: 75000, frequency: 'yearly' }], raw: 'actually 75,000, not 70' }] }), L4, 2, '1');
   const inc4 = L4.value<any[]>('income.borrower')!;
-  assert(inc4.length === 1 && inc4[0].annual === 75000, 'P-MC1: corrected item without type tag inherits salary from the in-progress list (no double-counting)');
+  assert(inc4.length === 1 && inc4[0].type === 'salary' && inc4[0].annual === 75000, 'P-MC1: an untyped amount replaces the one known income (not 70k + 75k = 145k)');
+
+  // two incomes in one message are both kept, even when the second has no type
+  const L5 = new FactLedger({ log: () => {} });
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 50000, frequency: 'yearly' }, { amount: 10000, frequency: 'yearly' }], raw: '50k salary and 10k on the side' }] }), L5, 1, '0');
+  const inc5 = L5.value<any[]>('income.borrower')!;
+  assert(inc5.length === 2 && inc5.reduce((s, c) => s + c.annual, 0) === 60000, 'two incomes in one message are both kept (60,000 total)');
 }
 
 // ── 6. Declined → never asked again ──
