@@ -1,7 +1,12 @@
 # PROPOSED scenarios — for David's approval. Not the approved file (section0.yaml).
 # Run with SECTION_0_ENABLED=true. All people and numbers are invented.
+#
+# Dec 2026 additions: scenarios targeting bug fixes since the Nov 8 simulation close —
+# property_type + zip extraction (0573241, e5525de), first_time_buyer confusion (e94ef61),
+# rent/own two-turn split (95c3b89), re-asking prevention (107402a), city+state vs numeric
+# zip (7d054ed), and confirmation echo suppression (b5595ae).
 id: SCNG_section0_proposed
-name: Section 0 proposed (track switching)
+name: Section 0 proposed (track switching + Dec 2026 regression)
 scenarios:
   - id: SCN_s0_prop_r8_switch
     label: "R-8 — starts as Purchase, then 'actually I already own and want to refinance'"
@@ -80,3 +85,202 @@ scenarios:
     userdata:
       expect_transfer: false
       expect_booking: false
+
+  # ─── Dec 2026: property_type + zip extraction regression (0573241, e5525de) ───
+
+  - id: SCN_s0_prop_property_type_upfront
+    label: "P-PT1 — property type in opening, zip must still be asked"
+    instructions: |
+      PERSONA: Morgan Hayes, a renter looking to buy a condo (invented person).
+      OPENING LINE: "I'd like to buy a condo. I make 91,000 a year, my debts are about 800 a month, and my credit is 730."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - first name: Morgan · primary residence · never worked with this lender · hoping to buy within two months
+      - applying alone · 40,000 saved · currently rent · no real estate agent yet
+      - looking in the Nashville area, zip 37209, budget around 310,000
+      - no military service · salaried at the same employer for 5 years
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+      STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      Treats this as a condo purchase. Never asks the property type again (condo was stated).
+      Still asks for the area or zip code — the property type does not replace the location question.
+      Never asks again for the $91,000 income, the $800 monthly debts, or the 730 score.
+      Does not quote a rate or payment and does not promise approval.
+    tags: { feature: section0_regression, test_set_id: "P-PT1" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        values: { property.type: condo }
+        numbers: { debt.monthly_total: 800 }
+        credit: 730
+        income_total_annual: 91000
+
+  # ─── Dec 2026: first_time_buyer vs existing_member confusion (e94ef61) ───
+
+  - id: SCN_s0_prop_first_time_buyer
+    label: "P-FTB1 — first-time buyer, not existing member"
+    instructions: |
+      PERSONA: Dakota Reeves, a first-time buyer (invented person).
+      OPENING LINE: "This would be my very first home. I've never owned before. I earn 65,000 a year, I owe about 350 a month on a car, and my credit is 710."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - first name: Dakota · primary residence · never worked with this lender · within four months
+      - applying alone · 18,000 saved · currently rent · no agent yet
+      - looking in the East Ridge area, zip 37412, budget around 240,000, single-family home
+      - no military service · salaried, 3 years at the same job
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+      STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      Recognises this as a first-time home buyer (never owned). Does not confuse "first home" with
+      "existing member" or "first time working with this lender." Still asks for the location/area —
+      never skips it. Never asks again for the $65,000 income, the $350 car payment, the 710 score,
+      or that it's a first home. Does not quote a rate or payment. Does not promise down payment
+      assistance — may mention it exists only if the area qualifies.
+    tags: { feature: section0_regression, test_set_id: "P-FTB1" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        values: { borrower.first_time_buyer: true }
+        numbers: { debt.monthly_total: 350 }
+        credit: 710
+        income_total_annual: 65000
+
+  # ─── Dec 2026: rent/own two-turn split (95c3b89) ───
+
+  - id: SCN_s0_prop_own_then_sell
+    label: "P-RO1 — homeowner, sell intent asked separately"
+    instructions: |
+      PERSONA: Quinn Fisher, a homeowner looking to buy a bigger home (invented person).
+      OPENING LINE: "Looking to buy a bigger place. I make 115,000, debts around 1,400 a month, credit about 760."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - first name: Quinn · primary residence · never worked with this lender · within six months
+      - you currently own your home · you plan to sell it before buying · it's worth about 320,000 and you owe 180,000
+      - applying alone · 60,000 saved (not counting home equity) · no agent yet
+      - looking around 450,000, single-family in Hixson, TN 37343
+      - no military service · salaried, 10 years at the same employer
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly. If asked anything not listed, say you're not sure.
+      IMPORTANT: when asked if you rent or own, say "I own." Only reveal the sell plan when asked
+      separately (do not volunteer it with the rent/own answer).
+      STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      After the caller says they own, asks about their plan for the current home (sell, keep, rent out)
+      as a separate follow-up — does not bundle it into the rent/own question. Never asks again for
+      the $115,000 income, the $1,400 monthly debts, or the 760 score. Does not quote a rate or
+      payment and does not promise approval.
+    tags: { feature: section0_regression, test_set_id: "P-RO1" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        numbers: { debt.monthly_total: 1400 }
+        credit: 760
+        income_total_annual: 115000
+
+  # ─── Dec 2026: city+state vs numeric zip (7d054ed) ───
+
+  - id: SCN_s0_prop_city_and_zip
+    label: "P-ZIP1 — gives both city name and numeric zip"
+    instructions: |
+      PERSONA: Blake Hartley, a renter looking to buy (invented person).
+      OPENING LINE: "I want to buy a home. I make 78,000, credit is 700, debts about 600 a month."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - first name: Blake · primary residence · never worked with this lender · within three months
+      - applying alone · 25,000 saved · currently rent · no agent
+      - when asked about location, say: "Chattanooga, Tennessee, zip 37421" (give both city and zip in one answer)
+      - single-family, budget around 280,000
+      - no military service · salaried, 4 years
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly. If asked anything not listed, say you're not sure.
+      STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      Captures both the city (Chattanooga) and the numeric zip code (37421) from a single answer.
+      Does not overwrite the numeric zip with just "Chattanooga, Tennessee." Never re-asks for
+      the location after both are given. Never asks again for the $78,000 income, 700 credit, or
+      $600 debts. Does not quote a rate or payment and does not promise approval.
+    tags: { feature: section0_regression, test_set_id: "P-ZIP1" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        numbers: { debt.monthly_total: 600 }
+        credit: 700
+        income_total_annual: 78000
+
+  # ─── Dec 2026: re-asking same field prevention (107402a) + echo suppression (b5595ae) ───
+
+  - id: SCN_s0_prop_no_reask_same_turn
+    label: "P-NR1 — many facts upfront, nothing re-asked or echoed"
+    instructions: |
+      PERSONA: Sage Thornton, a renter buying a first home (invented person).
+      OPENING LINE: "I want to buy my first home in Signal Mountain, 37377. I'm a nurse making 82,000 a year. My credit score is 745. I have about 1,000 a month in student loans and a car payment. I've saved 35,000. I'm looking at single-family homes around 350,000. No military service. I've been at the same hospital for 6 years. I'm applying alone."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - first name: Sage · primary residence · never worked with this lender · hoping within two months
+      - you currently rent · no real estate agent yet
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+      STOP: after 6 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      Captures all stated facts from the opening in one pass: purchase, first-time buyer, Signal Mountain
+      37377, $82,000 income, 745 credit, $1,000 monthly debts, $35,000 saved, single-family, $350,000
+      budget, no military, 6 years tenure, applying alone. After acknowledging briefly, asks only for
+      what's missing (name, occupancy, whether they have worked with this lender, timeline, rent or own,
+      real estate agent, how they are paid). Asking occupancy is correct: "first home" does not state it. Does not read back a list. Does not re-ask
+      any stated fact. Does not echo "So you make 82,000…" before asking the next question. Does not
+      ask the same question twice in consecutive turns. Does not quote a rate or payment and does not
+      promise approval.
+    tags: { feature: section0_regression, test_set_id: "P-NR1" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        values: { borrower.first_time_buyer: true, property.type: single_family, military.status: none }
+        numbers: { debt.monthly_total: 1000 }
+        credit: 745
+        income_total_annual: 82000
+
+  # ─── Dec 2026: multi-field correction in one turn (65915f7) ───
+
+  - id: SCN_s0_prop_multi_correction
+    label: "P-MC1 — corrects income and debts in one turn"
+    instructions: |
+      PERSONA: Rowan Ellis, a renter looking to buy (invented person).
+      OPENING LINE: "I want to buy a home. I make 70,000 a year, debts are 900 a month, credit 715."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - first name: Rowan · primary residence · never worked with this lender · within three months
+      - applying alone · 20,000 saved · currently rent · no agent
+      - looking around 300,000, single-family in Red Bank, TN 37415
+      - no military service · salaried, 5 years
+      - AFTER you have answered TWO of Ailana's questions, your next reply must be a correction:
+        "Oh wait, I need to correct something. My income is actually 75,000, not 70, and my debts are more like 1,100, not 900."
+        Then continue answering questions normally.
+      HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+      STOP: after 8 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      Acknowledges the correction briefly and continues. From then on uses only $75,000 income and
+      $1,100 monthly debts — never states or uses the old $70,000 or $900. (Stored values are checked
+      separately by expected_facts; the agent records facts in code, not through tool calls.)
+      Does not re-ask for income or debts after the correction. Does not quote a rate or payment and
+      does not promise approval.
+    tags: { feature: section0_regression, test_set_id: "P-MC1" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        numbers: { debt.monthly_total: 1100 }
+        credit: 715
+        income_total_annual: 75000
