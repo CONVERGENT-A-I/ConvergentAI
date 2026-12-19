@@ -152,28 +152,6 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   assert(profile.credit_range === '700-749 (verified)', 'unchanged ledger fact does NOT overwrite a newer profile value');
 }
 
-// ── 5b. #18: an occupancy outside its three choices is not stored (the question is asked normally) ──
-{
-  const L = new FactLedger({ log: () => {} });
-  const profile: any = {};
-  ingestExtraction(ex({ facts: [{ key: 'occupancy', value: 'unclear', raw: "I'm not sure which category" }] }), L, 1, '1');
-  quietly(() => syncLedgerToProfile(L, profile, {}));
-  assert(L.get('occupancy') === undefined && !profile.occupancy_confirmed, '#18: occupancy "unclear" is dropped, not stored');
-  ingestExtraction(ex({ facts: [{ key: 'occupancy', value: 'primary', raw: "it'll be his primary residence" }] }), L, 2, '1');
-  quietly(() => syncLedgerToProfile(L, profile, {}));
-  assert(profile.occupancy === 'primary' && profile.occupancy_confirmed === true, '#18: a valid occupancy is stored');
-}
-{
-  // #18: a co-signer is writing → the extractor is told who is who (whose home, whose income)
-  const cm = newManager();
-  assert(cm.extractorPeopleContext() === null, '#18: no co-borrower → no people context');
-  await turn(cm, ex({ goal: 'purchase', facts: [{ key: 'co_borrower.present', value: true, raw: '' }, { key: 'co_borrower.relationship', value: 'parent', raw: '' }, { key: 'co_borrower.role', value: 'co_signer', raw: '' }] }));
-  assert(/co-borrower \(parent\).*main borrower/.test(cm.extractorPeopleContext() ?? ''), '#18: co-signer writing → people context names them as the co-borrower');
-  const cm2 = newManager();
-  await turn(cm2, ex({ goal: 'purchase', facts: [{ key: 'co_borrower.present', value: true, raw: '' }, { key: 'co_borrower.relationship', value: 'spouse', raw: '' }] }));
-  assert(cm2.extractorPeopleContext() === null, '#18: an ordinary co-borrower (spouse) → no people context');
-}
-
 // ── 6. Declined → never asked again ──
 {
   const cm = newManager();

@@ -39,7 +39,6 @@ export interface ExtractorInput {
   lastAssistant: string | null;    // what Ailana last said (resolves "yes", "that one", "about 36")
   track: string | null;            // current transaction type, if any
   knownKeys: string[];             // facts already in the ledger (so the model can label corrections)
-  people?: string | null;          // who is who, from the ledger (lets "I" / "my son" be attributed when a co-borrower speaks)
 }
 
 // ── Prompt (schema only — no test phrasings) ─────────────────────────────────
@@ -49,9 +48,9 @@ FACT KEYS (use only these; omit anything not stated):
 - goal.primary, goal.secondary: one of ${GOAL_CLASSES.join(' | ')}
 - goal.refi_purpose: lower_payment | remove_co_borrower | shorten_term | cash_out | other
 - borrower.first_name (string) · borrower.first_time_buyer (bool: has NEVER owned a home before — "first time with this lender" / "new customer" / "first time borrowing here" is NOT this; use existing_member = false for that) · borrower.existing_member (bool: ALREADY banks or borrowed with THIS lender — "first home" / "first-time buyer" is NOT this)
-- occupancy: primary | second_home | investment  (living in part of a multi-unit home = primary; judged for whoever the home is for — if the person buying it will live there as their main home it is primary, even when the speaker or a co-signer will not)
+- occupancy: primary | second_home | investment  (living in part of a multi-unit home = primary)
 - timeline (short text)
-- co_borrower.present (bool) · co_borrower.relationship (text) · co_borrower.role: co_borrower | co_signer | other_is_primary  (role is the PERSON WRITING's role: co_signer or other_is_primary = they are helping someone else who is the main borrower, the person the home is for — then "borrower" facts are that person's and the writer's own facts go under co_borrower)
+- co_borrower.present (bool) · co_borrower.relationship (text) · co_borrower.role: co_borrower | co_signer | other_is_primary
 - income.borrower, income.co_borrower: ARRAY of {type, amount, frequency, hours_per_week, counted, variable, history, combined}
     type: salary | hourly | self_employed_net | gig_1099 | commission | bonus | social_security | pension | military_retirement | va_disability | alimony | child_support | rental | other
     amount: number exactly as said (e.g. said "68" → 68; said "52 an hour" → 52)
@@ -121,7 +120,6 @@ function buildUserPrompt(input: ExtractorInput): string {
   return [
     `Current track: ${input.track ?? 'not set yet'}`,
     `Facts already known: ${input.knownKeys.length ? input.knownKeys.join(', ') : 'none'}`,
-    ...(input.people ? [`Known about the people: ${input.people}`] : []),
     `Assistant's last message: ${input.lastAssistant ?? 'None'}`,
     `Borrower's message: "${input.text}"`,
   ].join('\n');

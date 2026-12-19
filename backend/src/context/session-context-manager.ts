@@ -1985,7 +1985,6 @@ export class SessionContextManager {
         lastAssistant: this.getLastAssistantUtterance(),
         track: this.profile.transaction_type ?? null,
         knownKeys: this.ledger.known().map((e) => e.key),
-        people: this.extractorPeopleContext(),
       });
       if (this.activeStage === "0") {
         await this.runSection0Turn(uniPromise);
@@ -2264,7 +2263,6 @@ export class SessionContextManager {
         lastAssistant: this.getLastAssistantUtterance(),
         track: this.profile.transaction_type ?? null,
         knownKeys: this.ledger.known().map((e) => e.key),
-        people: this.extractorPeopleContext(),
       });
       const r = ingestExtraction(
         ex,
@@ -4744,15 +4742,6 @@ export class SessionContextManager {
     // Save assistant turn to database
     await this.saveConversationTurn("assistant", trimmed);
     await this.syncToDatabase();
-  }
-
-  /** Who is who, for the extractor: when the person writing is helping someone else (co-signer), their
-   *  "I" is the co-borrower and "my son" may be the main borrower, e.g. whose home it will be (#18). */
-  extractorPeopleContext(): string | null {
-    const role = this.ledger.value<string>("co_borrower.role");
-    if (role !== "co_signer" && role !== "other_is_primary") return null;
-    const rel = this.ledger.value<string>("co_borrower.relationship");
-    return `the person writing is the co-borrower${rel ? ` (${rel})` : ""}, helping the main borrower — the person the home is for`;
   }
 
   private getLastAssistantUtterance(): string | null {
