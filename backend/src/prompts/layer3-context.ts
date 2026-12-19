@@ -520,7 +520,11 @@ export function buildLayer3TurnContext(
     } else if (pendingField === 'existing_relationship') {
       taskLine = `CURRENT TASK:\nCollect existing_relationship\n\nAsk: "Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (pendingField === 'timeline') {
-      taskLine = `CURRENT TASK:\nCollect timeline\n\nAsk: "What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
+      const notBuying = ailanaConfig.section0Enabled && !!profile.transaction_type && profile.transaction_type !== 'TT-PUR';
+      const timelineQ = notBuying
+        ? 'What is your target timeline — are you hoping to get this done in the next few months, or are you earlier in the planning stage?'
+        : 'What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?';
+      taskLine = `CURRENT TASK:\nCollect timeline\n\nAsk: "${timelineQ}"\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (pendingField === 'co_borrower') {
       taskLine = `CURRENT TASK:\nCollect co_borrower\n\nAsk: "Will anyone else be applying with you on this loan, such as a spouse or co-borrower?"\nDO NOT ASK FOR ANY OTHER FIELD.`;
     } else if (pendingField === 'rent_own') {

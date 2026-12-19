@@ -9,6 +9,7 @@ import { ingestExtraction } from '../section0/ingest.js';
 import { syncLedgerToProfile } from '../section0/ledger-sync.js';
 import { FactLedger } from '../section0/fact-ledger.js';
 import { formatKnownFacts } from '../section0/turn-context.js';
+import { buildLayer3TurnContext } from '../prompts/layer3-context.js';
 
 console.log('🧪 Section 0 — extractor parsing, ingest, ledger → profile sync, no-repeat flow\n');
 
@@ -184,6 +185,15 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 50000, frequency: 'yearly' }, { amount: 10000, frequency: 'yearly' }], raw: '50k salary and 10k on the side' }] }), L5, 1, '0');
   const inc5 = L5.value<any[]>('income.borrower')!;
   assert(inc5.length === 2 && inc5.reduce((s, c) => s + c.annual, 0) === 60000, 'two incomes in one message are both kept (60,000 total)');
+}
+
+// ── 5c. ST7: the timeline question fits the track ──
+{
+  const p = { ...(newManager() as any).profile, Q9_confirmed: true };
+  const refi = buildLayer3TurnContext({ ...p, transaction_type: 'TT-REF' }, 'timeline', '1');
+  const pur = buildLayer3TurnContext({ ...p, transaction_type: 'TT-PUR' }, 'timeline', '1');
+  assert(!/hoping to buy/.test(refi) && /get this done/.test(refi), 'ST7: refinance timeline question does not say "buy"');
+  assert(/hoping to buy/.test(pur), 'purchase timeline question still says "buy"');
 }
 
 // ── 6. Declined → never asked again ──
