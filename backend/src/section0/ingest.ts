@@ -99,7 +99,12 @@ function normalizeIncomeList(value: unknown, existing: IncomeComponent[] | undef
       ...(Array.isArray(it.history) ? { history: it.history } : {}),
       ...(it.combined === true || existing?.find((c) => c.type === type)?.combined ? { combined: true } : {}),
     });
-    if (r.value) list.push(r.value);
+    if (r.value) {
+      // A correction ("actually 75k, not 70k") makes the extractor emit both values in one turn.
+      // The last item of a given type wins (same behaviour as a self-correction across turns).
+      const idx = list.findIndex((c) => c.type === r.value!.type);
+      if (idx >= 0) list[idx] = r.value; else list.push(r.value);
+    }
     if (r.clarify && !clarify) clarify = r.clarify;
   }
   return clarify ? { list, clarify } : { list };

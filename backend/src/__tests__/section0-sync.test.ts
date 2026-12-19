@@ -164,6 +164,13 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   const L2 = new FactLedger({ log: () => {} });
   ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: 85000, raw: 'I make 85,000' }] }), L2, 1, '0');
   assert(L2.value<any[]>('income.borrower')?.[0]?.annual === 85000, 'P-MC1: a bare number with no known income is stored as an income');
+
+  // extractor emits BOTH old and new value in a single correction turn → deduplicate by type
+  const L3 = new FactLedger({ log: () => {} });
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }], raw: '70,000' }] }), L3, 1, '0');
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }, { type: 'salary', amount: 75000, frequency: 'yearly' }], raw: 'actually 75,000, not 70' }] }), L3, 2, '1');
+  const inc3 = L3.value<any[]>('income.borrower')!;
+  assert(inc3.length === 1 && inc3[0].annual === 75000, 'P-MC1: when extractor emits old+new salary in one turn, last value wins (no double-counting)');
 }
 
 // ── 6. Declined → never asked again ──
