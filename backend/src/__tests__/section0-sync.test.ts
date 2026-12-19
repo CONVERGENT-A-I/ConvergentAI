@@ -152,6 +152,20 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   assert(profile.credit_range === '700-749 (verified)', 'unchanged ledger fact does NOT overwrite a newer profile value');
 }
 
+// ── 5b. P-MC1: an income sent as a bare number is kept (a correction is not lost) ──
+{
+  const L = new FactLedger({ log: () => {} });
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [{ type: 'salary', amount: 70000, frequency: 'yearly' }], raw: '70,000 a year' }] }), L, 1, '0');
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: 75000, raw: 'actually 75,000, not 70' }] }), L, 2, '1');
+  const inc = L.value<any[]>('income.borrower')!;
+  assert(inc.length === 1 && inc[0].type === 'salary' && inc[0].annual === 75000, 'P-MC1: bare-number correction replaces the one known income (salary, 75,000)');
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: [76000], raw: '76' }] }), L, 3, '1');
+  assert(L.value<any[]>('income.borrower')![0].annual === 76000, 'P-MC1: a one-number list is read the same way');
+  const L2 = new FactLedger({ log: () => {} });
+  ingestExtraction(ex({ facts: [{ key: 'income.borrower', value: 85000, raw: 'I make 85,000' }] }), L2, 1, '0');
+  assert(L2.value<any[]>('income.borrower')?.[0]?.annual === 85000, 'P-MC1: a bare number with no known income is stored as an income');
+}
+
 // ── 6. Declined → never asked again ──
 {
   const cm = newManager();

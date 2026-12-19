@@ -64,8 +64,15 @@ function normalizeIncomeList(value: unknown, existing: IncomeComponent[] | undef
   const list: IncomeComponent[] = [];
   let clarify: Clarify | undefined;
   for (const item of items) {
-    if (!item || typeof item !== 'object') continue;
-    const it = item as Record<string, unknown>;
+    let it: Record<string, unknown>;
+    if (typeof item === 'number' || (typeof item === 'string' && item.trim() !== '')) {
+      // The model sometimes sends just the amount ("actually 75,000" → 75000). Keep it: with exactly one
+      // income already known it is that income (same type), otherwise an income of unspecified type.
+      const only = existing && existing.length === 1 ? existing[0] : undefined;
+      it = { amount: item, ...(only ? { type: only.type } : {}) };
+    } else if (item && typeof item === 'object') {
+      it = item as Record<string, unknown>;
+    } else continue;
     // A reply that only adds a detail ("about 36 hours") may arrive without a type → it belongs to
     // the income that is waiting for that detail.
     const waiting = existing?.find((c) => c.annual === null || c.annual === undefined);
