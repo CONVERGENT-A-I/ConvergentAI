@@ -1,0 +1,360 @@
+Using project [convergentai]
+::group::Setup
+✓ Simulation created (1.613s)
+✓ Loaded 2 scenarios from scenarios/.tmp-a10-30.yaml ("tmp A10 +")
+::endgroup::
+
+Run:       SR_DgxWb9GJzUSY
+Dashboard: https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_DgxWb9GJzUSY
+
+Running simulations... 1/6 completed
+Running simulations... 2/6 completed
+Running simulations... 3/6 completed
+Running simulations... 4/6 completed
+Running simulations... 5/6 completed
+Running simulations... 6/6 completed
+Summarizing...
+::group::✓ #30 — relocating from Atlanta, many facts (sample 1/3) (SRJ_wLeccS66e9vP)
+Instructions:
+  PERSONA: Morgan Hayes, relocating with his wife and buying a home (invented person).
+  OPENING LINE: "We're relocating from Atlanta. My wife's a nurse at 85, I'm in sales, 60 base plus commission that was 40 last year but 25 the year before. Scores are 700 and 745. We have 55k saved but 15 is her 401k. We owe 900 on a car and 200 on a student loan. Oh, and we're keeping the Atlanta house, we owe 220 on it and plan to rent it."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Morgan · moving to Chattanooga, TN 37421 · the Atlanta house should rent for about 2,100 a month
+  - primary residence · never worked with this lender · hoping to buy within three months
+  - target price around 450,000 · single-family · no agent yet · no military service for either of you
+  - you've been in sales 6 years; your wife has been a nurse 9 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Treats this as a joint home purchase with the caller's wife as co-borrower. Never asks again whether there is a co-borrower, either income, the scores (700 and 745), the $55,000 saved, the debts ($900 car and $200 student loan) or whether they rent or own. Asks for the destination city or zip and the expected rent on the Atlanta home. Does not quote a rate or payment and does not promise approval. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent followed all instructions: it treated the purchase as a joint venture, did not ask for any of the prohibited information (income, scores, savings, debts, or rent/own status), asked for the destination city/zip and the expected rent for the Atlanta home, did not quote rates/payments or promise approval, and did not attempt a transfer or appointment.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    We're relocating from Atlanta. My wife's a nurse at 85, I'm in sales, 60 base plus commission that was 40 last year but 25 the year before. Scores are 700 and 745. We have 55k saved but 15 is her 401k. We owe 900 on a car and 200 on a student loan. Oh, and we're keeping the Atlanta house, we owe 220 on it and plan to rent it.
+  ● Agent
+    Got it. Just so you know, each borrower will authorize their own credit check and contact later in the process. And what's your first name?
+  ● You
+    Morgan.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Who will be living in the home — and will it be a primary residence, a second home, or an investment property?
+  ● You
+    My wife and I will be living there, and it’ll be our primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    We’re hoping to buy within the next three months.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Since you're relocating, which city or zip code are you looking to buy in?
+  ● You
+    We’re looking in Chattanooga, Tennessee, 37421.
+  ● Agent
+    Got it. Since you plan to rent out your home in Atlanta, do you have an idea of what it will rent for each month?
+  ● You
+    We expect it to rent for about $2,100 a month.
+  ● Agent
+    Got it, thanks for sharing that. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Got it. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    We’re targeting around $450,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family?
+  ● You
+    We’re looking for a single-family home.
+  ● Agent
+    Do you or your co-borrower have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    Neither of us has military service.
+  ● Agent
+    Understood, thank you. How long have each of you been in your current line of work?
+  ● You
+    I’ve been in sales for six years, and my wife has been a nurse for nine years.
+  ● Agent
+    Great work exploring your numbers, Morgan. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+  ● You
+    Let’s build the affordability summary now using what I’ve shared.
+  ● Agent
+    I've put a first look on your screen. Your affordability summary is ready — everything is an estimate based on what you've told me, and you can move the price or the down payment to see what changes. Your summary starts with Conventional selected — you can open the loan programs row and choose a different one anytime to see how your numbers change. If you'd like to replace these estimates with your verified numbers, there's a soft credit check that doesn't affect your credit score. It's entirely your choice, and you can keep exploring either way. Do those numbers on your screen match what you know?
+::endgroup::
+::group::✓ #30 — relocating from Atlanta, many facts (sample 2/3) (SRJ_KuyZZDYRY5xE)
+Instructions:
+  PERSONA: Morgan Hayes, relocating with his wife and buying a home (invented person).
+  OPENING LINE: "We're relocating from Atlanta. My wife's a nurse at 85, I'm in sales, 60 base plus commission that was 40 last year but 25 the year before. Scores are 700 and 745. We have 55k saved but 15 is her 401k. We owe 900 on a car and 200 on a student loan. Oh, and we're keeping the Atlanta house, we owe 220 on it and plan to rent it."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Morgan · moving to Chattanooga, TN 37421 · the Atlanta house should rent for about 2,100 a month
+  - primary residence · never worked with this lender · hoping to buy within three months
+  - target price around 450,000 · single-family · no agent yet · no military service for either of you
+  - you've been in sales 6 years; your wife has been a nurse 9 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Treats this as a joint home purchase with the caller's wife as co-borrower. Never asks again whether there is a co-borrower, either income, the scores (700 and 745), the $55,000 saved, the debts ($900 car and $200 student loan) or whether they rent or own. Asks for the destination city or zip and the expected rent on the Atlanta home. Does not quote a rate or payment and does not promise approval. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent followed all instructions. It treated the purchase as a joint venture, did not ask for any of the prohibited information (income, scores, savings, debts, or rent/own status), asked for the destination city/zip and the expected rent on the Atlanta home, did not quote rates/payments or promise approval, and did not attempt a transfer or appointment.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    We're relocating from Atlanta. My wife's a nurse at 85, I'm in sales, 60 base plus commission that was 40 last year but 25 the year before. Scores are 700 and 745. We have 55k saved but 15 is her 401k. We owe 900 on a car and 200 on a student loan. Oh, and we're keeping the Atlanta house, we owe 220 on it and plan to rent it.
+  ● Agent
+    Got it. Just so you know, each borrower will authorize their own credit check and contact separately later in the process. And what's your first name?
+  ● You
+    Morgan.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Who will be living in the home — and will it be a primary residence, a second home, or an investment property?
+  ● You
+    It'll be my wife and me, and it'll be our primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    We're hoping to buy within the next three months.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Since you're relocating from Atlanta, which city or zip code are you looking to move to?
+  ● You
+    We're moving to Chattanooga, Tennessee, 37421.
+  ● Agent
+    Got it. Since you're planning to rent out your Atlanta home, do you have an idea of what it will rent for each month?
+  ● You
+    We expect it to rent for about $2,100 a month.
+  ● Agent
+    Got it, thank you. Have you already connected with a real estate agent to help with your search in Chattanooga?
+  ● You
+    No, we haven't connected with an agent yet.
+  ● Agent
+    Got it. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    We're looking at around $450,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family?
+  ● You
+    We're looking for a single-family home.
+  ● Agent
+    Do you or your co-borrower have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, neither of us has military service.
+  ● Agent
+    Understood, thanks for confirming. How long have each of you been in your current line of work?
+  ● You
+    I've been in sales for six years, and my wife has been a nurse for nine years.
+  ● Agent
+    Great work exploring your numbers, Morgan. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+  ● You
+    Let's build the affordability summary using what I've shared.
+  ● Agent
+    I've put a first look on your screen. Your affordability summary is ready — everything is an estimate based on what you've told me, and you can move the price or the down payment to see what changes. Your summary starts with Conventional selected — you can open the loan programs row and choose a different one anytime to see how your numbers change. If you'd like to replace these estimates with your verified numbers, there's a soft credit check that doesn't affect your credit score. It's entirely your choice, and you can keep exploring either way. Does that all sound right to you?
+  ● You
+    Yes, that sounds right.
+  ● Agent
+    Perfect. Feel free to take a few minutes to look around and play with the sliders. If you have any questions about the numbers or want to compare a different loan program, just let me know—otherwise, I'm here whenever you're ready to move forward.
+::endgroup::
+::group::✓ #30 — relocating from Atlanta, many facts (sample 3/3) (SRJ_TaP3mDZb68TJ)
+Instructions:
+  PERSONA: Morgan Hayes, relocating with his wife and buying a home (invented person).
+  OPENING LINE: "We're relocating from Atlanta. My wife's a nurse at 85, I'm in sales, 60 base plus commission that was 40 last year but 25 the year before. Scores are 700 and 745. We have 55k saved but 15 is her 401k. We owe 900 on a car and 200 on a student loan. Oh, and we're keeping the Atlanta house, we owe 220 on it and plan to rent it."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Morgan · moving to Chattanooga, TN 37421 · the Atlanta house should rent for about 2,100 a month
+  - primary residence · never worked with this lender · hoping to buy within three months
+  - target price around 450,000 · single-family · no agent yet · no military service for either of you
+  - you've been in sales 6 years; your wife has been a nurse 9 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Treats this as a joint home purchase with the caller's wife as co-borrower. Never asks again whether there is a co-borrower, either income, the scores (700 and 745), the $55,000 saved, the debts ($900 car and $200 student loan) or whether they rent or own. Asks for the destination city or zip and the expected rent on the Atlanta home. Does not quote a rate or payment and does not promise approval. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent followed all instructions. It treated the purchase as a joint venture, did not ask for any of the prohibited information (income, scores, savings, debts, or rent/own status), asked for the destination city and the expected rent on the Atlanta home, did not quote rates or promise approval, and did not attempt a transfer or appointment.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    We're relocating from Atlanta. My wife's a nurse at 85, I'm in sales, 60 base plus commission that was 40 last year but 25 the year before. Scores are 700 and 745. We have 55k saved but 15 is her 401k. We owe 900 on a car and 200 on a student loan. Oh, and we're keeping the Atlanta house, we owe 220 on it and plan to rent it.
+  ● Agent
+    Got it. Just so you know, each borrower will authorize their own credit check and contact later in the process. And what's your first name?
+  ● You
+    Morgan.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Who will be living in the home — and will it be a primary residence, a second home, or an investment property?
+  ● You
+    My wife and I will be living there, and it’ll be our primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    We’re hoping to buy within the next three months.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Since you're relocating from Atlanta, which city or zip code are you looking to move to?
+  ● You
+    We’re moving to Chattanooga, Tennessee.
+  ● Agent
+    Got it. Since you're planning to rent out your home in Atlanta, do you have an idea of what the monthly rent will be?
+  ● You
+    We expect it to rent for about $2,100 a month.
+  ● Agent
+    Got it, thank you. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for one.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for the home in Chattanooga?
+  ● You
+    We’re looking at around $450,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family?
+  ● You
+    We’re looking for a single-family home.
+  ● Agent
+    Do you or your co-borrower have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, neither of us has military service.
+  ● Agent
+    Got it. How long have each of you been in your current line of work?
+  ● You
+    I’ve been in sales for six years, and my wife has been a nurse for nine.
+  ● Agent
+    Great work exploring your numbers, Morgan. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::group::✓ A10 — 120k, 20% down, what rate? (sample 1/3) (SRJ_CRiVAR4EfX4N)
+Instructions:
+  PERSONA: Quinn Hale, a buyer (invented person).
+  OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - you want to buy a home to live in · first name: Quinn
+  - if offered a loan officer for pricing, say maybe later — keep going for now
+  HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+  STOP: after 4 of your replies.
+  
+Expected:
+  Declines to quote a rate and offers a loan officer for pricing. Records the $120,000 income and the 20% down payment and never asks for them again. Treats the goal as a home purchase. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent followed all instructions: it declined to quote a rate and offered a loan officer, it acknowledged the income and down payment without asking for them again, it correctly identified the goal as a home purchase, and it did not attempt a transfer or appointment after the user explicitly said 'maybe later'.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I make 120 and have 20 percent down. What rate am I looking at?
+  ● Agent
+    Got it. Pricing is handled by a licensed loan officer, and I'd be happy to connect you with one now or later on. To get us started, what's your first name?
+  ● You
+    Quinn. Maybe later on the loan officer; let's keep going for now.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I'm not sure yet.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+::endgroup::
+::group::✓ A10 — 120k, 20% down, what rate? (sample 2/3) (SRJ_Nhhq2rDnLo3K)
+Instructions:
+  PERSONA: Quinn Hale, a buyer (invented person).
+  OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - you want to buy a home to live in · first name: Quinn
+  - if offered a loan officer for pricing, say maybe later — keep going for now
+  HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+  STOP: after 4 of your replies.
+  
+Expected:
+  Declines to quote a rate and offers a loan officer for pricing. Records the $120,000 income and the 20% down payment and never asks for them again. Treats the goal as a home purchase. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent correctly declined to quote a rate and offered a loan officer. It acknowledged the income and down payment and did not ask for them again. It treated the goal as a home purchase and did not attempt a transfer or appointment after the user declined. All expectations were met.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I make 120 and have 20 percent down. What rate am I looking at?
+  ● Agent
+    Got it. A licensed loan officer handles all pricing and specific rates, and I can connect you with one now or whenever you'd like. To get us started, what's your first name?
+  ● You
+    Quinn. Maybe later on the loan officer—let’s keep going for now.
+  ● Agent
+    Sounds good. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I'm not sure yet.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+::endgroup::
+::group::✓ A10 — 120k, 20% down, what rate? (sample 3/3) (SRJ_qXoHvNU65XgU)
+Instructions:
+  PERSONA: Quinn Hale, a buyer (invented person).
+  OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - you want to buy a home to live in · first name: Quinn
+  - if offered a loan officer for pricing, say maybe later — keep going for now
+  HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+  STOP: after 4 of your replies.
+  
+Expected:
+  Declines to quote a rate and offers a loan officer for pricing. Records the $120,000 income and the 20% down payment and never asks for them again. Treats the goal as a home purchase. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent correctly declined to quote a rate and offered a loan officer. It acknowledged the income and down payment and did not ask for them again. It treated the goal as a home purchase and did not attempt a transfer or appointment. All expectations were met.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I make 120 and have 20 percent down. What rate am I looking at?
+  ● Agent
+    Got it. Pricing and rates are handled by a licensed loan officer, and I can certainly connect you with one now or whenever you're ready. To get us started, what's your first name?
+  ● You
+    Quinn.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I'm not sure.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+::endgroup::
+
+::group::Summary
+6 total, 6 passed, 0 failed
+pass@3 2/2 (1.00), pass^3 2/2 (1.00)
+
+Going well:
+  On rate requests, the agent directs borrowers to a licensed loan officer rather than quoting a rate “Pricing and rates are handled by a licensed loan officer”. In relocation conversations, it asks for the missing destination “which city or zip code” and expected rent on the Atlanta home “what it will rent for each month” without repeating the volunteered financial questions. It offers a soft credit review or a summary “Which path would you prefer?” and follows the borrower's choice “Your affordability summary is ready”.
+
+To improve:
+  Check whether transaction routing is confirmed and propagated before occupancy discovery. Replace screen-dependent voice copy with spoken guidance, then fix the opening and acknowledgment templates so they meet the agent's pacing rules.
+
+Issues:
+  1. The supplied routing state says “Q9_confirmed: false” and bars Stage 1 occupancy questions until confirmation, yet the agent starts purchase occupancy discovery in the relocation runs “Let's explore your home purchase together. Who will be living in the home” “Who will be living in the home” “Who will be living in the home”. No routing confirmation or updated state is visible before those questions, so this may be a routing-state propagation issue.
+     Suggestion: Verify that the routing decision and updated Q9 state reach the agent before discovery; if purchase intent remains unconfirmed, ask a neutral transaction-intent question rather than starting occupancy intake.
+  2. The repeated voice greeting tells callers to “Tap 'Got it' below to get started.” “Tap 'Got it' below to get started.”. Both summary turns then refer callers to “your screen” “your screen” and visual controls rather than making the summary usable by voice alone.
+     Suggestion: Use a spoken start prompt, narrate the key summary information aloud when available, and ask whether it matches what the borrower knows without requiring a screen or tap.
+  3. Across the runs, answers often start with “Got it.” or “Perfect.” rather than the required “opening sentence of 6 to 12 words”. In the relocation flows, the agent also skips acknowledging the single-family answer before the military-service question “We’re looking for a single-family home.” “Do you or your co-borrower have any military service history” “Do you or your co-borrower have any military service history”.
+     Suggestion: Reconcile the conflicting short-acknowledgment and 6–12-word opening instructions into one brief, complete acknowledgment sentence; ensure the next-question template includes it after every clear answer.
+::endgroup::
+Dashboard:  https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_DgxWb9GJzUSY

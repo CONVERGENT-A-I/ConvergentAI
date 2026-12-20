@@ -1,0 +1,1693 @@
+
+> backend@1.0.0 test
+> tsx src/__tests__/run-all-tests.ts
+
+🚀 Running Complete ConvergentAI Multi-Track Test Suite...
+
+🧪 Running Stage 1 Foundation & Multi-Track Unit Tests...
+
+❌ Stage 1 - Test 1 Failed: Config mismatch {
+  realtimeModel: 'gpt-realtime-mini',
+  realtimeVoice: 'coral',
+  summarizationModel: 'gpt-4o-mini',
+  textModel: 'gpt-4o-mini',
+  promptVersion: 'mvp-1',
+  expressiveMode: true,
+  section0Enabled: [Getter],
+  compactEveryNTurns: 6,
+  compactEveryMs: 180000,
+  keepRecentTurns: 4,
+  rotateSessionMs: 600000,
+  rotateEveryNTurns: 20,
+  forceCompactInputTokens: 6000,
+  vadMinSilenceMs: 400,
+  vadEndpointMinDelayMs: 350,
+  vadInterruptMinDurationMs: 500,
+  vadInterruptMinWords: 1,
+  groqApiKey: [Getter],
+  openaiApiKey: [Getter],
+  cartesiaKey: [Getter],
+  cartesiaVoiceId: [Getter],
+  cartesiaModel: 'cartesia/sonic-3.5',
+  elevenlabsApiKey: [Getter],
+  elevenlabsVoiceId: [Getter],
+  lemonsliceApiKey: [Getter],
+  lemonsliceAgentId: [Getter],
+  cerebrasApiKey: [Getter],
+  cerebrasExtractorApiKey: [Getter],
+  cerebrasBaseUrl: 'https://api.cerebras.ai/v1',
+  cerebrasReasoningEffort: 'low',
+  representativeRate: 0.06875,
+  representativeRateType: '30-year fixed conventional',
+  incomeBandThreshold: 0.28,
+  dtiBandThreshold: 0.45,
+  dtiHardCeiling: 0.5,
+  propertyTaxRate: 0.012,
+  homeownersInsFlat: 130,
+  homeownersInsRate: 0.005,
+  fhaMipRate: 0.0055,
+  usdaAnnualFeeRate: 0.0035
+}
+✅ Stage 1 - Test 2 Passed: BorrowerProfile multi-track field schemas (TT-PUR, TT-REF, TT-HEL) are valid.
+[context-manager] Database persistence ENABLED
+✅ Stage 1 - Test 3a Passed: Session correctly starts at Stage 1.
+✅ Stage 1 - Test 4a Passed: Purchase intent classifies to TT-PUR.
+✅ Stage 1 - Test 4b Passed: Refinance intent classifies to TT-REF.
+✅ Stage 1 - Test 4c Passed: HELOC intent classifies to TT-HEL.
+[context-manager]: Applied AUS result: approve_eligible -> pending field set to fd1_delivery
+[context-manager] ℹ️ Using session/room fallback as applicationId: session_1797715860887
+✅ Stage 1 - Test 5 Passed: applyAusResult transitions session to Stage 2.5 with fd1_delivery.
+
+🎉 ALL STAGE 1 FOUNDATION & MULTI-TRACK TESTS PASSED!
+[audit-debug] Logging submit_clicked event | appId: session_1797715860887, sessionId: session_1797715860887, mode: undefined
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "submit_clicked",
+  "applicationId": "session_1797715860887",
+  "sessionId": "session_1797715860887",
+  "loanAmountAtSubmission": 0,
+  "ltvAtSubmission": 0,
+  "transactionType": "heloc",
+  "timestamp": "2026-12-19T21:31:00.887Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715860887",
+  "sessionId": "session_1797715860887",
+  "eventType": "submit_clicked",
+  "metadata": {
+    "timestamp": "2026-12-19T21:31:00.887Z"
+  },
+  "loanAmount": 0,
+  "ltv": 0,
+  "transactionType": "heloc"
+}
+[app-service] Prisma is available, creating audit record...
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "aus_result_received",
+  "applicationId": "session_1797715860887",
+  "sessionId": "session_1797715860887",
+  "findingType": "Approve/Eligible",
+  "timestamp": "2026-12-19T21:31:00.892Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715860887",
+  "sessionId": "session_1797715860887",
+  "eventType": "aus_result_received",
+  "metadata": {
+    "findingType": "Approve/Eligible",
+    "timestamp": "2026-12-19T21:31:00.892Z"
+  }
+}
+[app-service] Prisma is available, creating audit record...
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+🧪 Running Stage 2 Calculation & AUS Unit Tests...
+
+✅ Stage 2 - Test 1 Passed: Conventional >80% LTV correctly calculates PMI.
+✅ Stage 2 - Test 2 Passed: Conventional <=80% LTV has $0 PMI.
+✅ Stage 2 - Test 3 Passed: FHA MIP calculated at 0.55% annually.
+✅ Stage 2 - Test 4 Passed: VA loan sets monthly MI to $0.
+✅ Stage 2 - Test 5 Passed: High DTI (>50%) correctly flags dtiAboveHardCeiling.
+✅ Stage 2 - Test 6 Passed: AUS payload built cleanly from profile.
+[AUS-Service]: Submitting loan payload to Automated Underwriting System... { loanAmount: 400000, ltv: '80.0%', dti: '33.1%' }
+[AUS-Service]: AUS Result: APPROVE_ELIGIBLE
+✅ Stage 2 - Test 7 Passed: AUS submit returned valid status -> 'approve_eligible'.
+
+🎉 ALL STAGE 2 CALCULATION & AUS TESTS PASSED!
+🧪 Running Stage 3 & 4 Prompts & Multi-Track Findings Delivery Unit Tests...
+
+✅ Stage 3 - Test 1 Passed: Stage 2.5 prompt rules present.
+✅ Stage 3 - Test 2 Passed: Q46 personalized greeting generated correctly.
+✅ Stage 3 - Test 3 Passed: Q55 mandatory SAFE Act refusal formulation present.
+✅ Stage 3 - Test 4 Passed: Purchase FD1, FD2, and FD-LOADING scripts present.
+✅ Stage 3 - Test 5 Passed: Refinance RFD1 and RFD2 scripts generated cleanly.
+✅ Stage 3 - Test 6 Passed: HELOC HFD1 and HFD2 scripts generated cleanly.
+✅ Stage 3 - Test 7 Passed: Stage 4 underwriting instructions dispatch track-specific formulations.
+✅ Stage 3 - Test 8 Passed: Missing borrower name safely defaults to fallback "there".
+✅ Stage 3 - Test 9 Passed: TT-HEQ (Home Equity Loan) correctly maps to EFD1 findings delivery.
+✅ Stage 3 - Test 10 Passed: Stage 4 handles all 5 underwriting statuses across all tracks.
+✅ Stage 3 - Test 11 Passed: Pre-Qualification Letter strictly restricted to TT-PUR (Compliance Item 11).
+❌ Stage 3 - Test 12 Failed: Q46 presentation script failed multi-track check or contained bionic eyes wording.
+[context-manager] Database persistence ENABLED
+[context-manager]: Auto-seeded heloc_timeline globally from Stage 1 timeline: "in the next 60 days"
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ Stage 3 - Test 13 Passed: heloc_timeline auto-seeded from Stage 1 timeline, eliminating duplicate timeline question.
+✅ Stage 3 - Test 14 Passed: Q47-E conditional privacy disclosure and unsolicited compliance ban are present.
+
+🎉 ALL STAGE 3 & 4 PROMPTS & MULTI-TRACK FINDINGS TESTS PASSED!
+🧪 Running Stage 4 Frontend Integration API Data Contract Tests...
+
+✅ Stage 4 - Test 1 Passed: Client API contract payload includes all required UI fields.
+✅ Stage 4 - Test 2 Passed: Raw DTI percentage is safely excluded from client payload.
+
+🎉 ALL STAGE 4 FRONTEND INTEGRATION TESTS PASSED!
+🧪 Running Stage 5 Audit Logging Unit Tests...
+
+✅ Stage 5 - Test 1 Passed: Audit log event payload format is valid.
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "slider_changed",
+  "sessionId": "session-xyz-987",
+  "timestamp": "2026-12-19T21:31:44.962Z",
+  "borrowerName": "David Beckham",
+  "sliderType": "purchase_price",
+  "previousValue": 500000,
+  "newValue": 550000,
+  "resultingDtiBand": "within",
+  "resultingIncomeBand": "within",
+  "resultingEstimatedPayment": 3450,
+  "applicationId": "session-xyz-987"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session-xyz-987",
+  "sessionId": "session-xyz-987",
+  "eventType": "slider_changed",
+  "metadata": {
+    "borrowerName": "David Beckham",
+    "timestamp": "2026-12-19T21:31:44.962Z"
+  },
+  "incomeBand": "within",
+  "dtiBand": "within",
+  "estimatedPayment": 3450,
+  "sliderType": "purchase_price",
+  "previousValue": 500000,
+  "newValue": 550000
+}
+[app-service] Prisma is available, creating audit record...
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5)
+    at async runStage5Tests (C:\Users\Sherry\Documents\Convergent_AI\backend\src\__tests__\stage5-audit-logging.test.ts:33:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+✅ Stage 5 - Test 2 Passed: logAffordabilityEvent executed successfully.
+
+🎉 ALL STAGE 5 AUDIT LOGGING TESTS PASSED!
+🧪 Running Stage 6 Pre-Qualification Letter Unit Tests...
+
+✅ Stage 6 - Test 1 Passed: Letter carries compliant title 'Pre-Qualification Letter'.
+✅ Stage 6 - Test 2 Passed: Borrower name and max amount formatted correctly.
+✅ Stage 6 - Test 3 Passed: Assigned MLO name and NMLS number present.
+✅ Stage 6 - Test 4 Passed: 90-day validity and non-commitment disclaimer verified.
+[Email-Service]: Sending Pre-Qualification Letter to david@example.com...
+[Email-Service]: Subject: Your Pre-Qualification Letter from Convergent Lending
+[Email-Service]: Pre-Qualification Letter successfully delivered to david@example.com
+✅ Stage 6 - Test 5 Passed: sendPrequalLetterEmail executed and delivered successfully.
+
+🎉 ALL STAGE 6 PRE-QUALIFICATION LETTER TESTS PASSED!
+🧪 Running Stage 7 End-to-End Flow Integration Test...
+
+[context-manager] Database persistence ENABLED
+1️⃣ Session initialized at stage: 1
+2️⃣ Affordability calculated -> PITIA: 3883 MI: 0
+3️⃣ Stage 2.5 Prompt generated and personalized.
+[AUS-Service]: Submitting loan payload to Automated Underwriting System... { loanAmount: 480000, ltv: '80.0%', dti: '33.9%' }
+[AUS-Service]: AUS Result: APPROVE_ELIGIBLE
+4️⃣ AUS Submission finished -> Result: approve_eligible
+[context-manager]: Applied AUS result: approve_eligible -> pending field set to fd1_delivery
+[context-manager] ℹ️ Using session/room fallback as applicationId: session_1797715937361
+5️⃣ Session updated -> Active Stage: 2.5 Pending Field: fd1_delivery
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "aus_result_received",
+  "sessionId": "e2e-test-session",
+  "timestamp": "2026-12-19T21:32:17.363Z",
+  "borrowerName": "David Beckham",
+  "purchasePriceAtSubmission": 600000,
+  "downPaymentAtSubmission": 120000,
+  "findingType": "Approve/Eligible",
+  "applicationId": "e2e-test-session"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "e2e-test-session",
+  "sessionId": "e2e-test-session",
+  "eventType": "aus_result_received",
+  "metadata": {
+    "borrowerName": "David Beckham",
+    "findingType": "Approve/Eligible",
+    "timestamp": "2026-12-19T21:32:17.363Z"
+  },
+  "purchasePrice": 600000,
+  "downPayment": 120000
+}
+[app-service] Prisma is available, creating audit record...
+[audit-debug] Logging submit_clicked event | appId: session_1797715937361, sessionId: session_1797715937361, mode: undefined
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "submit_clicked",
+  "applicationId": "session_1797715937361",
+  "sessionId": "session_1797715937361",
+  "loanAmountAtSubmission": 0,
+  "ltvAtSubmission": 0,
+  "borrowerName": "David Beckham",
+  "timestamp": "2026-12-19T21:32:17.380Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715937361",
+  "sessionId": "session_1797715937361",
+  "eventType": "submit_clicked",
+  "metadata": {
+    "borrowerName": "David Beckham",
+    "timestamp": "2026-12-19T21:32:17.380Z"
+  },
+  "loanAmount": 0,
+  "ltv": 0
+}
+[app-service] Prisma is available, creating audit record...
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "aus_result_received",
+  "applicationId": "session_1797715937361",
+  "sessionId": "session_1797715937361",
+  "findingType": "Approve/Eligible",
+  "timestamp": "2026-12-19T21:32:17.381Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715937361",
+  "sessionId": "session_1797715937361",
+  "eventType": "aus_result_received",
+  "metadata": {
+    "findingType": "Approve/Eligible",
+    "timestamp": "2026-12-19T21:32:17.381Z"
+  }
+}
+[app-service] Prisma is available, creating audit record...
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5)
+    at async runStage7E2ETests (C:\Users\Sherry\Documents\Convergent_AI\backend\src\__tests__\stage7-e2e-flow.test.ts:52:3) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+6️⃣ Audit event logged.
+[Email-Service]: Sending Pre-Qualification Letter to david@example.com...
+[Email-Service]: Subject: Your Pre-Qualification Letter from Convergent Lending
+[Email-Service]: Pre-Qualification Letter successfully delivered to david@example.com
+7️⃣ Pre-Qualification letter generated and emailed.
+
+🎉 STAGE 7 END-TO-END FLOW INTEGRATION TEST PASSED SUCCESSFULLY!
+🧪 Running Stage 8 (v8.7 Features) Unit Tests...
+
+✅ Stage 8 - Test 1 Passed: Zip lookup parses state, tax rate (1.7%), and USDA eligibility correctly.
+✅ Stage 8 - Test 2 Passed: Zip lookup returns California tax rate (1.25%).
+✅ Stage 8 - Test 3 Passed: Affordability calculator dynamically applies zip code tax rate.
+[credit-sanitizer] STT mis-transcription sanitized: "$710000" -> "710"
+[credit-sanitizer] STT mis-transcription sanitized: "$710000" -> "710"
+[credit-sanitizer] STT mis-transcription sanitized: "$710,000" -> "710"
+[credit-sanitizer] STT mis-transcription sanitized: "$710,000" -> "710"
+[credit-sanitizer] STT mis-transcription sanitized: "710000" -> "710"
+[credit-sanitizer] STT mis-transcription sanitized: "710000" -> "710"
+✅ Stage 8 - Test 4 Passed: STT mis-transcription credit score sanitizer cleans $710000 / $710,000 -> 710.
+Assertion failed: Expected Q48 Funds Line prompt block
+Assertion failed: Expected upgrade narration prompt block
+Assertion failed: Expected Stated Mode Q58 debt update extension
+✅ Stage 8 - Test 4 Passed: Stated-Data Mode prompt package includes Q46-S, Q46 Addendum, Q48 Funds Line, upgrade narration, and Q58 debt extension.
+Assertion failed: Expected Verified Q46 prompt block
+✅ Stage 8 - Test 5 Passed: Verified Mode prompt package enforces bureau-locked debt formulation.
+✅ Stage 8 - Test 6 Passed: Path B (explore_first) routes directly to Stage 2.5 Stated-Data Mode with seeded defaults.
+✅ Stage 8 - Test 7 Passed: Path A (soft_pull) OTP gate captures contact_email, contact_mobile, otp_verified correctly.
+✅ Stage 8 - Test 8 Passed: Q43 revised to military service only (rural handled by Q42 zip code).
+
+🎉 ALL STAGE 8 (v8.7 SPECIFICATION) TESTS PASSED!
+
+🧪 Running Refinance Track (TT-REF) Stage 2 Unit & Flow Tests...
+
+✅ Refinance - Test 1 Passed: Refinance Stage 2 prompt instructions generated cleanly.
+[context-manager] Database persistence ENABLED
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ Refinance - Test 2a Passed: Starts Stage 2 with gross_annual_income.
+✅ Refinance - Test 2b Passed: Advances to monthly_debt.
+✅ Refinance - Test 2c Passed: Advances to credit_range.
+✅ Refinance - Test 2d Passed: Advances to current_mortgage_type (RQ-LOANTYPE).
+✅ Refinance - Test 2f Passed: Advances to property_value (RQ23).
+✅ Refinance - Test 2g Passed: Advances to first_mortgage_balance (RQ22).
+✅ Refinance - Test 2h Passed: Advances to current_mortgage_rate (RQ21).
+✅ Refinance - Test 2i Passed: Advances to current_mortgage_payment (RQ24).
+✅ Refinance - Test 2j Passed: Advances to remaining_term_years (RQ25).
+✅ Refinance - Test 2k Passed: Advances to closing_costs_preference (RQ-CLOSINGCOSTS).
+✅ Refinance - Test 2k-2 Passed: Advances to prior_refinance (RQ28).
+✅ Refinance - Test 2k-3 Passed: Advances to stay_duration_years (RQ29).
+✅ Refinance - Test 2l Passed: Advances to job_tenure_type (RQ-EMPLOYER).
+[context-manager]: Transitioning to STAGE 2 Closing Transition (Refinance)!
+✅ Refinance - Test 2m Passed: Advances to stage2_closing_offer (Two-Path Choice).
+[context-manager]: Applied AUS result: approve_eligible -> pending field set to fd1_delivery
+[context-manager] ℹ️ Using session/room fallback as applicationId: session_1797715978023
+✅ Refinance - Test 3a Passed: applyAusResult transitions to Stage 2.5 with fd1_delivery.
+✅ Refinance - Test 3b Passed: Refinance track context preserved through findings delivery.
+[context-manager] Database persistence ENABLED
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ Refinance - Test 4a Passed: Cash-out flow branches to cash_out_amount.
+✅ Refinance - Test 4b Passed: Advances from cash_out_amount to prior_refinance.
+✅ Refinance - Test 5 Passed: All 4 loan-type sub-track overview blocks present.
+✅ Refinance - Test 6 Passed: USDA overview contains mandatory cash-out prohibition.
+✅ Refinance - Test 8 Passed: $0 first mortgage balance (free and clear) processed correctly.
+✅ Refinance - Test 9 Passed: Extremely short remaining term processed correctly.
+✅ Refinance - Test 10 Passed: Unknown loan type correctly suppresses specific sub-track overview blocks, defaulting to general refinance.
+
+🎉 ALL REFINANCE FLOW TESTS PASSED!
+
+[audit-debug] Logging submit_clicked event | appId: session_1797715978023, sessionId: session_1797715978023, mode: undefined
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "submit_clicked",
+  "applicationId": "session_1797715978023",
+  "sessionId": "session_1797715978023",
+  "loanAmountAtSubmission": 0,
+  "ltvAtSubmission": 0,
+  "transactionType": "refinance",
+  "timestamp": "2026-12-19T21:32:58.025Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715978023",
+  "sessionId": "session_1797715978023",
+  "eventType": "submit_clicked",
+  "metadata": {
+    "timestamp": "2026-12-19T21:32:58.025Z"
+  },
+  "loanAmount": 0,
+  "ltv": 0,
+  "transactionType": "refinance"
+}
+[app-service] Prisma is available, creating audit record...
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "aus_result_received",
+  "applicationId": "session_1797715978023",
+  "sessionId": "session_1797715978023",
+  "findingType": "Approve/Eligible",
+  "timestamp": "2026-12-19T21:32:58.030Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715978023",
+  "sessionId": "session_1797715978023",
+  "eventType": "aus_result_received",
+  "metadata": {
+    "findingType": "Approve/Eligible",
+    "timestamp": "2026-12-19T21:32:58.030Z"
+  }
+}
+[app-service] Prisma is available, creating audit record...
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+🧪 Running HELOC Track (TT-HEL) Stage 2 Unit & Flow Tests...
+
+✅ HELOC - Test 1 Passed: HELOC Stage 2 prompt instructions generated cleanly.
+[context-manager] Database persistence ENABLED
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ HELOC - Test 2a Passed: Starts Stage 2 with gross_annual_income.
+✅ HELOC - Test 2b Passed: Advances to monthly_debt.
+✅ HELOC - Test 2c Passed: Advances to credit_range.
+✅ HELOC - Test 2d Passed: Advances to heloc_risk_acknowledged (HQ16/HQ19).
+✅ HELOC - Test 2e Passed: Advances to heloc_rate_comfort (HQ24).
+✅ HELOC - Test 2f Passed: Advances to property_value (HQ20).
+✅ HELOC - Test 2g Passed: Advances to first_mortgage_balance (HQ21).
+✅ HELOC - Test 2h Passed: Advances to heloc_line_amount (HQ22).
+✅ HELOC - Test 2i Passed: Advances to heloc_draw_use (HQ23).
+✅ HELOC - Test 2j Passed: Advances to heloc_prior (HQ25).
+✅ HELOC - Test 2k Passed: Advances to heloc_timeline (HQ26).
+✅ HELOC - Test 2l Passed: Advances to job_tenure_type.
+[context-manager]: Transitioning to STAGE 2 Closing Transition (HELOC)!
+✅ HELOC - Test 2m Passed: Advances to stage2_closing_offer (Two-Path Choice).
+[context-manager]: Applied AUS result: approve_eligible -> pending field set to fd1_delivery
+[context-manager] ℹ️ Using session/room fallback as applicationId: session_1797715999994
+✅ HELOC - Test 3a Passed: applyAusResult transitions to Stage 2.5 with fd1_delivery.
+✅ HELOC - Test 3b Passed: HELOC track context preserved through findings delivery.
+✅ HELOC - Test 4 Passed: 85% Combined LTV maximum line cap calculated accurately ($160,000 max line on $600k property with $350k 1st balance).
+✅ HELOC - Test 5 Passed: Fixed rate preference handles TT-HEQ / home equity loan guidance.
+✅ HELOC - Test 6 Passed: Draw-to-repayment transition disclosure (HQ19) is proactively included.
+✅ HELOC - Test 7 Passed: Prompt builder supports various draw uses seamlessly.
+✅ HELOC - Test 8 Passed: Stated vs Verified mode prompt contexts generated cleanly.
+[context-manager] Database persistence ENABLED
+[context-manager]: Auto-seeded heloc_timeline globally from Stage 1 timeline: "within 30 days"
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ HELOC - Test 10 Passed: heloc_timeline is skipped if timeline was already seeded from Stage 1.
+[context-manager] Database persistence ENABLED
+[context-manager]: Auto-seeded heloc_timeline globally from Stage 1 timeline: "in a couple of weeks"
+✅ HELOC - Test 11 Passed: heloc_timeline is auto-seeded globally even before reaching it in the sequence.
+
+🎉 ALL HELOC FLOW TESTS PASSED!
+
+[audit-debug] Logging submit_clicked event | appId: session_1797715999994, sessionId: session_1797715999994, mode: undefined
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "submit_clicked",
+  "applicationId": "session_1797715999994",
+  "sessionId": "session_1797715999994",
+  "loanAmountAtSubmission": 0,
+  "ltvAtSubmission": 0,
+  "transactionType": "heloc",
+  "timestamp": "2026-12-19T21:33:19.995Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715999994",
+  "sessionId": "session_1797715999994",
+  "eventType": "submit_clicked",
+  "metadata": {
+    "timestamp": "2026-12-19T21:33:19.995Z"
+  },
+  "loanAmount": 0,
+  "ltv": 0,
+  "transactionType": "heloc"
+}
+[app-service] Prisma is available, creating audit record...
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "aus_result_received",
+  "applicationId": "session_1797715999994",
+  "sessionId": "session_1797715999994",
+  "findingType": "Approve/Eligible",
+  "timestamp": "2026-12-19T21:33:20.000Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797715999994",
+  "sessionId": "session_1797715999994",
+  "eventType": "aus_result_received",
+  "metadata": {
+    "findingType": "Approve/Eligible",
+    "timestamp": "2026-12-19T21:33:20.000Z"
+  }
+}
+[app-service] Prisma is available, creating audit record...
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+🧪 Running Stage 9 Compliance Audit Gap Remediation Tests (13 Gaps)...
+
+--- Testing HG-1: RQ28 and RQ29 in Refinance Sequence ---
+[context-manager] Database persistence ENABLED
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ Gap HG-1.1 Passed: Refinance sequence reaches prior_refinance (RQ28).
+✅ Gap HG-1.2 Passed: Refinance sequence reaches stay_duration_years (RQ29).
+✅ Gap HG-1.3 Passed: Refinance sequence advances from stay_duration_years to job_tenure_type.
+
+--- Testing HG-2: RQ26 Conditional Routing ---
+[context-manager] Database persistence ENABLED
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ Gap HG-2.1 Passed: USDA track skips RQ26 and auto-sets refinance_type=rate_term.
+[context-manager] Database persistence ENABLED
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ Gap HG-2.2 Passed: Unknown mortgage type track asks RQ26 refinance_type.
+
+--- Testing HG-3 & SG-10: Sub-track overviews and gating instructions ---
+✅ Gap HG-3 & SG-10 Passed: Sub-track overviews include verbatim scripts and [DO NOT DELIVER UNPROMPTED] gating.
+
+--- Testing SG-1: USDA cash-out response names 3 alternatives ---
+✅ Gap SG-1 Passed: USDA prompt explicitly names all 3 rate-and-term alternatives.
+
+--- Testing SG-4: Stage 3 Section 3B Refinance Questions ---
+✅ Gap SG-4 Passed: Stage 3 includes all 3 Refinance Section 3B product-fit questions.
+
+--- Testing SG-5: Refinance Stage 3 Closing Transition Prompt ---
+✅ Gap SG-5 Passed: Refinance Stage 3 Closing Transition prompt uses track-adapted vocabulary.
+
+--- Testing SG-8: EQ16 Fixed Rate Risk Disclosure for TT-HEQ ---
+✅ Gap SG-8 Passed: TT-HEQ delivers EQ16 fixed-rate disclosure without variable-rate risk language.
+
+--- Testing SG-9: RQ30 Rate Refusal Script with MLO Offer ---
+✅ Gap SG-9 Passed: RQ30 rate inquiry response includes mandatory MLO-connection offer.
+
+--- Testing SG-7: Stage 2.5 30+ Second Loading Message ---
+✅ Gap SG-7 Passed: Stage 2.5 includes the 30+ second extended loading state message.
+
+--- Testing SG-2: RQ27-MAXOUT in Refinance Prompt ---
+✅ Gap SG-2 Passed: RQ27-MAXOUT is fully specified in the prompt.
+
+--- Testing Layer 2 Stage Selector Routing ---
+✅ Layer 2 Selector: All tracks (TT-REF, TT-HEL, TT-HEQ, TT-PUR) route cleanly across Stage 2 and Stage 3.
+
+--- Testing Gaps G2 & G3: HELOC Sequence with HQ25 and HQ26 ---
+[context-manager] Database persistence ENABLED
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+✅ Gap G2 Passed: HELOC sequence reaches heloc_prior (HQ25).
+✅ Gap G3 Passed: HELOC sequence reaches heloc_timeline (HQ26).
+✅ Gaps G2 & G3 Passed: HELOC sequence advances seamlessly from heloc_timeline to job_tenure_type.
+
+--- Testing Gap G4: Stage 4 Findings Delivery for TT-HEQ (EFD1/EFD2) vs TT-HEL (HFD1/HFD2) ---
+✅ Gap G4 Passed: TT-HEQ cleanly delivers EFD1/EFD2 and TT-HEL cleanly delivers HFD1/HFD2 without terminology bleeding.
+
+🎉 ALL COMPLIANCE AUDIT GAP REMEDIATION TESTS PASSED 100%!
+🧪 Running Stage 10 Edge Cases, Boundaries & Stress Tests...
+
+--- Suite 1: Financial Calculator Boundary Conditions ---
+✅ 1.1 Conventional exact 80.0% LTV boundary has exactly $0 PMI
+✅ 1.2 Conventional 80.01% LTV correctly triggers PMI
+✅ 1.3 Zero gross income handled safely without NaN or divide-by-zero
+✅ 1.4 Zero down payment (100% LTV) computes full loan amount with PMI
+✅ 1.5 Down payment exceeding purchase price safely clamped to zero loan amount and $0 P&I
+✅ 1.6 Negative monthly debt sanitized to >= 0 without error
+✅ 1.7 High DTI (>50%) correctly trips hard ceiling flag
+✅ 1.8 VA loan correctly adds 2.15% funding fee to loan amount with $0 monthly MI
+✅ 1.9 USDA loan calculates 0.35% annual fee correctly
+✅ 1.10 FHA loan calculates 0.55% annual MIP correctly
+
+--- Suite 2: HELOC CLTV & Refinance Cash-Out Hard Ceilings ---
+✅ 2.1 Standard HELOC 85% CLTV produces exact $160,000 line
+✅ 2.2 HELOC at exact 85% CLTV boundary yields $0 available line
+✅ 2.3 HELOC with 1st mortgage over 85% CLTV clamps safely to $0 (never negative)
+✅ 2.4 Refinance cash-out 80% LTV produces exact $80,000 limit
+✅ 2.5 Refinance cash-out at exact 80% LTV boundary yields $0 max cash-out
+✅ 2.6 Refinance with balance > 80% LTV clamps safely to $0 (never negative)
+
+--- Suite 3: STT Mis-Transcription & Regex Boundaries ---
+[credit-sanitizer] STT mis-transcription sanitized: "$710000" -> "710"
+✅ 3.1 Sanitizer cleans $710000 -> 710
+[credit-sanitizer] STT mis-transcription sanitized: "$750,000" -> "750"
+✅ 3.2 Sanitizer cleans $750,000 -> 750
+[credit-sanitizer] STT mis-transcription sanitized: "780000" -> "780"
+✅ 3.3 Sanitizer cleans 780000 -> 780
+✅ 3.4 Sanitizer cleans $640 -> 640
+✅ 3.5 Standard 720 unchanged
+✅ 3.6 Tier name extracted cleanly -> "Excellent"
+✅ 3.7 Non-tier range string preserved
+✅ 3.8 "This is my second time" does NOT trigger Path B
+✅ 3.9 "I want a second mortgage" does NOT trigger Path B
+✅ 3.10 "second home" does NOT trigger Path B
+✅ 3.11 "second option" triggers Path B
+✅ 3.12 "second choice" triggers Path B
+✅ 3.13 "Build from what I shared" triggers Path B
+✅ 3.14 "explore first" triggers Path B
+✅ 3.15 isAtClosingOffer is TRUE in Stage 2
+✅ 3.16 isAtClosingOffer is strictly FALSE in Stage 3A (no infinite re-ask loop)
+
+--- Suite 4: Track Isolation & Compliance Verification ---
+✅ 4.1 Purchase track findings delivery includes 90-day pre-qualification letter
+✅ 4.2 Refinance track (RFD1) strictly prohibits pre-qualification letter mention (Item 11)
+✅ 4.3 HELOC track (HFD1) strictly prohibits pre-qualification letter mention (Item 11)
+✅ 4.4 Home Equity Loan track (EFD1) strictly prohibits pre-qualification letter mention
+✅ 4.5 USDA Refinance prompt explicitly includes strict cash-out prohibition
+✅ 4.6 TT-HEQ includes fixed-rate collateral risk disclosure (EQ16)
+✅ 4.7 TT-HEL includes variable rate and draw-to-repayment transition disclosure (HQ16/HQ19)
+
+--- Suite 5: Multi-Session Independence & State Isolation ---
+[context-manager] Database persistence ENABLED
+[context-manager] Database persistence ENABLED
+✅ 5.1 Concurrent session borrower profiles maintain strict memory isolation
+✅ 5.2 Workflow state transitions in Session A do not pollute Session B
+
+--- Suite 6: TTS Normalization & Pronunciation Edge Cases ---
+✅ 6.1 "VA" normalized to "Veterans Affairs" to prevent state abbreviation expansion
+✅ 6.2 "W-2s" and "W2" smoothly normalized to "W-twos" and "W-two"
+
+--- Suite 7: Extreme Financial Bounds & Negative Inputs ---
+✅ 7.1 Jumbo loan (multi-million) calculates safely without overflow
+✅ 7.2 Extremely high DTI (> 90%) correctly flags hard ceiling
+✅ 7.3 Sanitizer handles minimum absolute score (300)
+✅ 7.4 Negative inputs safely clamped to prevent negative loans and NaNs
+
+--- Suite 8: Contradictory Inputs & Flow Deviations ---
+[context-manager] Database persistence ENABLED
+✅ 8.1 Mortgage goal switch without full transaction_type reset safely ignored/prevented by State Manager
+[context-manager] Database persistence ENABLED
+✅ 8.2 State manager strictly enforces mandatory fields (e.g. timeline) before advancing stages
+
+--- Suite 9: Affirmative Confirmation Edge Cases ---
+✅ 9.1 "Yeah, that's correct" is recognized as affirmative
+✅ 9.2 "Looks good to me" is recognized as affirmative
+✅ 9.3 "No, that is correct" (correction affirmation) is recognized as affirmative
+✅ 9.4 "No, that's wrong" is safely rejected as negative
+✅ 9.5 "Actually, I need to update that" is safely rejected as negative
+
+======================================================
+✨ STAGE 10 COMPLETED: 54 PASSED, 0 FAILED
+======================================================
+
+🧪 Running Comprehensive Multi-Suite Audit Verification Tests (50+ Test Cases)...
+
+--- Suite 1: Employer Data Handling & Convergent AI Soft Pull ---
+[context-manager] Database persistence ENABLED
+  ✅ Test 1: Soft credit pull sets profile.employer to Convergent AI
+[context-manager] Database persistence ENABLED
+  ✅ Test 2: Soft pull ensures employer is set to Convergent AI
+  ✅ Test 3: buildPrefillEmployerScript formats confirmation question with Convergent AI
+  ✅ Test 4: buildPrefillEmployerScript defaults to Convergent AI when employer is unset
+[context-manager] Database persistence ENABLED
+  ✅ Test 5: employer_correction updates profile.employer from Convergent AI to new user-stated company
+[context-manager] Database persistence ENABLED
+  ✅ Test 6: employer_correction ignores null correction values, retaining Convergent AI
+[context-manager] Database persistence ENABLED
+  ✅ Test 7: Initial profile does not contain employer prior to soft pull
+[context-manager] Database persistence ENABLED
+  ✅ Test 8: prefilled_fields_confirmed.employer marks employer as confirmed
+[context-manager] Database persistence ENABLED
+  ✅ Test 9: Borrower correction overrides hardcoded Convergent AI to self-employed
+  ✅ Test 10: Employer name trimmed of extraneous whitespace
+
+--- Suite 2: Loan Officer Stage Gate (Stage 5 ONLY) ---
+  ✅ Test 11: Stage 1 is not eligible for LO transfer classifier
+  ✅ Test 12: Stage 2 is not eligible for LO transfer classifier
+  ✅ Test 13: Stage 2.5 is not eligible for LO transfer classifier
+  ✅ Test 14: Stage 3 is not eligible for LO transfer classifier
+  ✅ Test 15: Stage 3A is not eligible for LO transfer classifier
+  ✅ Test 16: Stage 4 is not eligible for LO transfer classifier
+  ✅ Test 17: Stage 5 IS strictly eligible for LO transfer classifier
+  ✅ Test 18: Non-Stage-5 turn bypasses LLM inference and defaults loIntent to uncertain
+
+--- Suite 3: LO Transfer Keyword Pre-Filter Accuracy ---
+  ✅ Test 19: Keyword pre-filter matches "connect" and "loan officer"
+  ✅ Test 20: Keyword pre-filter matches "transfer" and "real person"
+  ✅ Test 21: Keyword pre-filter matches "speak" and "someone"
+  ✅ Test 22: Keyword pre-filter matches "talk"
+  ✅ Test 23: Keyword pre-filter matches "schedule" and "yes"
+  ✅ Test 24: Keyword pre-filter correctly rejects standard income utterance
+  ✅ Test 25: Keyword pre-filter correctly rejects property type utterance
+  ✅ Test 26: Keyword pre-filter correctly rejects monthly debt utterance
+
+--- Suite 4: Contact Mobile Script Inversion & Formatting ---
+  ✅ Test 27: contact_mobile acknowledges captured email when contact_email exists
+  ✅ Test 28: contact_mobile does NOT claim to have mobile when email is not yet captured (fixed inversion)
+  ✅ Test 29: contact_mobile includes polite apology prefix when attempt count >= 1
+  ✅ Test 30: contact_mobile omits apology prefix on initial clean attempt
+  ✅ Test 31: Standard dashed US phone number format matched by phone regex
+  ✅ Test 32: Parenthesized US phone number format matched by phone regex
+  ✅ Test 33: agent.ts contact_email script matches the email-only script under test
+  ✅ Test 34: contact_email asks for email only (no mobile) when mobile is not yet captured
+  ✅ Test 35: contact_email acknowledges a mobile number captured earlier
+  ✅ Test 36: contact_email includes apology prefix on re-ask
+
+--- Suite 5: Military / Rural Fast-Path Detection ---
+  ✅ Test 37: Detects active duty Army service as "military"
+  ✅ Test 38: Detects Air Force veteran as "military"
+  ✅ Test 39: Detects National Guard as "military"
+  ✅ Test 40: Detects surviving spouse as "military"
+  ✅ Test 41: Detects rural USDA farm property as "rural"
+  ✅ Test 42: Detects small town country property as "rural"
+  ✅ Test 43: Detects both military veteran and rural property as "both"
+  ✅ Test 44: Explicit negative maps cleanly to "neither"
+
+--- Suite 6: Security Input Length Guards ---
+  ✅ Test 45: Normal 41-character message allowed
+  ✅ Test 46: 500-character message allowed
+  ✅ Test 47: Exact 8,000-character boundary message allowed
+  ✅ Test 48: 8,001-character message safely blocked by security guard
+  ✅ Test 49: 50,000-character overflow attack safely blocked by security guard
+  ✅ Test 50: Zero-length empty string handled safely without error
+
+--- Suite 7: Circle-Back Rule & Question Bypass ---
+  ✅ Test 51: Layer 3TurnContext includes CIRCLE-BACK RULE when field is pending
+  ✅ Test 52: CIRCLE-BACK RULE specifies the active field name (monthly_debt)
+  ✅ Test 53: Layer 3TurnContext omits CIRCLE-BACK RULE when no field is pending
+  ✅ Test 54: isQuestionOrCorrection detects "worried" as off-flow question/concern
+  ✅ Test 55: isQuestionOrCorrection detects "elaborate" and "more info"
+  ✅ Test 56: isQuestionOrCorrection detects "sounds expensive" and "why"
+
+--- Suite 8: Silent Turn Re-Prompt Completeness ---
+  ✅ Test 57: Exact count of 27 audit-added reprompt fields defined
+  ✅ Test 58: HELOC risk disclosure reprompt field exists
+  ✅ Test 59: Prefill employer reprompt field exists
+  ✅ Test 60: Stage 5 escalation preference reprompt field exists
+  ✅ Test 61: Stage 5 scheduled call time reprompt field exists
+  ✅ Test 62: Soft pull disclosure authorization reprompt field exists
+
+--- Suite 9: Occupancy Advisory Enforcement Across All Stage 2 Tracks ---
+  ✅ Test 63: Stage 2 Purchase prompt advises borrower on investment occupancy restrictions
+  ✅ Test 64: Stage 2 HELOC prompt advises borrower on investment equity guidelines
+  ✅ Test 65: Stage 2 Refinance prompt advises borrower on investment refinance rules
+  ✅ Test 66: Primary residence occupancy omits investment advisory cleanly
+
+--- Suite 10: HELOC State Synchronization & Mode Transitions ---
+[context-manager] Database persistence ENABLED
+[context-manager] Stage2: heloc_risk_acknowledged=true (draw & repayment periods acknowledged)
+  ✅ Test 67: heloc_risk_acknowledged set to true on extraction
+  ✅ Test 68: heloc_draw_period_understood synchronized to true
+  ✅ Test 69: heloc_repayment_period_understood synchronized to true
+[context-manager] Database persistence ENABLED
+[context-manager] Stage2: Switched transaction_type to TT-HEQ due to fixed rate preference
+[context-manager] Stage2: heloc_rate_comfort=fixed
+  ✅ Test 70: Fixed rate comfort preference switches transaction_type to TT-HEQ
+  ✅ Test 71: heloc_rate_comfort saved as fixed
+[context-manager] Database persistence ENABLED
+[context-manager] Stage2: heloc_rate_comfort=variable
+  ✅ Test 72: Variable rate comfort preference preserves TT-HEL
+  ✅ Test 73: heloc_rate_comfort saved as variable
+[context-manager] Database persistence ENABLED
+  ✅ Test 74: Declining/skipping heloc_risk_acknowledged defaults risk acknowledged to true
+  ✅ Test 75: Declining/skipping heloc_risk_acknowledged preserves synchronized understood flags
+  ✅ Test 76: Selecting Path A resets closingOfferDelivered flag
+--- Suite 11: Latency Optimizations, Sentinel Fixes, Metadata & Repetition Guards ---
+[context-manager] Database persistence ENABLED
+  ✅ Test 77: Confirmed fields (mortgage_goal, occupancy) omitted from extraction list
+  ✅ Test 78: Unconfirmed fields remain in extraction list
+[context-manager] Database persistence ENABLED
+  ✅ Test 79: Stage 1 extraction list is empty when all fields are confirmed
+[context-manager] Database persistence ENABLED
+  ✅ Test 80: affordability_profile_correction sentinel resolved to processed without sweep warning
+[context-manager] Database persistence ENABLED
+[context-manager] Session ID set: test-room-session-456
+  ✅ Test 81: Session context provides valid sessionId fallback
+[context-manager] Database persistence ENABLED
+[context-manager] Application ID set: app_12345_abc
+[context-manager] Session ID set: sess_67890_def
+  ✅ Test 82: Metadata parser extracts and sets applicationId
+  ✅ Test 83: Metadata parser extracts and sets sessionId
+  ✅ Test 84: Prefill name and address script is not repeated when delivered flag is true
+  ✅ Test 85: Affirmative response advances to prefill_employer cleanly
+[context-manager] Database persistence ENABLED
+[OTP-Service]: Contact info confirmed by borrower. Generated mock OTP: 123456
+[OTP-Service]: OTP sent to david@example.com and 555-0199
+  ✅ Test 86: handleContactInfoConfirmed marks contact_info_confirmed = true
+  ✅ Test 87: handleContactInfoConfirmed generates mock OTP code 123456
+  ✅ Test 88: State machine advances from contact_confirm_display to otp_verification
+  ✅ Test 89: All standard voice confirmation phrases match affirmative pattern
+  ✅ Test 90: PENDING_FIELD_REPROMPT has contact_full_name entry
+  ✅ Test 91: PENDING_FIELD_REPROMPT has contact_confirm_display entry
+[context-manager] Database persistence ENABLED
+  ✅ Test 92: contact_confirm_correction is deterministic field
+  ✅ Test 93: contact_confirm_correction is stage boundary field
+  ✅ Test 94: PENDING_FIELD_REPROMPT has contact_confirm_correction entry
+  ✅ Test 95: formatPhoneForSpeech formats 10-digit number
+  ✅ Test 96: formatPhoneForSpeech formats 11-digit +1 number
+  ✅ Test 97: formatPhoneForSpeech handles dashed input
+[context-manager] Database persistence ENABLED
+  ✅ Test 98: advanceWorkflow routes to contact_confirm_correction when correction needed
+  ✅ Test 99: advanceWorkflow routes back to contact_confirm_display once correction flag is cleared
+
+--- Suite 12: Session Recovery State Rehydration ---
+[context-manager] Database persistence ENABLED
+  ✅ Test 100: hydrateFromSnapshot overwrites activeStage correctly
+  ✅ Test 101: hydrateFromSnapshot merges profile data correctly
+  ✅ Test 102: hydrateFromSnapshot merges new profile keys correctly
+
+======================================================
+✨ ALL 102 AUDIT FIX VERIFICATION TESTS PASSED (0 FAILED)!
+======================================================
+
+🧪 Running UI Inline Field Correction Unit Tests (Suite 14)...
+
+[agent]: contact_ui_field_correction received from UI: field=fullName, value=David L. Patten Jr.
+  ✅ Test 1: Assembles complete full name
+  ✅ Test 2: Synchronizes borrower_name
+  ✅ Test 3: Synchronizes legal_name
+  ✅ Test 4: Sets contact_name_confirmed flag
+[agent]: contact_ui_field_correction received from UI: field=fullName, value=Maria de la Cruz
+  ✅ Test 5: Assembles full name with compound surname
+[agent]: contact_ui_field_correction received from UI: field=fullName, value=Cher
+  ✅ Test 6: Full name is "Cher" without duplicate suffix
+[agent]: contact_ui_field_correction received from UI: field=fullName, value=   
+  ✅ Test 7: Whitespace input does not overwrite existing profile name
+[agent]: contact_ui_field_correction received from UI: field=name, value=Alice Wonderland
+  ✅ Test 8: Alias field="name" correctly updates profile
+[agent]: contact_ui_field_correction received from UI: field=firstName, value=Dave
+  ✅ Test 9: Updates first token of contact_name
+  ✅ Test 10: Confirms name
+[agent]: contact_ui_field_correction received from UI: field=lastName, value=Patton
+  ✅ Test 11: Updates last token of contact_name
+[agent]: contact_ui_field_correction received from UI: field=lastName, value=Sarkisian
+  ✅ Test 12: Appends last name to single name
+[agent]: contact_ui_field_correction received from UI: field=email, value=  David.Patten@Gmail.COM  
+  ✅ Test 13: Cleans, trims and lowercases email
+  ✅ Test 14: Marks contact_email_confirmed
+[agent]: contact_ui_field_correction received from UI: field=mobile, value=+1 (555) 234-5678 
+  ✅ Test 15: Strips all non-numeric formatting from mobile
+  ✅ Test 16: Marks contact_mobile_confirmed
+[agent]: contact_ui_field_correction received from UI: field=fullName, value=DAVID PATTEN
+  ✅ Test 17: Normalizes all caps full name
+[agent]: contact_ui_field_correction received from UI: field=firstName, value=DAVE
+  ✅ Test 18: Normalizes all caps first name update
+
+======================================================
+✨ ALL 18 UI FIELD CORRECTION TESTS PASSED (0 FAILED)!
+======================================================
+
+🧪 Running Production Fixes Verification Suite (Suite 15)...
+  ✅ Test 1: LatencyTracker properly baselines UI events and eliminates stale timestamps
+[context-manager] Database persistence ENABLED
+  ✅ Test 2: parseDollarString correctly converts "none", "zero", and "no debt" to 0 instead of failing
+  ✅ Test 3: On-screen edit detection distinguishes visual edits from voice corrections with 100% accuracy
+
+======================================================
+✨ ALL PRODUCTION FIX VERIFICATION TESTS PASSED (0 FAILED)!
+======================================================
+
+🧪 Running Verification Tests for Steps E1, E2, and E3...
+
+--- Step E1 Verification: Framework-level speechSteering ---
+✅ Passed [E1.1 - speechSteering defined in expressiveConfig]
+✅ Passed [E1.2 - speechSteering.disfluencies is false (removes um/uh injection)]
+✅ Passed [E1.3 - speechSteering.nonverbalSounds is false (filters non-verbal markup)]
+✅ Passed [E1.4 - expressiveConfig passed into AgentSession options]
+
+--- Step E2 Verification: Emotion, Prosody & Pause Constraints ---
+✅ Passed [E2.1 - EMOTION CONSTRAINTS section present]
+✅ Passed [E2.2 - Preferred expression labels present]
+✅ Passed [E2.3 - High-energy emotion avoidance present]
+✅ Passed [E2.4 - Unprofessional expression ban present]
+✅ Passed [E2.5 - PROSODY CONSTRAINTS section present]
+✅ Passed [E2.6 - Fast/loud prohibition and slow restriction present]
+✅ Passed [E2.7 - PAUSE CONSTRAINTS section present]
+✅ Passed [E2.8 - Break duration limits defined (250ms-500ms, max 1s)]
+✅ Passed [E2.9 - ttsInstructionsTemplate is not improperly overridden (preserves LiveKit expr lowering)]
+
+--- Step E3 Verification: Voice Pacing & Cartesia Dialect ---
+✅ Passed [E3.1 - OPENING CLAUSE PACING rule present in source]
+✅ Passed [E3.2 - 6 to 12 words with PERIOD rule specified]
+✅ Passed [E3.3 - Comma ban explaining streaming synthesis chunk flush present]
+✅ Passed [E3.4 - Deprecated "amused" expression removed (incompatible with Cartesia Sonic-3.6)]
+✅ Passed [E3.5 - Compliant "content" expression present in avatar guidance]
+✅ Passed [E3.6 - Runtime buildVoiceInstructions() includes OPENING CLAUSE PACING]
+✅ Passed [E3.7 - Runtime buildVoiceInstructions() includes content/curious]
+
+==========================================
+Summary: 20 / 20 assertions passed (100%)
+🎉 ALL STEP E1, E2, AND E3 VERIFICATION TESTS PASSED 100%!
+🚀 Running Verbal Submit Flow & Scenario 1/2 Test Suite...
+
+--- Suite 1: Regex & Question Guardrail Coverage ---
+✅ Suite 1 Passed: All 17 regex patterns matched expected classifications.
+
+--- Suite 2: Scenario 1 - Fast-Path in Verified Mode ---
+[context-manager] Database persistence ENABLED
+✅ Suite 2 Passed: Scenario 1 verified fast-path instantly sets approve_eligible.
+
+--- Suite 3: Scenario 1b - Verbal Submit in Stated Mode ---
+[context-manager] Database persistence ENABLED
+[context-manager]: Explicit upgrade to verified mode triggered! Active stage set to 3A, pending field set to contact_full_name.
+✅ Suite 3 Passed: Stated mode verbal submit triggers upgrade to 3A without false submission.
+
+--- Suite 4: Scenario 2 - LLM-Classified Submit & Direct Findings Delivery ---
+[context-manager] Database persistence ENABLED
+[context-manager]: Applied AUS result: approve_eligible -> pending field set to fd1_delivery
+[context-manager] ℹ️ Using session/room fallback as applicationId: session_1797716108168
+[audit-debug] Logging submit_clicked event | appId: session_1797716108168, sessionId: session_1797716108168, mode: verified
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "submit_clicked",
+  "applicationId": "session_1797716108168",
+  "sessionId": "session_1797716108168",
+  "loanAmountAtSubmission": 0,
+  "ltvAtSubmission": 0,
+  "borrowerName": "David Patten",
+  "affordabilityMode": "verified",
+  "timestamp": "2026-12-19T21:35:08.169Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797716108168",
+  "sessionId": "session_1797716108168",
+  "eventType": "submit_clicked",
+  "metadata": {
+    "borrowerName": "David Patten",
+    "timestamp": "2026-12-19T21:35:08.169Z"
+  },
+  "loanAmount": 0,
+  "ltv": 0,
+  "affordabilityMode": "verified"
+}
+[app-service] Prisma is available, creating audit record...
+[AUDIT-AFFORDABILITY]: {
+  "eventType": "aus_result_received",
+  "applicationId": "session_1797716108168",
+  "sessionId": "session_1797716108168",
+  "findingType": "Approve/Eligible",
+  "timeToResultMs": 6,
+  "affordabilityMode": "verified",
+  "timestamp": "2026-12-19T21:35:08.173Z"
+}
+[app-service] logAffordabilityAudit called with: {
+  "applicationId": "session_1797716108168",
+  "sessionId": "session_1797716108168",
+  "eventType": "aus_result_received",
+  "metadata": {
+    "findingType": "Approve/Eligible",
+    "timeToResultMs": 6,
+    "timestamp": "2026-12-19T21:35:08.173Z"
+  },
+  "affordabilityMode": "verified"
+}
+[app-service] Prisma is available, creating audit record...
+✅ Suite 4 Passed: Scenario 2 directly transitions and delivers findings without waiting for user.
+
+--- Suite 5: Background Reconcile Preservation ---
+[context-manager] Database persistence ENABLED
+[context-manager] Stage 2.5: submit_review_intent extracted via LLM -> transitioning to Stage 5 (Escalation)!
+✅ Suite 5 Passed: Background extraction preserves approve_eligible and transitions to Stage 5.
+
+======================================================
+✨ ALL VERBAL SUBMIT FLOW & SCENARIO 1 & 2 TESTS PASSED (100%)!
+======================================================
+
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+prisma:error 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+[AUDIT-AFFORDABILITY] ❌ Failed to persist to database: PrismaClientInitializationError: 
+Invalid `prisma.affordabilityAudit.create()` invocation in
+C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:52
+
+  565   return null;
+  566 }
+  567 console.log('[app-service] Prisma is available, creating audit record...');
+→ 568 const result = await prisma.affordabilityAudit.create(
+Can't reach database server at `10.88.80.8:5432`
+
+Please make sure your database server is running at `10.88.80.8:5432`.
+    at ei.handleRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:7568)
+    at ei.handleAndLogRequestError (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6593)
+    at ei.request (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:125:6300)
+    at async a (C:\Users\Sherry\Documents\Convergent_AI\src\generated\prisma\runtime\library.js:134:9551)
+    at async ApplicationService.logAffordabilityAudit (C:\Users\Sherry\Documents\Convergent_AI\backend\src\services\application-service.ts:568:20)
+    at async logAffordabilityEvent (C:\Users\Sherry\Documents\Convergent_AI\backend\src\utils\affordability-audit.ts:114:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+MLO transfer intent tests passed.
+Contact input accumulation tests passed.
+🧪 Contact sequence (separate email / mobile turns)
+
+[context-manager] Database persistence ENABLED
+  ✅ starts at contact_full_name
+  ✅ name → contact_email
+  ✅ email → contact_mobile (asked separately)
+  ✅ mobile → contact_confirm_display
+[context-manager] Database persistence ENABLED
+  ✅ both known → skips contact_mobile
+[context-manager] Database persistence ENABLED
+  ✅ holdout mobile → still asks email
+  ✅ holdout mobile + email → confirm display
+[context-manager] Database persistence ENABLED
+  ✅ email & mobile are deterministic
+  ✅ email & mobile are boundary fields
+  ✅ layer3 email block present
+  ✅ layer3 email script is email-only
+  ✅ layer3 no longer asks both together
+  ✅ layer3 combined-ask rule removed
+  ✅ layer3 email script acknowledges known mobile
+  ✅ layer3 mobile script matches deterministic script
+  ✅ layer3 mobile script without email
+  ✅ stage3A guidance: email only
+  ✅ stage3A guidance: mobile only
+  ✅ stage3A guidance: combined ask removed
+  ✅ agent: voice combined ask removed
+  ✅ agent: text-chat combined ask removed
+  ✅ agent: voice email-only script
+  ✅ agent: text-chat email-only script
+  ✅ agent: interruption reprompt email-only
+  ✅ agent: partial-number follow-up in voice + text paths
+  ✅ agent: llmNode does not let userAskedQuestion hijack contact corrections
+  ✅ agent: onUserTurnCompleted waits for contact boundary extraction even on correction phrasing
+  ✅ agent: text-chat otp_verification syncs stage update for OTP modal
+  ✅ agent: llmNode contact_email syncs stage update on transition
+  ✅ scm: shared dual-turn block replaced
+  ✅ scm: volunteered mobile validated on email turn
+  ✅ scm: mobile fragment buffering wired
+  ✅ scm: checkForGlobalCorrections skipped during Stage 3A contact turns
+  ✅ scm: Stage 3A validates LLM email outputs with extractEmailFromText
+[context-manager] Database persistence ENABLED
+  ✅ 0ms onUserTurn pre-check: at contact_confirm_display
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: null, roomName: null, stage: 3A, field: contact_confirm_display
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 1.3ms (corrected=false)
+[context-manager] Attempt count for "contact_confirm_display" is 1
+[audit-debug] 🚀 Starting extraction | stage: 3A, field: contact_confirm_display
+[context-manager]: 0ms deterministic single-field correction routed from contact_confirm_display.
+[perf] context-manager stage3A extraction: 10.2ms
+[perf] context-manager onUserTurn TOTAL: 13.9ms
+  ✅ 0ms onUserTurn bypasses Stage 1/2 global correction and routes directly to contact_email
+  ✅ 0ms onUserTurn clears only email while preserving name and mobile
+  ✅ extractHoldoutContactInfo rejects malformed email
+[section0]: 📞 Holdout contact email captured: jane.doe@example.com
+  ✅ extractHoldoutContactInfo accepts valid email
+[context-manager] Database persistence ENABLED
+  ✅ routing pre-check: at contact_confirm_display
+  ✅ naming email routes directly to contact_email
+  ✅ email cleared while name and mobile preserved
+  ✅ after updating email, returns to contact_confirm_display
+  ✅ naming phone routes directly to contact_mobile
+  ✅ mobile cleared while name and email preserved
+  ✅ pure named email correction detected on confirm_display
+  ✅ pure named mobile correction detected on confirm_correction
+  ✅ inline email correction is not misclassified as pure field name
+  ✅ inline mobile correction is not misclassified as pure field name
+[context-manager] Database persistence ENABLED
+  ✅ 3-strike pre-check: starts at contact_email
+[context-manager]: contact_email declined after 3 voice attempts — will collect on confirmation card after mobile turn.
+  ✅ 3-strike on email still asks contact_mobile separately
+[context-manager]: contact_mobile declined after 3 voice attempts — falling back to confirmation card.
+  ✅ 3-strike on mobile advances to contact_confirm_display
+[context-manager] Cannot confirm contact info yet — missing contact_email.
+  ✅ handleContactInfoConfirmed blocks OTP while email or mobile missing
+[context-manager] Cannot confirm contact info yet — missing contact_mobile.
+  ✅ handleContactInfoConfirmed blocks OTP while mobile still missing
+[OTP-Service]: Contact info confirmed by borrower. Generated mock OTP: 123456
+[OTP-Service]: OTP sent to jane@example.com and 5551234567
+  ✅ handleContactInfoConfirmed advances to otp_verification once both email and mobile exist
+[context-manager]: Explicit upgrade to verified mode triggered! Active stage set to 3A, pending field set to contact_full_name.
+  ✅ triggerUpgradeToVerifiedMode clears voice-decline flags
+  ✅ triggerUpgradeToVerifiedMode restarts cleanly at contact_full_name
+  ✅ after upgrade reset: asks contact_email separately
+  ✅ after upgrade reset: asks contact_mobile separately
+
+✨ ALL 59 CONTACT SEQUENCE TESTS PASSED
+Security hardening tests passed.
+🧪 Section 0 — Fact Ledger unit tests
+
+  ✅ 1. new fact is added
+  ✅ 2. value is readable
+  ✅ 3. status defaults to "stated"
+  ✅ 4. different value is a correction
+  ✅ 5. latest value wins (300)
+  ✅ 6. old value kept in history (3000)
+  ✅ 7. stage/turn of the correction recorded
+  ✅ 8. same value is not a correction
+  ✅ 9. status promoted to confirmed
+  ✅ 10. no history entry for a repeat
+  ✅ 11. declined fact is settled (never ask again)
+  ✅ 12. declined fact has no usable value
+  ✅ 13. declined listed separately from known
+  ✅ 14. pending clarification is not usable yet
+  ✅ 15. pending clarification listed with reason
+  ✅ 16. pending clarification is not settled
+  ✅ 17. new income type is added, earlier one kept
+  ✅ 18. same income type is corrected in place
+  ✅ 19. SSN key rejected
+  ✅ 20. street address key rejected
+  ✅ 21. protected-class key rejected
+  ✅ 22. unknown key rejected
+  ✅ 23. nothing stored
+  ✅ 24. rejected values never logged
+  ✅ 25. hydrated value
+  ✅ 26. hydrated history
+  ✅ 27. hydrated declined status
+  ✅ 28. hydrate drops forbidden keys
+  ✅ 29. hydrate tolerates empty input
+  ✅ 30. clone does not share state
+
+✨ ALL 30 SECTION 0 FACT LEDGER TESTS PASSED!
+🧪 Section 0 — normaliser unit tests
+
+  ✅ 1. "84,000" → 84000
+  ✅ 2. "$1,200.00" → 1200
+  ✅ 3. "25 thousand" → 25000
+  ✅ 4. "84k" → 84000
+  ✅ 5. "1.3k" → 1300
+  ✅ 6. "1.2 million" → 1200000
+  ✅ 7. no number → null
+  ✅ 8. price "365" → 365,000
+  ✅ 9. value 450 → 450,000
+  ✅ 10. funds 25 → 25,000
+  ✅ 11. monthly debt 1200 stays 1200
+  ✅ 12. monthly payment 450 stays 450
+  ✅ 13. price "4" → ask (magnitude)
+  ✅ 14. 0 stays 0 (paid off)
+  ✅ 15. "84,000 per year" → 84,000/yr
+  ✅ 16. "I make 68" → 68,000/yr
+  ✅ 17. "52 an hour" → ask weekly hours (never assume 40)
+  ✅ 18. "52 an hour, 36 hours" → 97,344/yr
+  ✅ 19. "4,200 every two weeks" → 109,200/yr
+  ✅ 20. "3,100" with no frequency → ask monthly or yearly
+  ✅ 21. Social Security 2,400 (no frequency) → monthly
+  ✅ 22. VA disability 1,800/mo → 21,600/yr
+  ✅ 23. 140,000 with no frequency → yearly
+  ✅ 24. commission 40 (yearly) + history 40/25 → thousands
+  ✅ 25. two salaries sum
+  ✅ 26. hourly without hours → total incomplete (do not sync gross income)
+  ✅ 27. alimony not counted unless the borrower wants it counted
+  ✅ 28. alimony counted when the borrower opts in
+  ✅ 29. "710" → 710
+  ✅ 30. STT artifact 710000 → 710
+  ✅ 31. "around 680" → 680 (approx)
+  ✅ 32. "in the 770s" → range 770s
+  ✅ 33. profile string for a range
+  ✅ 34. "700-749" → range
+  ✅ 35. "good" → tier Good
+  ✅ 36. "very good" → tier Very Good
+  ✅ 37. out-of-range score → ask
+  ✅ 38. 20 percent of 400,000 → 80,000
+  ✅ 39. percent kept until the price is known
+  ✅ 40. "100 down" → 100,000
+  ✅ 41. down payment > price → confirm
+  ✅ 42. normal down payment → no issue
+  ✅ 43. slightly underwater is legitimate → no issue
+  ✅ 44. balance 2× value → confirm
+
+✨ ALL 44 SECTION 0 NORMALISER TESTS PASSED!
+🧪 Section 0 — router unit tests
+
+  ✅ 1. purchase → TT-PUR immediately
+  ✅ 2. state.trackSet = true
+  ✅ 3. refinance → TT-REF
+  ✅ 4. cash-out refinance (said they are replacing the mortgage) → TT-REF + cash_out
+  ✅ 5. cash out, replace-or-keep not said → ask keep-or-replace once (#5)
+  ✅ 6. asked once already → never asked again; continue as cash-out refinance
+  ✅ 7. keep the first mortgage + lump sum → home equity loan
+  ✅ 8. rate/term refinance → TT-REF + rate_term
+  ✅ 9. HELOC → TT-HEL (A5: no equity disambiguation)
+  ✅ 10. home equity loan → TT-HEQ
+  ✅ 11. equity unclear → ask line of credit vs lump sum
+  ✅ 12. answer "lump sum" → TT-HEQ
+  ✅ 13. answer "line of credit" → TT-HEL
+  ✅ 14. still unclear → never asks the same clarification twice
+  ✅ 15. cash-out unclear → ask keep or replace first mortgage
+  ✅ 16. keep first → equity, then line vs lump sum
+  ✅ 17. replace first → cash-out refinance
+  ✅ 18. two goals → ask which first
+  ✅ 19. after choosing → that track is set (other stays stored)
+  ✅ 20. refinance + cash-out refinance is ONE goal, not two
+  ✅ 21. construction → holdout, no track
+  ✅ 22. reverse mortgage → holdout
+  ✅ 23. car loan → out of scope
+  ✅ 24. weather → one-line redirect
+  ✅ 25. "Yeah." first → intent question (names the three options once)
+  ✅ 26. the intent question counts as offering the three options
+  ✅ 27. "I don't know." → general questions or a loan officer (options NOT repeated)
+  ✅ 28. still unclear → keeps talking, no third ask (never loops)
+  ✅ 29. goal stated later → track still set
+  ✅ 30. "How does this work?" first → answer, then ask intent
+  ✅ 31. question after intent was asked → answer it, do not push intent again
+  ✅ 32. goal + question (A10) → track set AND question answered
+  ✅ 33. transfer request wins even with a goal (T1/T2)
+  ✅ 34. "talk to someone later?" → explain, no transfer (T4)
+  ✅ 35. "buy a home… talk to someone later?" → purchase track set AND loan officer explained (T4)
+  ✅ 36. goal still needs a clarifying question → explain only, ask next turn
+  ✅ 37. cancel before transfer → resume (T5)
+  ✅ 38. callback request → callback (T3/T6)
+  ✅ 39. "Are you a real person?" → AI disclosure
+  ✅ 40. router never mutates the input state
+  ✅ 41. construction → holdout response once
+  ✅ 42. "I'll reach out later" after the holdout → no restart of intake
+  ✅ 43. later turns stay holdout follow-ups (no repeated loan-officer offer)
+  ✅ 44. a transfer request is still honoured after a holdout
+  ✅ 45. "are you a person?" still gets the AI disclosure
+  ✅ 46. a new mortgage goal after a holdout still sets a track
+  ✅ 47. refinance + transfer request → transfer
+  ✅ 48. "never mind" → resumes AND starts the refinance already stated (T5)
+  ✅ 49. no goal yet → plain resume
+  ✅ 50. #24: sharing facts → ask what they want once more (in their terms), not "general questions or a loan officer"
+  ✅ 51. the rephrased intent question is asked only once (never loops)
+  ✅ 52. A6: paid off + needs money → line or lump sum
+  ✅ 53. delinquency + refinance → hardship response first (no track)
+  ✅ 54. hardship: later turns stay paused even though a goal was stated
+  ✅ 55. hardship: a transfer request is still honoured
+  ✅ 56. hardship: declining the offer for now stays paused (no intake restart)
+  ✅ 57. construction: declining the offer for now stays paused
+  ✅ 58. purchase → "actually refinance" switches to TT-REF
+  ✅ 59. purchase → cash-out refinance carries the sub-type
+  ✅ 60. refinance → purchase switches
+  ✅ 61. refinance → HELOC switches
+  ✅ 62. same goal again → no switch
+  ✅ 63. plain "refinance" while in cash-out refi → no switch
+  ✅ 64. cash-out → rate/term updates the sub-type
+  ✅ 65. line ↔ lump sum stays inside the equity flow (no switch)
+  ✅ 66. unclear equity goal → no switch (code cannot decide)
+  ✅ 67. unclear cash-out goal → no switch
+  ✅ 68. cash out + replace first mortgage → TT-REF
+  ✅ 69. holdouts / out of scope / unclear never switch
+  ✅ 70. a QUESTION about refinancing is not a switch
+  ✅ 71. no current track or no goal → no switch
+
+✨ ALL 71 SECTION 0 ROUTER TESTS PASSED!
+🧪 Section 0 — SSN / street-address safety net unit tests
+
+  ✅ 1. formatted 412-55-6789 — detected
+  ✅ 2. formatted 412-55-6789 — redacted from text
+  ✅ 3. formatted 412 55 6789 — detected
+  ✅ 4. formatted 412 55 6789 — redacted from text
+  ✅ 5. unformatted after "my social" — detected
+  ✅ 6. unformatted after "my social" — redacted from text
+  ✅ 7. test #11 — cut off mid-sentence — detected
+  ✅ 8. test #11 — cut off mid-sentence — redacted from text
+  ✅ 9. spoken digits — detected
+  ✅ 10. spoken digits — redacted from text
+  ✅ 11. test #11 — 1418 Riverview Drive — detected
+  ✅ 12. test #11 — 1418 Riverview Drive — redacted from text
+  ✅ 13. 22 Oak St — detected
+  ✅ 14. 22 Oak St — redacted from text
+  ✅ 15. 900 W Main Street — detected
+  ✅ 16. 900 W Main Street — redacted from text
+  ✅ 17. lower-case full street type — detected
+  ✅ 18. lower-case full street type — redacted from text
+  ✅ 19. test #11 — SSN and address both detected
+  ✅ 20. test #11 — price kept for fact capture
+  ✅ 21. test #11 — nothing sensitive left
+  ✅ 22. income, debt, credit — left alone
+  ✅ 23. balance and value — left alone
+  ✅ 24. zip code — left alone
+  ✅ 25. Social Security income (test #6) — left alone
+  ✅ 26. "my social security" + monthly amount — left alone
+  ✅ 27. "100 down either way" is not an address — left alone
+  ✅ 28. debts — left alone
+  ✅ 29. hourly pay — left alone
+  ✅ 30. competitor rate — left alone
+  ✅ 31. matched text never appears in logs
+  ✅ 32. detection is logged (without the value)
+  ✅ 33. short TRID gate — SSN
+  ✅ 34. short TRID gate — address adds city/zip line
+
+✨ ALL 34 SECTION 0 SAFETY NET TESTS PASSED!
+🧪 Section 0 — extractor parsing, ingest, ledger → profile sync, no-repeat flow
+
+  ✅ 1. parses fenced JSON, reads goal
+  ✅ 2. drops unknown flags
+  ✅ 3. drops forbidden (SSN) and unknown keys
+  ✅ 4. keeps only valid declined keys
+  ✅ 5. garbage → failed (nothing applied)
+  ✅ 6. empty → failed
+  ✅ 7. session starts in Section 0
+  ✅ 8. Purchase set in one turn (no confirmation turn)
+  ✅ 9. first track turn asks the first name
+  ✅ 10. occupancy captured → Q10 skipped
+  ✅ 11. income $84,000 captured → Q35 skipped
+  ✅ 12. debts $1,200 captured → Q36 skipped
+  ✅ 13. credit 710 captured → Q37 skipped
+  ✅ 14. after the name: existing relationship (occupancy skipped)
+  ✅ 15. Stage 2 reached
+  ✅ 16. Stage 2 starts at down payment — income, debts, credit all skipped
+  ✅ 17. co-borrower captured → Q13 skipped
+  ✅ 18. "first home" is NOT taken as "first time with this lender"
+  ✅ 19. income NOT synced while weekly hours are unknown
+  ✅ 20. ledger flags weekly hours to ask
+  ✅ 21. KNOWN FACTS tells Ailana to ask the hours (never assume 40)
+  ✅ 22. debts $450, funds $25,000, area Ooltewah captured
+  ✅ 23. after hours: household income = $97,344 + $48,000
+  ✅ 24. debt $300 (the corrected value), never $3,000
+  ✅ 25. "I make 68" → $68,000
+  ✅ 26. duplex + area captured → Q42 skipped
+  ✅ 27. living in one unit → primary residence
+[ledger-sync] target_price ← 400000
+  ✅ 28. price "400" → $400,000
+  ✅ 29. later correction overwrites ($350,000)
+  ✅ 30. unchanged ledger fact does NOT overwrite a newer profile value
+  ✅ 31. P-MC1: bare-number correction replaces the one known income (salary, 75,000)
+  ✅ 32. P-MC1: a one-number list is read the same way
+  ✅ 33. P-MC1: a bare number with no known income is stored as an income
+  ✅ 34. P-MC1: when extractor emits old+new salary in one turn, last value wins (no double-counting)
+  ✅ 35. P-MC1: an untyped amount replaces the one known income (not 70k + 75k = 145k)
+  ✅ 36. two incomes in one message are both kept (60,000 total)
+  ✅ 37. ST7: refinance timeline question does not say "buy"
+  ✅ 38. purchase timeline question still says "buy"
+  ✅ 39. refinance set; asks first name
+  ✅ 40. declined name → moves on, never asked again
+  ✅ 41. refi balance $310k / value $450k captured
+  ✅ 42. "Yeah." → offer the three options once
+  ✅ 43. "I don't know." → general questions or a loan officer
+  ✅ 44. construction → holdout, no track started
+  ✅ 45. ledger restored from the snapshot
+  ✅ 46. KNOWN FACTS after reconnect still lists the funds
+  ✅ 47. bridge uses the "few more details" wording
+  ✅ 48. bridge does NOT announce income/debts/credit again
+  ✅ 49. household income $185,000 (both spouses, commission included)
+  ✅ 50. Stage 2 starts with the situational follow-up
+  ✅ 51. follow-up asks the expected rent on the home they are keeping
+  ✅ 52. expected rent merged in; balance and plan kept
+  ✅ 53. follow-up not asked again
+  ✅ 54. reaches job tenure
+  ✅ 55. job tenure question asks ONLY how long (pay type already known)
+  ✅ 56. does not re-ask how they are paid
+  ✅ 57. then the closing offer
+  ✅ 58. follow-up pending
+  ✅ 59. "not sure" → closing offer, follow-up not repeated
+  ✅ 60. purchase price known before the switch
+  ✅ 61. track switched to Refinance
+  ✅ 62. name, income, debts, credit kept
+  ✅ 63. purchase-only price cleared from the profile
+  ✅ 64. ledger still remembers what was said
+  ✅ 65. next question is not a known fact
+  ✅ 66. one-turn note: acknowledge the goal change
+  ✅ 67. note disappears after Ailana answers
+  ✅ 68. asking about HELOCs does not switch the track
+  ✅ 69. back to Purchase → price restored from the ledger
+  ✅ 70. #2: hourly pay waits for weekly hours
+  ✅ 71. #2: type-less hours attach to the hourly pay (52 × 36 × 52)
+  ✅ 72. #2: household income $145,344
+  ✅ 73. #2: mislabelled detail still attaches to the waiting hourly pay
+  ✅ 74. #4: combined household income counts — not re-asked
+  ✅ 75. #3: retirement + VA disability = $58,800/yr
+  ✅ 76. #3: zero-down goal answers the down-payment question
+  ✅ 77. #3: benefit income only → no job-tenure question
+  ✅ 78. #3: Stage 2 asks the debts (not skipped to the closing offer)
+  ✅ 79. #15: occupancy marked for one quick check
+  ✅ 80. #15: Ailana is told to check which it is
+  ✅ 81. #15: occupancy is not treated as settled
+  ✅ 82. #15: combined income $210,000 counts
+  ✅ 83. Stage 2 opens with the bankruptcy discharge date
+  ✅ 84. then prior employment (new job not started)
+  ✅ 85. then the track continues — each follow-up asked once
+  ✅ 86. privacy question → approved answer in this reply
+  ✅ 87. the privacy answer returns to their refinance
+  ✅ 88. note is gone after Ailana answers
+  ✅ 89. never repeated in the same session
+  ✅ 90. #8: construction bridge response first
+  ✅ 91. #8: later turns stay in the holdout, no intake questions
+  ✅ 92. #15: second home + rental plan → one quick check
+  ✅ 93. #15: their answer settles it — not asked again
+  ✅ 94. #13: living in one unit and renting the other is not a conflict
+  ✅ 95. #30: asks the destination city/zip first
+  ✅ 96. #30: then the expected rent on the home they keep
+  ✅ 97. #4: known refinance goal → overview without the goal question
+[section0] state-said check failed: logger not initialized. did you forget to run initializeLogger()?
+  ✅ 98. #25: no quote from a protected-class message is stored
+  ✅ 99. #25: the structured facts are still kept
+  ✅ 100. #26: relocation month fills the timeline — not asked again
+  ✅ 101. #16: home value asked early (refinance)
+  ✅ 102. #19: asks what they want to do with the inherited home before choosing a product
+  ✅ 103. #30: two scores stay settled — credit never re-asked
+  ✅ 104. choice-type fact (occupancy) can still get one quick check
+  ✅ 105. #23: compliance note pending → the reply goes through the model
+  ✅ 106. cleared once Ailana has replied
+  ✅ 107. late note is not dropped — it waits for the next reply
+  ✅ 108. then it is given once, and only once
+  ✅ 109. A12: weekly hours asked first (before the name)
+  ✅ 110. A12: asked once — never repeated, even if unanswered
+  ✅ 111. A11: does not re-ask their own income
+  ✅ 112. #18/#30: military question treats the co-borrower as known
+  ✅ 113. #21: first-time buyer → never asked "rent or own?"
+  ✅ 114. #18: answered occupancy is settled — not re-asked
+  ✅ 115. #30: no out-of-area note for the place they are leaving
+  ✅ 116. #30: destination still asked
+  ✅ 117. #29: no "what did you do before" after a stated job loss
+  ✅ 118. #29: hardship response, no intake
+  ✅ 119. #29: stated facts still kept
+  ✅ 120. #29: "later, not now" → still no intake questions
+  ✅ 121. #16: divorce refinance continues normally
+  ❌ 122. FAILED: greeting (flag on, no cards yet) ends after the recording notice ""
+❌ Test Suite section0-sync.test.ts failed.

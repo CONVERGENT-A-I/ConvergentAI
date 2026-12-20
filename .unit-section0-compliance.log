@@ -1,0 +1,35 @@
+🧪 Section 0 — compliance notes
+
+  ✅ 1. voice script starts with the approved wording
+  ✅ 2. voice: link goes on screen, URL never spoken
+  ✅ 3. voice ends by returning to their goal
+  ✅ 4. text version includes the policy link and the request line
+  ✅ 5. privacy flag → approved answer, word for word
+  ✅ 6. each flag → its note
+  ✅ 7. hardship note offers a HUD-approved housing counselor
+  ✅ 8. hardship note forbids promising a refinance
+  ✅ 9. a note already shown is never repeated
+  ✅ 10. rate_or_payment_request → pricing note
+  ✅ 11. rate_or_payment_request: no quote or comparison, loan officer offered
+  ✅ 12. rate_or_payment_request: intake continues, no transfer without consent
+  ✅ 13. competitor_rate_mentioned → pricing note
+  ✅ 14. competitor_rate_mentioned: no quote or comparison, loan officer offered
+  ✅ 15. competitor_rate_mentioned: intake continues, no transfer without consent
+  ✅ 16. both pricing flags → one note
+  ✅ 17. pricing note given once per session
+  ✅ 18. inflate_income_request → accurate-income note
+  ✅ 19. alimony stated, counting not said → disclosure note
+  ✅ 20. already said to count it → no note
+  ✅ 21. co-signer → each borrower authorizes their own credit check
+  ✅ 22. state names and codes recognised
+  ✅ 23. home outside licensed states → loan officer must confirm (names the state)
+  ✅ 24. licensed state → no footprint note
+  ✅ 25. in-footprint home, no flags → no notes
+  ✅ 26. SSN + address → short TRID gate, verbatim, with the city/zip line
+  ✅ 27. then asks for the city or zip as the next question (#11, A9)
+  ✅ 28. city already known → does not ask it again
+  ✅ 29. a second SSN attempt gets the gate again (not once per session)
+  ✅ 30. any co-borrower → each borrower authorizes their own credit check (#18)
+  ✅ 31. borrower wraps up → warm goodbye, no further question
+
+✨ ALL 31 SECTION 0 COMPLIANCE TESTS PASSED!

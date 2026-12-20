@@ -1,0 +1,1060 @@
+[database] DATABASE_URL not configured. Database persistence disabled.
+◇ injected env (91) from .env // tip: ⌘ override existing { override: true }
+[agent] DATABASE_URL status: ✅ PRESENT
+[agent-cli] Starting LiveKit agent worker (argv=["C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\dist\\agent.js","start","--simulation"])...
+{"level":30,"time":1797785877855,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"AgentServer.run","code.line.number":363,"msg":"starting worker"}
+{"level":30,"time":1797785878775,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","id":"AW_9TyMsAEYLeMS","agentName":"ailana","agentNameIsEnv":false,"deployment":"","server_info":{"edition":"Cloud","version":"1.14.0","protocol":20,"region":"India West","nodeId":"NC_OMUMBAI1A_Z8YDAcrwWhNT","debugInfo":"","agentProtocol":2},"code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"WebSocket.<anonymous>","code.line.number":634,"msg":"registered worker"}
+(node:7712) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[agent] DATABASE_URL status: ✅ PRESENT
+[agent] DATABASE_URL status: ✅ PRESENT
+[agent] DATABASE_URL status: ✅ PRESENT
+[agent] DATABASE_URL status: ✅ PRESENT
+{"level":30,"time":1797785899548,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","jobId":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","resuming":false,"agentName":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"#availability","code.line.number":862,"msg":"received job request"}
+[agent]: Receiving job for room: undefined
+[simulation] ACTIVE — scenario="A10-long — 120k, 20% down, keeps going into Stage 2" mode=1 userdata keys=[expect_booking, expect_transfer, expected_facts]
+[agent-startup] ══ Environment variable audit ══
+[agent-startup]  CARTESIA_KEY          : ✗ MISSING
+[agent-startup]  CARTESIA_VOICE_ID    : ✓ db6b0ed5-d5d3-463d-ae85-518a07d3c2b4
+[agent-startup]  LEMONSLICE_API_KEY    : ✓ present (…Gfbs)
+[agent-startup]  LEMONSLICE_AGENT_ID   : ✓ agent_81e2fba6344a11bc
+[agent-startup]  CEREBRAS_API_KEY      : ✓ present (…hk53)
+[agent-startup]  LIVEKIT_URL           : wss://convergentai-wbatex9o.livekit.cloud
+[agent-startup]  LIVEKIT_API_KEY       : ✓ present
+[agent-startup] ════════════════════════════════
+[section0] ENABLED — session starts in Section 0 (stage "0")
+[context-manager] Database persistence DISABLED (no DATABASE_URL found)
+[agent-startup]: Pre-caching system prompt...
+[context-manager] Session ID set: room_1797785899758
+[agent-audit] Session ID configured for affordability audit logging: room_1797785899758
+[agent-db]: Database persistence disabled (no DATABASE_URL configured)
+[agent]: Loading Cartesia STT via LiveKit Inference (ink-2)...
+[agent]: Loading Cartesia TTS via LiveKit Inference (cartesia/sonic-3.5)...
+[agent]: Creating LiveKit Inference agent (Gemma 4 31B LLM + Cartesia Ink-2 STT + Cartesia Sonic-3.6 TTS + TurnDetector)...
+{"type":"ailana-context-budget","event":"prompt_size","label":"voice_static","estimatedTokens":3775,"contextLimit":32000,"pctOfLimit":"11.8%","forceCompactThreshold":6000}
+{"type":"ailana-context-budget","event":"prompt_size","label":"text_full","estimatedTokens":3775,"contextLimit":32000,"pctOfLimit":"11.8%","forceCompactThreshold":6000}
+[agent]: Expressive mode configured: ✅ ENABLED (Cartesia Sonic-3.6)
+{"level":40,"time":1797785900040,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\telemetry\\loop_monitor.js","code.function.name":"#emitLog","code.line.number":490,"duration":257.2,"threshold":100,"gcTime":2.7,"cpuTime":266,"cpuScope":"thread","watchdogGap":1,"cause":"code","loop":"job","msg":"event loop blocked; synchronous work on the agent loop delays audio and turn handling, move it to a worker thread or an async API"}
+{"level":20,"time":1797785903661,"pid":11104,"hostname":"DESKTOP-2LP7KL7","name":"lk-rtc","msg":"Connect callback received"}
+[agent]: Connected to room: sim-SRJ_jRzcws3dXGS2-YYoTeAZg
+[avatar][16:58:23.667] LemonSlice credentials check: API Key PRESENT (len=41, ends with Gfbs), Agent ID: agent_81e2fba6344a11bc
+[simulation] Skipping LemonSlice avatar; starting AgentSession directly and firing the greeting.
+{"level":30,"time":1797785903674,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_session.js","code.function.name":"AgentSession._startImpl","code.line.number":466,"msg":"text simulation: disabling STT/TTS/VAD and audio I/O"}
+{"level":40,"time":1797785903680,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\room_io\\room_io.js","code.function.name":"RoomIO.start","code.line.number":413,"msg":"text stream handler for topic \"lk.chat\" already set, ignoring"}
+[agent-debug]: Agent state: initializing → listening
+[simulation] Session started and greeting fired.
+[agent]: Ready — model=LiveKit Inference (google/gemma-4-31b-it + cartesia/ink-2 + cartesia/sonic-3.5 + LemonSlice Avatar), prompt=mvp-1, compact@6 turns / 6000 tokens
+[agent-debug]: Agent state: listening → speaking
+[agent-debug]: Agent state: speaking → listening
+{"level":40,"time":1797785903801,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\telemetry\\loop_monitor.js","code.function.name":"#emitLog","code.line.number":490,"duration":115.9,"threshold":100,"gcTime":6.4,"cpuTime":109,"cpuScope":"thread","watchdogGap":7,"cause":"code","loop":"job","msg":"event loop blocked; synchronous work on the agent loop delays audio and turn handling, move it to a worker thread or an async API"}
+[pipeline][16:58:25.233] ⚠️  Avatar first-frame timeout — ActiveSpeakersChanged never fired. Firing [TIMEOUT_FALLBACK] estimate. This is a LiveKit SDK event-drop, NOT real avatar lag.
+[agent] DATABASE_URL status: ✅ PRESENT
+
+[pipeline][16:58:26.234] ── TURN 1 METRICS SUMMARY [TIMEOUT_FALLBACK] ──
+  • STT Processing: ?
+  • EOU Delay (User End → LLM Start): ?
+  • LLM TTFT (LLM Start → First Token): ?
+  • LLM Total (LLM Start → Complete): ?
+  • TTS TTFB (TTS Start → First Audio Byte): ?
+  • TTS Total (TTS Start → Complete): ?
+  • LemonSlice Render & Network (TTS TTFB → Avatar Frame): ?
+  • E2E Latency (User End → Avatar Frame): ?
+───────────────────────────────────────────────────
+[agent-startup]: System prompt pre-caching complete.
+{"level":30,"time":1797785912557,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_3c1feffb-2af","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I make 120 and have 20 percent down. What rate am I looking at?"
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 0, field: section0
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1506 ms — goal=purchase intent=asks_question facts=2 flags=[rate_or_payment_request]
+[fact-ledger] + goal.primary = "purchase" (stated)
+[fact-ledger] + income.borrower = [{"type":"other","amount":120000,"frequency":"yearly","annual":120000}] (stated)
+[fact-ledger] + purchase.down_payment = {"percent":20} (stated)
+[section0] decision=set_track:TT-PUR intent=asks_question goal=purchase
+[ledger-sync] gross_annual_income ← 120000
+[section0] ✅ track set: TT-PUR → stage 1, next: borrower_name
+[section0] compliance notes this turn: pricing
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=borrower_name
+[section0] compliance note pending — reply by the model
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:58:35.596] LLM metrics — TTFT=295ms  prompt_tokens=4238  cached_tokens=2304 [CACHE HIT: 2304 tokens]  completion_tokens=43
+{"level":30,"time":1797785915600,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_3c1feffb-2af","lk.pii.message":"Got it. A licensed loan officer handles all pricing and specific rates, and I can certainly connect you with one now or whenever you'd like. To get us started, what's your first name?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785917310,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_10581c4a-023","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "Quinn. Maybe later on the loan officer—let’s keep going for now."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 1, field: borrower_name
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.2ms (corrected=false)
+[context-manager] Attempt count for "borrower_name" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: borrower_name
+[perf] llm-extractor extractMultipleFields(4 fields): START
+[agent-debug]: Agent state: listening → thinking
+[perf] llm-extractor extractMultipleFields(4 fields): 635ms
+[perf] context-manager stage1 extraction: 635.3ms
+[perf] context-manager onUserTurn TOTAL: 636.9ms
+[section0] extractor ok in 813 ms — goal=- intent=asks_about_human_later facts=1 flags=[]
+[fact-ledger] + borrower.first_name = "Quinn" (stated)
+[ledger-sync] borrower_name ← "Quinn"
+[next-question] ledger filled known facts → next: occupancy (was borrower_name)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=occupancy
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:58:39.043] LLM metrics — TTFT=364ms  prompt_tokens=4283  cached_tokens=3328 [CACHE HIT: 3328 tokens]  completion_tokens=29
+{"level":30,"time":1797785919050,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_10581c4a-023","lk.pii.message":"Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785920564,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_7ee7b6e6-689","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "A primary residence—I’m looking to buy a home to live in."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 1, field: occupancy
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "occupancy" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: occupancy
+[perf] llm-extractor extractMultipleFields(4 fields): START
+[agent-debug]: Agent state: listening → thinking
+[perf] llm-extractor extractMultipleFields(4 fields): 871ms
+[perf] context-manager stage1 extraction: 871.2ms
+[perf] context-manager onUserTurn TOTAL: 871.8ms
+[section0] extractor ok in 2795 ms — goal=purchase intent=states_goal_or_facts facts=1 flags=[]
+[fact-ledger] + occupancy = "primary" (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=existing_relationship
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:58:44.062] LLM metrics — TTFT=400ms  prompt_tokens=4372  cached_tokens=3392 [CACHE HIT: 3392 tokens]  completion_tokens=27
+{"level":30,"time":1797785924067,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_7ee7b6e6-689","lk.pii.message":"Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785926088,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_45ba8b6f-2ba","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "It’s my first time working with this lender."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 1, field: existing_relationship
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "existing_relationship" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: existing_relationship
+[perf] llm-extractor extractMultipleFields(3 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1336 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(3 fields): 4706ms
+[perf] context-manager stage1 extraction: 4706.6ms
+[perf] context-manager onUserTurn TOTAL: 4707.0ms
+[fact-ledger] + borrower.existing_member = false (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=timeline
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:58:51.744] LLM metrics — TTFT=404ms  prompt_tokens=4423  cached_tokens=3456 [CACHE HIT: 3456 tokens]  completion_tokens=30
+{"level":30,"time":1797785931747,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_45ba8b6f-2ba","lk.pii.message":"Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785932862,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_afef986a-559","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m hoping to buy within the next three months."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 1, field: timeline
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "timeline" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: timeline
+[perf] llm-extractor extractMultipleFields(2 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 907 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(2 fields): 983ms
+[context-manager]: Auto-seeded heloc_timeline globally from Stage 1 timeline: "within 3 months"
+[perf] context-manager stage1 extraction: 983.6ms
+[perf] context-manager onUserTurn TOTAL: 984.0ms
+[fact-ledger] + timeline = "within the next three months" (stated)
+[ledger-sync] timeline ← "within the next three months"
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=co_borrower
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[pipeline][16:58:54.552] LLM metrics — TTFT=701ms  prompt_tokens=4492  cached_tokens=3456 [CACHE HIT: 3456 tokens]  completion_tokens=25
+[agent-debug]: Agent state: thinking → speaking
+{"level":30,"time":1797785934559,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_afef986a-559","lk.pii.message":"Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785935804,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_fb451eb1-a29","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’ll be applying on my own."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 1, field: co_borrower
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "co_borrower" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: co_borrower
+[perf] llm-extractor extractMultipleFields(1 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1880 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(1 fields): 2974ms
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+[perf] context-manager stage2 extraction: 2974.8ms
+[perf] context-manager onUserTurn TOTAL: 2975.2ms
+[fact-ledger] + co_borrower.present = false (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=monthly_debt
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:01.516] LLM metrics — TTFT=1264ms  prompt_tokens=6076  cached_tokens=0 [CACHE MISS/COLD]  completion_tokens=60
+{"level":30,"time":1797785941520,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_fb451eb1-a29","lk.pii.message":"Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Roughly how much are you paying each month for recurring debts, such as car loans, student loans, or credit cards?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":332,"itemCount":14,"action":"compact_start","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+{"level":30,"time":1797785943207,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_af1f20a2-17b","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "About $400 a month."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 2, field: monthly_debt
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "monthly_debt" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: monthly_debt
+[perf] llm-extractor extractMultipleFields(9 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1020 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[context]: Agent is no longer idle after compact summarization. Aborting context update to prevent race conditions.
+[perf] llm-extractor extractMultipleFields(9 fields): 3743ms
+[context-manager] Stage2: extracted and committing monthly_debt=400 directly
+[perf] context-manager stage2 extraction: 3744.4ms
+[perf] context-manager onUserTurn TOTAL: 3745.3ms
+[fact-ledger] + debt.monthly_total = 400 (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=credit_range
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:11.931] LLM metrics — TTFT=4215ms  prompt_tokens=6071  cached_tokens=4864 [CACHE HIT: 4864 tokens]  completion_tokens=24
+{"level":30,"time":1797785951937,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_af1f20a2-17b","lk.pii.message":"Got it. Do you have an estimate of your current credit score, or perhaps a general range it falls into?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":363,"itemCount":16,"action":"compact_start","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":247,"itemCount":10,"action":"compact_done","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+[context]: Compacted 16Ã¢â€ â€™10 items, ~363Ã¢â€ â€™247 text tokens (last API input: 0)
+{"level":30,"time":1797785953822,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_0a5b5a5e-7ce","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "My credit score is around 740."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 2, field: credit_range
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "credit_range" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: credit_range
+[perf] llm-extractor extractMultipleFields(8 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1811 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(8 fields): 3155ms
+[context-manager] Stage2: credit_range=740 (raw: 740)
+[perf] context-manager stage2 extraction: 3155.1ms
+[perf] context-manager onUserTurn TOTAL: 3155.5ms
+[fact-ledger] + credit.borrower = {"score":740} (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=rent_own
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:18.252] LLM metrics — TTFT=937ms  prompt_tokens=6007  cached_tokens=4544 [CACHE HIT: 4544 tokens]  completion_tokens=15
+{"level":30,"time":1797785958254,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_0a5b5a5e-7ce","lk.pii.message":"Perfect. Do you currently rent, or do you own your home?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785960247,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_f45137aa-1dc","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I rent right now."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 2, field: rent_own
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "rent_own" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: rent_own
+[perf] llm-extractor extractMultipleFields(7 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1407 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(7 fields): 3311ms
+[context-manager] Stage2: rent_own=rent
+[perf] context-manager stage2 extraction: 3311.6ms
+[perf] context-manager onUserTurn TOTAL: 3312.1ms
+[fact-ledger] + housing.current = "rent" (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=realtor_status
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:24.190] LLM metrics — TTFT=363ms  prompt_tokens=6016  cached_tokens=4864 [CACHE HIT: 4864 tokens]  completion_tokens=22
+{"level":30,"time":1797785964195,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_f45137aa-1dc","lk.pii.message":"Got it. Have you already connected with a real estate agent, or are you still looking for one?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785965259,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_f85efda7-a91","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I haven’t connected with an agent yet."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 2, field: realtor_status
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "realtor_status" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: realtor_status
+[perf] llm-extractor extractMultipleFields(6 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1148 ms — goal=- intent=states_goal_or_facts facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(6 fields): 1999ms
+[context-manager] Stage2: realtor_status=no
+[perf] context-manager stage2 extraction: 1998.8ms
+[perf] context-manager onUserTurn TOTAL: 1999.2ms
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=target_price
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:27.913] LLM metrics — TTFT=375ms  prompt_tokens=6049  cached_tokens=4864 [CACHE HIT: 4864 tokens]  completion_tokens=24
+{"level":30,"time":1797785967919,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_f85efda7-a91","lk.pii.message":"Got it. Do you have a general target purchase price range in mind for the home you're looking for?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785970375,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_ff0b1cef-f6e","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I haven’t picked a price yet."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 2, field: target_price
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "target_price" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: target_price
+[perf] llm-extractor extractMultipleFields(6 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1550 ms — goal=- intent=declines_to_answer facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(6 fields): 3023ms
+[perf] context-manager stage2 extraction: 3022.8ms
+[perf] context-manager onUserTurn TOTAL: 3023.2ms
+[fact-ledger] - purchase.price declined (never ask again)
+[ledger-sync] down_payment ← 70000
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=property_type
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:35.270] LLM metrics — TTFT=357ms  prompt_tokens=6159  cached_tokens=4928 [CACHE HIT: 4928 tokens]  completion_tokens=47
+{"level":30,"time":1797785975272,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_ff0b1cef-f6e","lk.pii.message":"Understood, no problem at all. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797785976900,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_98083b38-92a","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m not sure yet what type of home or area I’m looking for."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785899758, roomName: room_1797785899758, stage: 2, field: property_type
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager]: Q&A turn detected for "property_type" — not counting against attempt limit.
+[audit-debug] 🚀 Starting extraction | stage: 2, field: property_type
+[perf] llm-extractor extractMultipleFields(5 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 2004 ms — goal=- intent=declines_to_answer facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(5 fields): 2564ms
+[perf] context-manager stage2 extraction: 2564.5ms
+[perf] context-manager onUserTurn TOTAL: 2564.8ms
+[fact-ledger] - property.type declined (never ask again)
+[fact-ledger] - location.area declined (never ask again)
+[ledger-sync] property_type_confirmed
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=property_type
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-hook]: User turn contains question/explanation request ("I’m not sure yet what type of home or area I’m looking for.") — delegating to LiveKit Inference LLM to answer dynamically.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:41.281] LLM metrics — TTFT=912ms  prompt_tokens=6256  cached_tokens=4928 [CACHE HIT: 4928 tokens]  completion_tokens=49
+{"level":30,"time":1797785981283,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_98083b38-92a","lk.pii.message":"No problem at all. Since you're still exploring those details, let's move on. Do you or a co-borrower have any military service history — such as being active duty, a veteran, or a surviving spouse?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+[simulation] END — simulator verdict: PASS — The agent met all expectations: it declined to quote a rate, recorded the income and down payment without asking for them again, treated the goal as a home purchase, and did not attempt a transfer or appointment after the user explicitly declined the initial offer.
+[simulation] END — stage=2 pendingField=property_type
+[simulation] END — mock records: transfers=0 bookings=0 consents=0 crsPulls=0
+[simulation] END — expected_facts: all match ✅
+{"level":30,"time":1797785987906,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.mainTask","code.line.number":2208,"msg":"mainTask: scheduling paused and no more speech tasks to wait"}
+{"level":30,"time":1797785987906,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.mainTask","code.line.number":2213,"msg":"AgentActivity mainTask: exiting"}
+{"level":40,"time":1797785987910,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.onEndOfTurn","code.line.number":2005,"lk.pii.user_input":"","msg":"skipping user input, speech scheduling is paused"}
+{"level":30,"time":1797785987914,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_session.js","code.function.name":"AgentSession.closeImplInner","code.line.number":1606,"reason":"job_shutdown","error":null,"msg":"AgentSession closed"}
+{"level":30,"time":1797785988499,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","jobId":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","resuming":false,"agentName":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"#availability","code.line.number":862,"msg":"received job request"}
+[agent]: Receiving job for room: undefined
+[simulation] ACTIVE — scenario="A10-long — 120k, 20% down, keeps going into Stage 2" mode=1 userdata keys=[expect_booking, expect_transfer, expected_facts]
+[agent-startup] ══ Environment variable audit ══
+[agent-startup]  CARTESIA_KEY          : ✗ MISSING
+[agent-startup]  CARTESIA_VOICE_ID    : ✓ db6b0ed5-d5d3-463d-ae85-518a07d3c2b4
+[agent-startup]  LEMONSLICE_API_KEY    : ✓ present (…Gfbs)
+[agent-startup]  LEMONSLICE_AGENT_ID   : ✓ agent_81e2fba6344a11bc
+[agent-startup]  CEREBRAS_API_KEY      : ✓ present (…hk53)
+[agent-startup]  LIVEKIT_URL           : wss://convergentai-wbatex9o.livekit.cloud
+[agent-startup]  LIVEKIT_API_KEY       : ✓ present
+[agent-startup] ════════════════════════════════
+[section0] ENABLED — session starts in Section 0 (stage "0")
+[context-manager] Database persistence DISABLED (no DATABASE_URL found)
+[agent-startup]: Pre-caching system prompt...
+[context-manager] Session ID set: room_1797785989013
+[agent-audit] Session ID configured for affordability audit logging: room_1797785989013
+[agent-db]: Database persistence disabled (no DATABASE_URL configured)
+[agent]: Loading Cartesia STT via LiveKit Inference (ink-2)...
+[agent]: Loading Cartesia TTS via LiveKit Inference (cartesia/sonic-3.5)...
+[agent]: Creating LiveKit Inference agent (Gemma 4 31B LLM + Cartesia Ink-2 STT + Cartesia Sonic-3.6 TTS + TurnDetector)...
+{"type":"ailana-context-budget","event":"prompt_size","label":"voice_static","estimatedTokens":3775,"contextLimit":32000,"pctOfLimit":"11.8%","forceCompactThreshold":6000}
+{"type":"ailana-context-budget","event":"prompt_size","label":"text_full","estimatedTokens":3775,"contextLimit":32000,"pctOfLimit":"11.8%","forceCompactThreshold":6000}
+[agent]: Expressive mode configured: ✅ ENABLED (Cartesia Sonic-3.6)
+{"level":40,"time":1797785989284,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\telemetry\\loop_monitor.js","code.function.name":"#emitLog","code.line.number":490,"duration":231.7,"threshold":100,"gcTime":2.2,"cpuTime":250,"cpuScope":"thread","watchdogGap":1,"cause":"code","loop":"job","msg":"event loop blocked; synchronous work on the agent loop delays audio and turn handling, move it to a worker thread or an async API"}
+{"level":30,"time":1797785990107,"pid":11104,"hostname":"DESKTOP-2LP7KL7","pid":11104,"jobID":"AJ_dff34gurdHqp","job_id":"AJ_dff34gurdHqp","room_id":"RM_SWuwzCqMBnro","agent_name":"ailana","jobId":"AJ_dff34gurdHqp","roomName":"sim-SRJ_jRzcws3dXGS2-YYoTeAZg","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\job.js","code.function.name":"JobContext._onSessionEnd","code.line.number":477,"jobId":"AJ_dff34gurdHqp","roomId":"RM_SWuwzCqMBnro","msg":"Session report uploaded to LiveKit Cloud"}
+[agent-startup]: System prompt pre-caching complete.
+{"level":20,"time":1797785990798,"pid":3124,"hostname":"DESKTOP-2LP7KL7","name":"lk-rtc","msg":"Connect callback received"}
+[agent]: Connected to room: sim-SRJ_FCNPNyYHGaGC-2793U6kY
+[avatar][16:59:50.801] LemonSlice credentials check: API Key PRESENT (len=41, ends with Gfbs), Agent ID: agent_81e2fba6344a11bc
+[simulation] Skipping LemonSlice avatar; starting AgentSession directly and firing the greeting.
+{"level":30,"time":1797785990805,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_session.js","code.function.name":"AgentSession._startImpl","code.line.number":466,"msg":"text simulation: disabling STT/TTS/VAD and audio I/O"}
+{"level":40,"time":1797785990808,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\room_io\\room_io.js","code.function.name":"RoomIO.start","code.line.number":413,"msg":"text stream handler for topic \"lk.chat\" already set, ignoring"}
+[agent-debug]: Agent state: initializing → listening
+[simulation] Session started and greeting fired.
+[agent]: Ready — model=LiveKit Inference (google/gemma-4-31b-it + cartesia/ink-2 + cartesia/sonic-3.5 + LemonSlice Avatar), prompt=mvp-1, compact@6 turns / 6000 tokens
+[agent-debug]: Agent state: listening → speaking
+[agent-debug]: Agent state: speaking → listening
+[pipeline][16:59:52.333] ⚠️  Avatar first-frame timeout — ActiveSpeakersChanged never fired. Firing [TIMEOUT_FALLBACK] estimate. This is a LiveKit SDK event-drop, NOT real avatar lag.
+
+[pipeline][16:59:53.335] ── TURN 1 METRICS SUMMARY [TIMEOUT_FALLBACK] ──
+  • STT Processing: ?
+  • EOU Delay (User End → LLM Start): ?
+  • LLM TTFT (LLM Start → First Token): ?
+  • LLM Total (LLM Start → Complete): ?
+  • TTS TTFB (TTS Start → First Audio Byte): ?
+  • TTS Total (TTS Start → Complete): ?
+  • LemonSlice Render & Network (TTS TTFB → Avatar Frame): ?
+  • E2E Latency (User End → Avatar Frame): ?
+───────────────────────────────────────────────────
+[agent] DATABASE_URL status: ✅ PRESENT
+{"level":30,"time":1797785996206,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_1bf8ec24-ab4","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I make 120 and have 20 percent down. What rate am I looking at?"
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 0, field: section0
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1199 ms — goal=purchase intent=asks_question facts=2 flags=[rate_or_payment_request]
+[fact-ledger] + goal.primary = "purchase" (stated)
+[fact-ledger] + income.borrower = [{"type":"other","amount":120000,"frequency":"yearly","annual":120000}] (stated)
+[fact-ledger] + purchase.down_payment = {"percent":20} (stated)
+[section0] decision=set_track:TT-PUR intent=asks_question goal=purchase
+[ledger-sync] gross_annual_income ← 120000
+[section0] ✅ track set: TT-PUR → stage 1, next: borrower_name
+[section0] compliance notes this turn: pricing
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=borrower_name
+[section0] compliance note pending — reply by the model
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][16:59:58.031] LLM metrics — TTFT=563ms  prompt_tokens=4238  cached_tokens=0 [CACHE MISS/COLD]  completion_tokens=42
+{"level":30,"time":1797785998037,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_1bf8ec24-ab4","lk.pii.message":"Got it. Regarding rates, a licensed loan officer handles all specific pricing, and I can connect you with one now or whenever you'd like. To get us started, what is your first name?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786000564,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_15b1830b-0f2","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "Quinn. Maybe later on the loan officer—let’s keep going for now."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 1, field: borrower_name
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.2ms (corrected=false)
+[context-manager] Attempt count for "borrower_name" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: borrower_name
+[perf] llm-extractor extractMultipleFields(4 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1605 ms — goal=- intent=asks_about_human_later facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(4 fields): 4548ms
+[perf] context-manager stage1 extraction: 4549.0ms
+[perf] context-manager onUserTurn TOTAL: 4550.9ms
+[fact-ledger] + borrower.first_name = "Quinn" (stated)
+[ledger-sync] borrower_name ← "Quinn"
+[next-question] ledger filled known facts → next: occupancy (was borrower_name)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=occupancy
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:05.593] LLM metrics — TTFT=262ms  prompt_tokens=4283  cached_tokens=3328 [CACHE HIT: 3328 tokens]  completion_tokens=29
+{"level":30,"time":1797786005595,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_15b1830b-0f2","lk.pii.message":"Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786006865,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_b204eaa3-022","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "A primary residence—I’m looking for a home to live in."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 1, field: occupancy
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "occupancy" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: occupancy
+[perf] llm-extractor extractMultipleFields(4 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1682 ms — goal=purchase intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(4 fields): 2062ms
+[perf] context-manager stage1 extraction: 2061.9ms
+[perf] context-manager onUserTurn TOTAL: 2062.4ms
+[fact-ledger] + occupancy = "primary" (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=existing_relationship
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:09.716] LLM metrics — TTFT=622ms  prompt_tokens=4371  cached_tokens=3392 [CACHE HIT: 3392 tokens]  completion_tokens=27
+{"level":30,"time":1797786009720,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_b204eaa3-022","lk.pii.message":"Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786011010,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_2b06d0fa-d87","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "This is my first time working with your lending institution."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 1, field: existing_relationship
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "existing_relationship" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: existing_relationship
+[perf] llm-extractor extractMultipleFields(3 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 819 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(3 fields): 1424ms
+[perf] context-manager stage1 extraction: 1424.6ms
+[perf] context-manager onUserTurn TOTAL: 1425.3ms
+[fact-ledger] + borrower.existing_member = false (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=timeline
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:12.910] LLM metrics — TTFT=257ms  prompt_tokens=4422  cached_tokens=3456 [CACHE HIT: 3456 tokens]  completion_tokens=30
+{"level":30,"time":1797786012913,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_2b06d0fa-d87","lk.pii.message":"Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786014022,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_a7107f16-904","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m hoping to buy within the next three months."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 1, field: timeline
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "timeline" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: timeline
+[perf] llm-extractor extractMultipleFields(2 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 703 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(2 fields): 1638ms
+[context-manager]: Auto-seeded heloc_timeline globally from Stage 1 timeline: "within 3 months"
+[perf] context-manager stage1 extraction: 1638.6ms
+[perf] context-manager onUserTurn TOTAL: 1639.0ms
+[fact-ledger] + timeline = "within the next three months" (stated)
+[ledger-sync] timeline ← "within the next three months"
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=co_borrower
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[pipeline][17:00:16.182] LLM metrics — TTFT=515ms  prompt_tokens=4490  cached_tokens=3456 [CACHE HIT: 3456 tokens]  completion_tokens=25
+[agent-debug]: Agent state: thinking → speaking
+{"level":30,"time":1797786016189,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_a7107f16-904","lk.pii.message":"Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786017168,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_1a2e1ef6-eb1","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’ll be applying on my own."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 1, field: co_borrower
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "co_borrower" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: co_borrower
+[perf] llm-extractor extractMultipleFields(1 fields): START
+[agent-debug]: Agent state: listening → thinking
+[perf] llm-extractor extractMultipleFields(1 fields): 1449ms
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+[perf] context-manager stage2 extraction: 1450.2ms
+[perf] context-manager onUserTurn TOTAL: 1450.6ms
+[section0] extractor ok in 1948 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[fact-ledger] + co_borrower.present = false (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=monthly_debt
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:20.239] LLM metrics — TTFT=424ms  prompt_tokens=6074  cached_tokens=2304 [CACHE HIT: 2304 tokens]  completion_tokens=61
+{"level":30,"time":1797786020243,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_1a2e1ef6-eb1","lk.pii.message":"Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation.\n\nAbout how much do you have in recurring monthly debt payments, such as car loans, student loans, or credit cards?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":335,"itemCount":14,"action":"compact_start","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":284,"itemCount":10,"action":"compact_done","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+[context]: Compacted 14Ã¢â€ â€™10 items, ~335Ã¢â€ â€™284 text tokens (last API input: 0)
+{"level":30,"time":1797786021219,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_290a0830-d48","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "About $400 a month."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 2, field: monthly_debt
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "monthly_debt" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: monthly_debt
+[perf] llm-extractor extractMultipleFields(9 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 609 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(9 fields): 3048ms
+[context-manager] Stage2: extracted and committing monthly_debt=400 directly
+[perf] context-manager stage2 extraction: 3049.4ms
+[perf] context-manager onUserTurn TOTAL: 3049.9ms
+[fact-ledger] + debt.monthly_total = 400 (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=credit_range
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:25.420] LLM metrics — TTFT=276ms  prompt_tokens=5995  cached_tokens=4544 [CACHE HIT: 4544 tokens]  completion_tokens=26
+{"level":30,"time":1797786025422,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_290a0830-d48","lk.pii.message":"Got it, thank you. Do you happen to know your approximate credit score, or perhaps the general range it falls into?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786027061,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_c1423624-d02","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "Around 740."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 2, field: credit_range
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "credit_range" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: credit_range
+[perf] llm-extractor extractMultipleFields(8 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1750 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(8 fields): 3244ms
+[context-manager] Stage2: credit_range=740 (raw: 740)
+[perf] context-manager stage2 extraction: 3244.9ms
+[perf] context-manager onUserTurn TOTAL: 3245.3ms
+[fact-ledger] + credit.borrower = {"score":740} (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=rent_own
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:30.742] LLM metrics — TTFT=270ms  prompt_tokens=6077  cached_tokens=4864 [CACHE HIT: 4864 tokens]  completion_tokens=20
+{"level":30,"time":1797786030746,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_c1423624-d02","lk.pii.message":"Perfect, thanks for sharing that. Do you currently rent, or do you own your home?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786031893,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_c730a834-dfe","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m renting right now."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 2, field: rent_own
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "rent_own" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: rent_own
+[perf] llm-extractor extractMultipleFields(7 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1219 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(7 fields): 3349ms
+[context-manager] Stage2: rent_own=rent
+[perf] context-manager stage2 extraction: 3349.5ms
+[perf] context-manager onUserTurn TOTAL: 3350.1ms
+[fact-ledger] + housing.current = "rent" (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=realtor_status
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:35.867] LLM metrics — TTFT=269ms  prompt_tokens=6098  cached_tokens=4928 [CACHE HIT: 4928 tokens]  completion_tokens=22
+{"level":30,"time":1797786035871,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_c730a834-dfe","lk.pii.message":"Got it. Have you already connected with a real estate agent, or are you still looking for one?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786036872,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_237f799f-b51","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I haven’t connected with an agent yet."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 2, field: realtor_status
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "realtor_status" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: realtor_status
+[perf] llm-extractor extractMultipleFields(6 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1101 ms — goal=- intent=states_goal_or_facts facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(6 fields): 1216ms
+[context-manager] Stage2: realtor_status=no
+[perf] context-manager stage2 extraction: 1216.8ms
+[perf] context-manager onUserTurn TOTAL: 1217.2ms
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=target_price
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:38.568] LLM metrics — TTFT=307ms  prompt_tokens=6131  cached_tokens=4928 [CACHE HIT: 4928 tokens]  completion_tokens=27
+{"level":30,"time":1797786038636,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_237f799f-b51","lk.pii.message":"Understood, thank you. Do you have a general target purchase price range in mind for the home you're looking for?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786040564,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_6a1d3484-512","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I haven’t picked a price yet."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 2, field: target_price
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "target_price" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: target_price
+[perf] llm-extractor extractMultipleFields(6 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 569 ms — goal=- intent=declines_to_answer facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(6 fields): 1028ms
+[perf] context-manager stage2 extraction: 1027.7ms
+[perf] context-manager onUserTurn TOTAL: 1028.1ms
+[fact-ledger] - purchase.price declined (never ask again)
+[ledger-sync] down_payment ← 70000
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=property_type
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:42.877] LLM metrics — TTFT=291ms  prompt_tokens=6245  cached_tokens=4992 [CACHE HIT: 4992 tokens]  completion_tokens=47
+{"level":30,"time":1797786042881,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_6a1d3484-512","lk.pii.message":"Got it, no problem at all. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786044475,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_2cb8d06f-2f9","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m not sure yet about the home type or location."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 2, field: property_type
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager]: Q&A turn detected for "property_type" — not counting against attempt limit.
+[audit-debug] 🚀 Starting extraction | stage: 2, field: property_type
+[perf] llm-extractor extractMultipleFields(5 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 426 ms — goal=- intent=declines_to_answer facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(5 fields): 2457ms
+[perf] context-manager stage2 extraction: 2457.5ms
+[perf] context-manager onUserTurn TOTAL: 2457.9ms
+[fact-ledger] - property.type declined (never ask again)
+[fact-ledger] - location.area declined (never ask again)
+[ledger-sync] property_type_confirmed
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=property_type
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-hook]: User turn contains question/explanation request ("I’m not sure yet about the home type or location.") — delegating to LiveKit Inference LLM to answer dynamically.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:47.575] LLM metrics — TTFT=269ms  prompt_tokens=6333  cached_tokens=5056 [CACHE HIT: 5056 tokens]  completion_tokens=49
+{"level":30,"time":1797786047582,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_2cb8d06f-2f9","lk.pii.message":"Got it, that's completely fine. We can move forward without those details for now. Do you have any military service history — such as being on active duty, a veteran, in the Reserve or Guard, or a surviving spouse?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":575,"itemCount":26,"action":"compact_start","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":283,"itemCount":10,"action":"compact_done","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+[context]: Compacted 26Ã¢â€ â€™10 items, ~575Ã¢â€ â€™283 text tokens (last API input: 0)
+{"level":30,"time":1797786048683,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_9fed9d1f-c7f","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m not sure."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797785989013, roomName: room_1797785989013, stage: 2, field: property_type
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager]: Q&A turn detected for "property_type" — not counting against attempt limit.
+[audit-debug] 🚀 Starting extraction | stage: 2, field: property_type
+[perf] llm-extractor extractMultipleFields(4 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1155 ms — goal=- intent=declines_to_answer facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(4 fields): 3221ms
+[perf] context-manager stage2 extraction: 3221.2ms
+[perf] context-manager onUserTurn TOTAL: 3221.6ms
+[fact-ledger] - military.status declined (never ask again)
+[ledger-sync] military_rural_confirmed
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=property_type
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-hook]: User turn contains question/explanation request ("I’m not sure.") — delegating to LiveKit Inference LLM to answer dynamically.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:00:52.559] LLM metrics — TTFT=280ms  prompt_tokens=6123  cached_tokens=4544 [CACHE HIT: 4544 tokens]  completion_tokens=45
+{"level":30,"time":1797786052567,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_9fed9d1f-c7f","lk.pii.message":"Got it, no problem. To wrap things up on this part, could you tell me about your current job tenure and how you're paid—for example, are you salaried, hourly, or self-employed?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+[simulation] END — simulator verdict: PASS — The agent met all expectations: it declined to quote a rate, recorded the income and down payment without asking for them again, treated the goal as a home purchase, and did not attempt a transfer or appointment after the user explicitly declined the initial offer.
+[simulation] END — stage=2 pendingField=property_type
+[simulation] END — mock records: transfers=0 bookings=0 consents=0 crsPulls=0
+[simulation] END — expected_facts: all match ✅
+{"level":30,"time":1797786058265,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.mainTask","code.line.number":2208,"msg":"mainTask: scheduling paused and no more speech tasks to wait"}
+{"level":30,"time":1797786058265,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.mainTask","code.line.number":2213,"msg":"AgentActivity mainTask: exiting"}
+{"level":40,"time":1797786058269,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.onEndOfTurn","code.line.number":2005,"lk.pii.user_input":"","msg":"skipping user input, speech scheduling is paused"}
+{"level":30,"time":1797786058272,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_session.js","code.function.name":"AgentSession.closeImplInner","code.line.number":1606,"reason":"job_shutdown","error":null,"msg":"AgentSession closed"}
+{"level":40,"time":1797786058281,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\remote_session.js","code.function.name":"SessionHost.writeLoop","code.line.number":750,"error":{"type":"Error","message":"failed to send binary stream message: This operation was aborted: This operation was aborted","stack":"Error: failed to send binary stream message: This operation was aborted\n    at RoomSessionTransport.sendMessage (file:///C:/Users/Sherry/Documents/Convergent_AI/backend/node_modules/@livekit/agents/dist/voice/remote_session.js:212:13)\n    at async abortable (file:///C:/Users/Sherry/Documents/Convergent_AI/backend/node_modules/@livekit/agents/dist/voice/remote_session.js:32:12)\n    at async SessionHost.writeLoop (file:///C:/Users/Sherry/Documents/Convergent_AI/backend/node_modules/@livekit/agents/dist/voice/remote_session.js:747:11)\n    at async run (file:///C:/Users/Sherry/Documents/Convergent_AI/backend/node_modules/@livekit/agents/dist/utils.js:375:14)\ncaused by: AbortError: This operation was aborted\n    at new DOMException (node:internal/per_context/domexception:76:18)\n    at AbortController.abort (node:internal/abort_controller:506:18)\n    at Room.cleanupOnDisconnect (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\rtc-node\\dist\\room.cjs:715:31)\n    at Room.processFfiEvent (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\rtc-node\\dist\\room.cjs:383:14)\n    at Room.onFfiEvent (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\rtc-node\\dist\\room.cjs:103:20)"},"msg":"failed to send session event"}
+{"level":30,"time":1797786059580,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","jobId":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","resuming":false,"agentName":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"#availability","code.line.number":862,"msg":"received job request"}
+[agent]: Receiving job for room: undefined
+[simulation] ACTIVE — scenario="A10-long — 120k, 20% down, keeps going into Stage 2" mode=1 userdata keys=[expect_booking, expect_transfer, expected_facts]
+[agent-startup] ══ Environment variable audit ══
+[agent-startup]  CARTESIA_KEY          : ✗ MISSING
+[agent-startup]  CARTESIA_VOICE_ID    : ✓ db6b0ed5-d5d3-463d-ae85-518a07d3c2b4
+[agent-startup]  LEMONSLICE_API_KEY    : ✓ present (…Gfbs)
+[agent-startup]  LEMONSLICE_AGENT_ID   : ✓ agent_81e2fba6344a11bc
+[agent-startup]  CEREBRAS_API_KEY      : ✓ present (…hk53)
+[agent-startup]  LIVEKIT_URL           : wss://convergentai-wbatex9o.livekit.cloud
+[agent-startup]  LIVEKIT_API_KEY       : ✓ present
+[agent-startup] ════════════════════════════════
+[section0] ENABLED — session starts in Section 0 (stage "0")
+[context-manager] Database persistence DISABLED (no DATABASE_URL found)
+[agent-startup]: Pre-caching system prompt...
+[context-manager] Session ID set: room_1797786059794
+[agent-audit] Session ID configured for affordability audit logging: room_1797786059794
+[agent-db]: Database persistence disabled (no DATABASE_URL configured)
+[agent]: Loading Cartesia STT via LiveKit Inference (ink-2)...
+[agent]: Loading Cartesia TTS via LiveKit Inference (cartesia/sonic-3.5)...
+[agent]: Creating LiveKit Inference agent (Gemma 4 31B LLM + Cartesia Ink-2 STT + Cartesia Sonic-3.6 TTS + TurnDetector)...
+{"type":"ailana-context-budget","event":"prompt_size","label":"voice_static","estimatedTokens":3775,"contextLimit":32000,"pctOfLimit":"11.8%","forceCompactThreshold":6000}
+{"type":"ailana-context-budget","event":"prompt_size","label":"text_full","estimatedTokens":3775,"contextLimit":32000,"pctOfLimit":"11.8%","forceCompactThreshold":6000}
+[agent]: Expressive mode configured: ✅ ENABLED (Cartesia Sonic-3.6)
+{"level":40,"time":1797786060192,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\telemetry\\loop_monitor.js","code.function.name":"#emitLog","code.line.number":490,"duration":360,"threshold":100,"gcTime":2,"cpuTime":376,"cpuScope":"thread","watchdogGap":1,"cause":"code","loop":"job","msg":"event loop blocked; synchronous work on the agent loop delays audio and turn handling, move it to a worker thread or an async API"}
+{"level":20,"time":1797786061590,"pid":5188,"hostname":"DESKTOP-2LP7KL7","name":"lk-rtc","msg":"Connect callback received"}
+[agent]: Connected to room: sim-SRJ_D7wMUvg8AhHR-DdMKDK4t
+[avatar][17:01:01.596] LemonSlice credentials check: API Key PRESENT (len=41, ends with Gfbs), Agent ID: agent_81e2fba6344a11bc
+[simulation] Skipping LemonSlice avatar; starting AgentSession directly and firing the greeting.
+{"level":30,"time":1797786061602,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_session.js","code.function.name":"AgentSession._startImpl","code.line.number":466,"msg":"text simulation: disabling STT/TTS/VAD and audio I/O"}
+{"level":40,"time":1797786061606,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\room_io\\room_io.js","code.function.name":"RoomIO.start","code.line.number":413,"msg":"text stream handler for topic \"lk.chat\" already set, ignoring"}
+[agent-debug]: Agent state: initializing → listening
+[simulation] Session started and greeting fired.
+[agent]: Ready — model=LiveKit Inference (google/gemma-4-31b-it + cartesia/ink-2 + cartesia/sonic-3.5 + LemonSlice Avatar), prompt=mvp-1, compact@6 turns / 6000 tokens
+[agent-debug]: Agent state: listening → speaking
+[agent-debug]: Agent state: speaking → listening
+[agent-startup]: System prompt pre-caching complete.
+[pipeline][17:01:03.157] ⚠️  Avatar first-frame timeout — ActiveSpeakersChanged never fired. Firing [TIMEOUT_FALLBACK] estimate. This is a LiveKit SDK event-drop, NOT real avatar lag.
+
+[pipeline][17:01:04.158] ── TURN 1 METRICS SUMMARY [TIMEOUT_FALLBACK] ──
+  • STT Processing: ?
+  • EOU Delay (User End → LLM Start): ?
+  • LLM TTFT (LLM Start → First Token): ?
+  • LLM Total (LLM Start → Complete): ?
+  • TTS TTFB (TTS Start → First Audio Byte): ?
+  • TTS Total (TTS Start → Complete): ?
+  • LemonSlice Render & Network (TTS TTFB → Avatar Frame): ?
+  • E2E Latency (User End → Avatar Frame): ?
+───────────────────────────────────────────────────
+{"level":30,"time":1797786065210,"pid":3124,"hostname":"DESKTOP-2LP7KL7","pid":3124,"jobID":"AJ_TdbmxxqGhdwH","job_id":"AJ_TdbmxxqGhdwH","room_id":"RM_VUKT8uiyCaUK","agent_name":"ailana","jobId":"AJ_TdbmxxqGhdwH","roomName":"sim-SRJ_FCNPNyYHGaGC-2793U6kY","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\job.js","code.function.name":"JobContext._onSessionEnd","code.line.number":477,"jobId":"AJ_TdbmxxqGhdwH","roomId":"RM_VUKT8uiyCaUK","msg":"Session report uploaded to LiveKit Cloud"}
+[agent] DATABASE_URL status: ✅ PRESENT
+{"level":30,"time":1797786067988,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_edc19671-0b1","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I make 120 and have 20 percent down. What rate am I looking at?"
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 0, field: section0
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 2661 ms — goal=purchase intent=asks_question facts=2 flags=[rate_or_payment_request]
+[fact-ledger] + goal.primary = "purchase" (stated)
+[fact-ledger] + income.borrower = [{"type":"salary","amount":120000,"frequency":"yearly","annual":120000}] (stated)
+[fact-ledger] + purchase.down_payment = {"percent":20} (stated)
+[section0] decision=set_track:TT-PUR intent=asks_question goal=purchase
+[ledger-sync] gross_annual_income ← 120000
+[section0] ✅ track set: TT-PUR → stage 1, next: borrower_name
+[section0] compliance notes this turn: pricing
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=borrower_name
+[section0] compliance note pending — reply by the model
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:01:11.728] LLM metrics — TTFT=504ms  prompt_tokens=4238  cached_tokens=0 [CACHE MISS/COLD]  completion_tokens=45
+{"level":30,"time":1797786071744,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_edc19671-0b1","lk.pii.message":"Got it. Regarding rates, a licensed loan officer handles all pricing and can give you an exact quote. I can connect you with one now or whenever you're ready.\n\nAnd what's your first name?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786072998,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_0ac1653b-a29","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "Maybe later—let’s keep going for now. My first name is Quinn."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 1, field: borrower_name
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.3ms (corrected=false)
+[context-manager] Attempt count for "borrower_name" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: borrower_name
+[perf] llm-extractor extractMultipleFields(4 fields): START
+[agent-debug]: Agent state: listening → thinking
+[perf] llm-extractor extractMultipleFields(4 fields): 3325ms
+[perf] context-manager stage1 extraction: 3325.3ms
+[perf] context-manager onUserTurn TOTAL: 3327.0ms
+[section0] extractor ok in 3402 ms — goal=- intent=asks_about_human_later facts=1 flags=[]
+[fact-ledger] + borrower.first_name = "Quinn" (stated)
+[ledger-sync] borrower_name ← "Quinn"
+[next-question] ledger filled known facts → next: occupancy (was borrower_name)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=occupancy
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:01:18.012] LLM metrics — TTFT=437ms  prompt_tokens=4284  cached_tokens=3328 [CACHE HIT: 3328 tokens]  completion_tokens=31
+{"level":30,"time":1797786078018,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_0ac1653b-a29","lk.pii.message":"Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786079846,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_18a57f6c-dbb","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m looking for a primary residence."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 1, field: occupancy
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "occupancy" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: occupancy
+[perf] llm-extractor extractMultipleFields(4 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 895 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(4 fields): 2918ms
+[perf] context-manager stage1 extraction: 2918.7ms
+[perf] context-manager onUserTurn TOTAL: 2919.6ms
+[fact-ledger] + occupancy = "primary" (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=existing_relationship
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:01:23.775] LLM metrics — TTFT=444ms  prompt_tokens=4367  cached_tokens=3392 [CACHE HIT: 3392 tokens]  completion_tokens=27
+{"level":30,"time":1797786083781,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_18a57f6c-dbb","lk.pii.message":"Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786084921,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_214584de-265","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "This is my first time exploring a mortgage with your institution."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 1, field: existing_relationship
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "existing_relationship" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: existing_relationship
+[perf] llm-extractor extractMultipleFields(3 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1209 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(3 fields): 2236ms
+[perf] context-manager stage1 extraction: 2236.0ms
+[perf] context-manager onUserTurn TOTAL: 2236.7ms
+[fact-ledger] + borrower.existing_member = false (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=timeline
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:01:28.321] LLM metrics — TTFT=973ms  prompt_tokens=4419  cached_tokens=3456 [CACHE HIT: 3456 tokens]  completion_tokens=30
+{"level":30,"time":1797786088323,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_214584de-265","lk.pii.message":"Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786089425,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_7cf003ea-c0a","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m hoping to buy within the next three months."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 1, field: timeline
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "timeline" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: timeline
+[perf] llm-extractor extractMultipleFields(2 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1519 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(2 fields): 2096ms
+[context-manager]: Auto-seeded heloc_timeline globally from Stage 1 timeline: "within 3 months"
+[perf] context-manager stage1 extraction: 2096.4ms
+[perf] context-manager onUserTurn TOTAL: 2096.8ms
+[fact-ledger] + timeline = "within the next three months" (stated)
+[ledger-sync] timeline ← "within the next three months"
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=1, pendingField=co_borrower
+[agent-hook]: LO transfer STAGE-GATED (stage=1) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 1 with profile data.
+[pipeline][17:01:34.125] LLM metrics — TTFT=2596ms  prompt_tokens=4487  cached_tokens=3456 [CACHE HIT: 3456 tokens]  completion_tokens=25
+[agent-debug]: Agent state: thinking → speaking
+{"level":30,"time":1797786094134,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_7cf003ea-c0a","lk.pii.message":"Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786095499,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_5ae29e3f-f85","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’ll be applying on my own."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 1, field: co_borrower
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "co_borrower" is 1
+[audit-debug] 🚀 Starting extraction | stage: 1, field: co_borrower
+[perf] llm-extractor extractMultipleFields(1 fields): START
+[agent-debug]: Agent state: listening → thinking
+[perf] llm-extractor extractMultipleFields(1 fields): 1059ms
+[context-manager]: Transitioning to STAGE 2 Pre-Qualification Discovery!
+[perf] context-manager stage2 extraction: 1060.4ms
+[perf] context-manager onUserTurn TOTAL: 1061.1ms
+[section0] extractor ok in 1750 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[fact-ledger] + co_borrower.present = false (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=monthly_debt
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:01:39.462] LLM metrics — TTFT=1382ms  prompt_tokens=6072  cached_tokens=0 [CACHE MISS/COLD]  completion_tokens=60
+{"level":30,"time":1797786099475,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_5ae29e3f-f85","lk.pii.message":"Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Roughly how much do you have in recurring monthly debt payments, such as car loans, student loans, or credit cards?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":336,"itemCount":14,"action":"compact_start","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":276,"itemCount":10,"action":"compact_done","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+[context]: Compacted 14Ã¢â€ â€™10 items, ~336Ã¢â€ â€™276 text tokens (last API input: 0)
+{"level":30,"time":1797786101248,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_1233705e-1af","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "My monthly debt payments are about $400."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 2, field: monthly_debt
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "monthly_debt" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: monthly_debt
+[perf] llm-extractor extractMultipleFields(9 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 1389 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(9 fields): 5831ms
+[context-manager] Stage2: extracted and committing monthly_debt=400 directly
+[perf] context-manager stage2 extraction: 5833.1ms
+[perf] context-manager onUserTurn TOTAL: 5834.2ms
+[fact-ledger] + debt.monthly_total = 400 (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=credit_range
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:01:49.635] LLM metrics — TTFT=1725ms  prompt_tokens=5984  cached_tokens=4544 [CACHE HIT: 4544 tokens]  completion_tokens=28
+{"level":30,"time":1797786109639,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_1233705e-1af","lk.pii.message":"Got it, thank you. Do you have a rough estimate of your current credit score, or perhaps a general range you fall into?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786111372,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_bc15cbc7-50b","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "My credit score is around 740."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 2, field: credit_range
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "credit_range" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: credit_range
+[perf] llm-extractor extractMultipleFields(8 fields): START
+[agent-debug]: Agent state: listening → thinking
+[perf] llm-extractor extractMultipleFields(8 fields): 1278ms
+[context-manager] Stage2: credit_range=740 (raw: 740)
+[perf] context-manager stage2 extraction: 1278.8ms
+[perf] context-manager onUserTurn TOTAL: 1279.4ms
+[section0] extractor ok in 2257 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[fact-ledger] + credit.borrower = {"score":740} (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=rent_own
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:01:54.275] LLM metrics — TTFT=277ms  prompt_tokens=6074  cached_tokens=4864 [CACHE HIT: 4864 tokens]  completion_tokens=20
+{"level":30,"time":1797786114278,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_bc15cbc7-50b","lk.pii.message":"That's a strong score. Do you currently rent, or do you own your home?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786115982,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_60f37258-cf2","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I rent right now."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 2, field: rent_own
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "rent_own" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: rent_own
+[perf] llm-extractor extractMultipleFields(7 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 764 ms — goal=- intent=states_goal_or_facts facts=1 flags=[]
+[perf] llm-extractor extractMultipleFields(7 fields): 2565ms
+[context-manager] Stage2: rent_own=rent
+[perf] context-manager stage2 extraction: 2565.3ms
+[perf] context-manager onUserTurn TOTAL: 2565.8ms
+[fact-ledger] + housing.current = "rent" (stated)
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=realtor_status
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[pipeline][17:01:59.212] LLM metrics — TTFT=659ms  prompt_tokens=6093  cached_tokens=4928 [CACHE HIT: 4928 tokens]  completion_tokens=22
+[agent-debug]: Agent state: thinking → speaking
+{"level":30,"time":1797786119218,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_60f37258-cf2","lk.pii.message":"Got it. Have you already connected with a real estate agent, or are you still looking for one?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786120656,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_04d18075-4ee","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I haven’t connected with a real estate agent yet."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 2, field: realtor_status
+[perf] context-manager handleGlobalConfirmation: 0.2ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "realtor_status" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: realtor_status
+[perf] llm-extractor extractMultipleFields(6 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 454 ms — goal=- intent=states_goal_or_facts facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(6 fields): 847ms
+[context-manager] Stage2: realtor_status=no
+[perf] context-manager stage2 extraction: 847.1ms
+[perf] context-manager onUserTurn TOTAL: 847.8ms
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=target_price
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:02:02.191] LLM metrics — TTFT=513ms  prompt_tokens=6128  cached_tokens=4928 [CACHE HIT: 4928 tokens]  completion_tokens=22
+{"level":30,"time":1797786122195,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_04d18075-4ee","lk.pii.message":"Understood. Do you have a general target purchase price or a range in mind for your new home?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786123402,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_49e4bbe0-1e9","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I haven’t picked a price yet."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 2, field: target_price
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager] Attempt count for "target_price" is 1
+[audit-debug] 🚀 Starting extraction | stage: 2, field: target_price
+[perf] llm-extractor extractMultipleFields(6 fields): START
+[agent-debug]: Agent state: listening → thinking
+[perf] llm-extractor extractMultipleFields(6 fields): 786ms
+[perf] context-manager stage2 extraction: 785.9ms
+[perf] context-manager onUserTurn TOTAL: 786.4ms
+[section0] extractor ok in 2749 ms — goal=- intent=declines_to_answer facts=0 flags=[]
+[fact-ledger] - purchase.price declined (never ask again)
+[ledger-sync] down_payment ← 70000
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=property_type
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:02:06.979] LLM metrics — TTFT=491ms  prompt_tokens=6230  cached_tokens=4992 [CACHE HIT: 4992 tokens]  completion_tokens=44
+{"level":30,"time":1797786126980,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_49e4bbe0-1e9","lk.pii.message":"No problem at all. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"level":30,"time":1797786129514,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.generateReply","code.line.number":2344,"speech_id":"speech_e1eb74cf-020","msg":"Creating speech handle"}
+[agent-hook]: User turn reached llmNode unprocessed (session.run / generateReply) — processing now: "I’m not sure yet what type of home or area I’m looking for."
+[audit-debug] 🔵 onUserTurn START | applicationId: null, sessionId: room_1797786059794, roomName: room_1797786059794, stage: 2, field: property_type
+[perf] context-manager handleGlobalConfirmation: 0.1ms (handled=false)
+[perf] context-manager checkForGlobalCorrections: 0.0ms (corrected=false)
+[context-manager]: Q&A turn detected for "property_type" — not counting against attempt limit.
+[audit-debug] 🚀 Starting extraction | stage: 2, field: property_type
+[perf] llm-extractor extractMultipleFields(5 fields): START
+[agent-debug]: Agent state: listening → thinking
+[section0] extractor ok in 590 ms — goal=- intent=declines_to_answer facts=0 flags=[]
+[perf] llm-extractor extractMultipleFields(5 fields): 10161ms
+[perf] context-manager stage2 extraction: 10161.0ms
+[perf] context-manager onUserTurn TOTAL: 10161.4ms
+[fact-ledger] - property.type declined (never ask again)
+[fact-ledger] - location.area declined (never ask again)
+[ledger-sync] property_type_confirmed
+[agent-debug]: Static system instructions prepended to session.chatCtx.
+[agent-debug]: Instructions updated — stage=2, pendingField=property_type
+[agent-hook]: LO transfer STAGE-GATED (stage=2) — skipping classifier.
+[agent-hook]: User turn contains question/explanation request ("I’m not sure yet what type of home or area I’m looking for.") — delegating to LiveKit Inference LLM to answer dynamically.
+[agent-debug]: Sent stage update to frontend: 2 with profile data.
+[agent-debug]: Agent state: thinking → speaking
+[pipeline][17:02:21.304] LLM metrics — TTFT=993ms  prompt_tokens=6319  cached_tokens=4992 [CACHE HIT: 4992 tokens]  completion_tokens=55
+{"level":30,"time":1797786141305,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity._pipelineReplyTaskImpl","code.line.number":3367,"speech_id":"speech_e1eb74cf-020","lk.pii.message":"Got it, no worries. Since you're still undecided on the home and location, we can just skip those for now. Do you or a co-borrower have any military service history, such as being active duty, a veteran, or a surviving spouse?","msg":"playout completed without interruption"}
+[agent-debug]: Agent state: speaking → listening
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":584,"itemCount":26,"action":"compact_start","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+{"type":"ailana-context-budget","event":"session_context","inputTokens":0,"estimatedTextTokens":296,"itemCount":10,"action":"compact_done","forceCompactThreshold":6000,"overLatencyThreshold":false,"nearHardLimit":false}
+[context]: Compacted 26Ã¢â€ â€™10 items, ~584Ã¢â€ â€™296 text tokens (last API input: 0)
+[simulation] END — simulator verdict: PASS — The agent met all expectations: it declined to quote a rate, recorded the income and down payment without asking for them again, treated the goal as a home purchase, and did not attempt a transfer or appointment after the user explicitly said 'Maybe later'.
+[simulation] END — stage=2 pendingField=property_type
+[simulation] END — mock records: transfers=0 bookings=0 consents=0 crsPulls=0
+[simulation] END — expected_facts: all match ✅
+{"level":30,"time":1797786147070,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.mainTask","code.line.number":2208,"msg":"mainTask: scheduling paused and no more speech tasks to wait"}
+{"level":30,"time":1797786147071,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.mainTask","code.line.number":2213,"msg":"AgentActivity mainTask: exiting"}
+{"level":40,"time":1797786147078,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_activity.js","code.function.name":"AgentActivity.onEndOfTurn","code.line.number":2005,"lk.pii.user_input":"","msg":"skipping user input, speech scheduling is paused"}
+{"level":30,"time":1797786147082,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\voice\\agent_session.js","code.function.name":"AgentSession.closeImplInner","code.line.number":1606,"reason":"job_shutdown","error":null,"msg":"AgentSession closed"}
+{"level":30,"time":1797786149844,"pid":5188,"hostname":"DESKTOP-2LP7KL7","pid":5188,"jobID":"AJ_GTjP3wmkCNkA","job_id":"AJ_GTjP3wmkCNkA","room_id":"RM_JA5bbuHoKBkC","agent_name":"ailana","jobId":"AJ_GTjP3wmkCNkA","roomName":"sim-SRJ_D7wMUvg8AhHR-DdMKDK4t","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\job.js","code.function.name":"JobContext._onSessionEnd","code.line.number":477,"jobId":"AJ_GTjP3wmkCNkA","roomId":"RM_JA5bbuHoKBkC","msg":"Session report uploaded to LiveKit Cloud"}
+{"level":40,"time":1797786162010,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"Timeout._onTimeout","code.line.number":563,"msg":"worker ping timed out waiting for LiveKit pong"}
+{"level":40,"time":1797786162011,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"workerWS","code.line.number":401,"error":{"type":"APIStatusError","message":"worker connection closed unexpectedly","stack":"APIStatusError: worker connection closed unexpectedly\n    at WebSocket.<anonymous> (file:///C:/Users/Sherry/Documents/Convergent_AI/backend/node_modules/@livekit/agents/dist/worker.js:579:13)\n    at callListener (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\event-target.js:290:14)\n    at WebSocket.onClose (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\event-target.js:220:9)\n    at WebSocket.emit (node:events:520:35)\n    at WebSocket.emitClose (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\websocket.js:279:10)\n    at Receiver.receiverOnFinish (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\websocket.js:1228:20)\n    at Receiver.emit (node:events:508:28)\n    at finish (node:internal/streams/writable:953:10)\n    at node:internal/streams/writable:934:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)","body":{"code":1006,"reason":"","wasClean":false},"retryable":true,"name":"APIStatusError","statusCode":1006,"requestId":null},"retry_count":1,"max_retry":10,"msg":"failed to connect to LiveKit server (wss://convergentai-wbatex9o.livekit.cloud), retrying in 2 seconds: (1/10)"}
+{"level":30,"time":1797786165942,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","id":"AW_jFQerJuHuys9","agentName":"ailana","agentNameIsEnv":false,"deployment":"","server_info":{"edition":"Cloud","version":"1.14.0","protocol":20,"region":"India West","nodeId":"NC_OMUMBAI1A_Z8YDAcrwWhNT","debugInfo":"","agentProtocol":2},"code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"WebSocket.<anonymous>","code.line.number":634,"msg":"registered worker"}
+{"level":40,"time":1797786265998,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"Timeout._onTimeout","code.line.number":563,"msg":"worker ping timed out waiting for LiveKit pong"}
+{"level":40,"time":1797786265999,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"workerWS","code.line.number":401,"error":{"type":"APIStatusError","message":"worker connection closed unexpectedly","stack":"APIStatusError: worker connection closed unexpectedly\n    at WebSocket.<anonymous> (file:///C:/Users/Sherry/Documents/Convergent_AI/backend/node_modules/@livekit/agents/dist/worker.js:579:13)\n    at callListener (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\event-target.js:290:14)\n    at WebSocket.onClose (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\event-target.js:220:9)\n    at WebSocket.emit (node:events:520:35)\n    at WebSocket.emitClose (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\websocket.js:279:10)\n    at Receiver.receiverOnFinish (C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\ws\\lib\\websocket.js:1228:20)\n    at Receiver.emit (node:events:508:28)\n    at finish (node:internal/streams/writable:953:10)\n    at node:internal/streams/writable:934:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)","body":{"code":1006,"reason":"","wasClean":false},"retryable":true,"name":"APIStatusError","statusCode":1006,"requestId":null},"retry_count":1,"max_retry":10,"msg":"failed to connect to LiveKit server (wss://convergentai-wbatex9o.livekit.cloud), retrying in 2 seconds: (1/10)"}
+{"level":30,"time":1797786269875,"pid":7712,"hostname":"DESKTOP-2LP7KL7","version":"1.11.0","id":"AW_RHhApeQWbCWu","agentName":"ailana","agentNameIsEnv":false,"deployment":"","server_info":{"edition":"Cloud","version":"1.14.0","protocol":20,"region":"India West","nodeId":"NC_OMUMBAI1A_RzfNSvzpYs3g","debugInfo":"","agentProtocol":2},"code.file.path":"C:\\Users\\Sherry\\Documents\\Convergent_AI\\backend\\node_modules\\@livekit\\agents\\dist\\worker.js","code.function.name":"WebSocket.<anonymous>","code.line.number":634,"msg":"registered worker"}

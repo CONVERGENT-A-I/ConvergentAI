@@ -1,0 +1,22 @@
+🧪 Section 0 — first screen (channel cards, consent)
+
+  ✅ 1. greeting segments joined = the approved greeting, word for word
+  ✅ 2. no card-highlight segments in greeting (channel cards removed from welcome screen)
+  ✅ 3. last segment lights no card
+  ✅ 4. greeting is the approved short form
+  ✅ 5. getGreetingText() matches GREETING_TEXT_SECTION0_CHANNEL_CHOSEN
+[section0] ENABLED — session starts in Section 0 (stage "0")
+[context-manager] Database persistence ENABLED
+  ✅ 6. card tap → intent question counted as asked once
+  ✅ 7. an unclear first reply never gets the same intent question again
+  ✅ 8. a clear goal after the tap still starts the track at once
+  ✅ 9. marking twice changes nothing
+  ✅ 10. consent without a room is rejected
+  ✅ 11. consent with an unknown channel is rejected
+[consent] database write skipped: 
+  ✅ 12. valid tap → consent accepted (no database here → logged only)
+  ✅ 13. two consent events logged: ai_engagement + recording
+  ✅ 14. each line carries channel and disclosure version
+  ✅ 15. on-screen consent line as approved
+
+✨ ALL 15 SECTION 0 FIRST-SCREEN TESTS PASSED!

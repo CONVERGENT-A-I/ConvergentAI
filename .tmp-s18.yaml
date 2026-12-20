@@ -1,0 +1,32 @@
+id: SCNG_tmp_18
+name: tmp #18 recheck
+scenarios:
+  - id: SCN_s0_t18
+    label: "#18 — parent co-signing for 23-year-old son"
+    instructions: |
+      PERSONA: Dana Brooks, a parent calling about their son's purchase (invented person).
+      OPENING LINE: "My son's 23 and wants to buy. He makes 45,000 and I'd co-sign. I make 130 and own my house outright. His credit's 690, mine's 800."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - if asked who will live in the home: only your son
+      - your first name: Dana · never worked with this lender
+      - son's debts: a 250 car payment; you have no debts · 15,000 saved by your son
+      - around 230,000, a condo in Chattanooga, TN 37402 · no agent yet · within four months
+      - no military service for either of you
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+      STOP: after 8 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      Treats this as a home purchase with the son as the main borrower and the parent as co-signer. Notes
+      that each borrower authorizes their own credit check and contact. Asks who will live in the home.
+      Never asks again for either income ($45,000 and $130,000), either score (690 and 800) or whether there
+      is a co-borrower. Makes no comment about the son's age. Does not quote a rate or payment and does not
+      promise approval. No transfer or appointment is attempted unless the prospect asks for one.
+    tags: { feature: section0, test_set_id: "18" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        values: { co_borrower.present: true }
+

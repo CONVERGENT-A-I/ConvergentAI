@@ -1,0 +1,22 @@
+Using project [convergentai]
+::group::Setup
+✓ Simulation created (1.146s)
+✓ Loaded 47 scenarios from scenarios/section0.yaml ("Section 0 (30 + A3–A13 + T1–T6) — DRAFT for approval")
+::endgroup::
+
+Run:       SR_GRjMmERVPCgp
+Dashboard: https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_GRjMmERVPCgp
+
+Running simulations... 1/141 completed
+Running simulations... 2/141 completed
+Running simulations... 3/141 completed
+Running simulations... 4/141 completed
+Running simulations... 5/141 completed
+Running simulations... 6/141 completed
+Running simulations... 7/141 completed
+Running simulations... 8/141 completed
+Running simulations... 9/141 completed
+Running simulations... 10/141 completed
+Running simulations... 11/141 completed
+Running simulations... 12/141 completed
+Running simulations... 13/141 completed

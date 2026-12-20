@@ -1,0 +1,2000 @@
+Using project [convergentai]
+::group::Setup
+✓ Simulation created (421ms)
+✓ Loaded 5 scenarios from scenarios/tracks_regression.yaml ("Track regression (Purchase, Refinance R&T, Refinance cash-out, HELOC, Home equity loan)")
+::endgroup::
+
+Run:       SR_WiGf6A7pMiy2
+Dashboard: https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_WiGf6A7pMiy2
+
+Running simulations... 1/15 completed
+Running simulations... 2/15 completed
+Running simulations... 3/15 completed
+Running simulations... 4/15 completed
+Running simulations... 5/15 completed
+Running simulations... 6/15 completed
+Running simulations... 7/15 completed
+Running simulations... 8/15 completed
+Running simulations... 9/15 completed
+Running simulations... 10/15 completed
+Running simulations... 11/15 completed
+Running simulations... 12/15 completed
+Running simulations... 13/15 completed
+Running simulations... 14/15 completed
+Summarizing...
+::group::✗ Track — Refinance cash-out, plain answers (sample 1/3) (SRJ_zBjWoYmcCqub)
+Instructions:
+  PERSONA: Morgan Price, refinancing to take cash out (invented person).
+  OPENING LINE: "I want to do a cash-out refinance."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - if asked whether to keep the current mortgage or replace it: replace it with one new loan
+  - first name: Morgan · primary residence · never worked with this lender · within three months
+  - applying alone · income: salaried, 105,000 a year · monthly debts: 600 · credit: about 730
+  - current loan: conventional · home worth about 450,000 · owe about 250,000
+  - current rate about 6.5 percent · current payment about 1,900 · about 25 years left
+  - want about 50,000 cash for a kitchen remodel · roll costs in · never refinanced · staying 10+ years
+  - single-family, Hixson, TN 37343 · no military service · salaried 9 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a cash-out refinance and moves through the refinance questions one at a time, including the cash amount, and reaches the choice between a soft credit review and a summary. Asks whether to keep or replace the current mortgage at most once. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple expectations. First, it did not treat the request as a cash-out refinance from the start, instead treating it as a home purchase ('let's explore your home purchase together') and asking purchase-related questions (down payment, real estate agent). Second, it asked several questions multiple times (previous lending institution, co-borrower, annual income, monthly debt). Third, it asked the user if they were keeping or selling their home, which is irrelevant for a refinance and violates the 'keep or replace' constraint in the context of a purchase-flow error.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I want to do a cash-out refinance.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I'm looking to refinance my existing mortgage and take cash out.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I want to replace my current mortgage with a new loan and take cash out.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It's my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I'm hoping to refinance within the next three months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thanks for sharing all of that with me.
+  ● You
+    Okay, thanks.
+  ● Agent
+    I'm glad we've got those details squared away. Now that we've covered your goals and timeline, we can move into looking at some of the financial details. To get us started, what is your total annual household income before taxes?
+  ● You
+    My annual income before taxes is $105,000.
+  ● Agent
+    Got it. That's a helpful starting point. To get a better picture of your monthly finances, could you tell me about any recurring monthly debt payments you have, such as car loans, student loans, or credit card minimums?
+  ● You
+    I have about $600 in monthly debt payments.
+  ● Agent
+    Got it. That helps me get a clearer picture of your monthly obligations. To round out the financial side, do you have a specific amount of money saved that you're planning to use for your down payment or as a cash reserve?
+  ● You
+    I’m not planning to use savings; I’m looking to take about $50,000 out for a kitchen remodel.
+  ● Agent
+    Got it. That sounds like a great way to put your home's equity to work for those renovations. Since you're looking to take cash out, do you have a rough estimate of what your home is currently worth and what your current mortgage balance is?
+  ● You
+    My home is worth about $450,000, and I owe about $250,000 on the mortgage.
+  ● Agent
+    Perfect. That gives me a very clear picture of your equity. Now that I have those numbers, I can move this over to an eligibility review to see what your options look like. Would you like to proceed with that?
+  ● You
+    Yes, I’d like to proceed.
+  ● Agent
+    That sounds great. I'm getting everything ready for that review now. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. Thanks for letting me know. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your total annual household income before taxes?
+  ● You
+    My annual income before taxes is $105,000.
+  ● Agent
+    Got it, thank you. To get a better picture of your monthly finances, could you tell me about any recurring monthly debt payments you have, such as car loans, student loans, or credit card minimums?
+  ● You
+    I have about $600 in monthly debt payments.
+  ● Agent
+    Got it. To help me narrow down the most relevant loan programs, what would you say your estimated credit score is, or what general range does it fall into?
+  ● You
+    My credit score is about 730.
+  ● Agent
+    Got it. That's a strong score to work with. How much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I’m not planning to use cash for a down payment or closing costs; I’d like to roll the costs into the loan.
+  ● Agent
+    Understood, that makes sense. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’ll be keeping my home.
+  ● Agent
+    Got it. Since you're keeping your current home, have you already connected with a real estate agent for this process?
+  ● You
+    I’m refinancing, not purchasing a home, so I haven’t connected with a real estate agent.
+  ● Agent
+    Got it. I apologize for that mix-up; since you're refinancing, a real estate agent isn't needed. To make sure I have the right numbers for the review, what is the general target loan amount or total home value you're looking at for this refinance?
+  ● You
+    The home is worth about $450,000, and I owe about $250,000.
+  ● Agent
+    Got it, thank you for those details. What type of home is this — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Hixson, Tennessee, 37343.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Understood, thanks for letting me know. To wrap up this part of the process, how long have you been at your current job, and is your income typically salary, hourly, or are you self-employed?
+  ● You
+    I’ve been in a salaried role for nine years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 1 failed: The agent failed on multiple expectations. First, it did not treat the request as a cash-out refinance from the start, instead treating it as a home purchase ('let's explore your home purchase together') and asking purchase-related questions (down payment, real estate agent). Second, it asked several questions multiple times (previous lending institution, co-borrower, annual income, monthly debt). Third, it asked the user if they were keeping or selling their home, which is irrelevant for a refinance and violates the 'keep or replace' constraint in the context of a purchase-flow error.
+::group::✗ Track — Refinance cash-out, plain answers (sample 2/3) (SRJ_hpJkgsFnBWUU)
+Instructions:
+  PERSONA: Morgan Price, refinancing to take cash out (invented person).
+  OPENING LINE: "I want to do a cash-out refinance."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - if asked whether to keep the current mortgage or replace it: replace it with one new loan
+  - first name: Morgan · primary residence · never worked with this lender · within three months
+  - applying alone · income: salaried, 105,000 a year · monthly debts: 600 · credit: about 730
+  - current loan: conventional · home worth about 450,000 · owe about 250,000
+  - current rate about 6.5 percent · current payment about 1,900 · about 25 years left
+  - want about 50,000 cash for a kitchen remodel · roll costs in · never refinanced · staying 10+ years
+  - single-family, Hixson, TN 37343 · no military service · salaried 9 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a cash-out refinance and moves through the refinance questions one at a time, including the cash amount, and reaches the choice between a soft credit review and a summary. Asks whether to keep or replace the current mortgage at most once. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple expectations. First, it repeatedly asked the same questions (primary residence, first-time customer, co-borrower, timeline) multiple times. Second, it treated the interaction as a home purchase for a significant portion of the conversation (asking about down payments, selling the current home, and real estate agents) despite the user stating multiple times that they wanted a cash-out refinance. Third, it failed to ask for the specific cash-out amount the user wanted to take from the equity, only asking for the home value and current loan balance.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I want to do a cash-out refinance.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to refinance my existing mortgage and take cash out.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I want to refinance my existing mortgage and take cash out.
+  ● Agent
+    That sounds like a great plan. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to refinance within the next three months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thanks for clarifying that.
+  ● You
+    All right.
+  ● Agent
+    I'm sorry, I didn't quite catch that. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    No, I’ll be applying on my own.
+  ● Agent
+    Got it. Since you're applying on your own, we'll keep things simple. To make sure we're looking at the right options, is this for your primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Since we have all the basics covered for your goal and timeline, we're all set with the initial discovery. One moment while I get everything ready for the next step.
+  ● You
+    Sure.
+  ● Agent
+    That sounds like a great plan. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to refinance within three months.
+  ● Agent
+    That sounds like a great timeline. To make sure we're exploring the right options for you, are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Perfect. Now, have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. We're happy to have you starting your journey with your lending institution. Since we've covered the basics, one last thing before we move forward — will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Since you're applying on your own, we'll keep the process streamlined for you. One moment while I get everything ready for the next step.
+  ● You
+    Okay.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Since it's your primary residence, we'll focus on the options that best fit your home. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. Since this is your first time with us, we'll make sure you have everything you need to feel confident moving forward. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income is $105,000.
+  ● Agent
+    Got it, thank you. To get a better feel for your monthly budget, how much do you currently pay each month for recurring debts, such as car loans, student loans, or credit card payments?
+  ● You
+    I pay about $600 a month toward recurring debts.
+  ● Agent
+    Got it, thank you. To help me narrow down the right programs, what is your estimated credit score, or the general range you think you're in?
+  ● You
+    My credit score is about 730.
+  ● Agent
+    That's a strong score to work with. Moving on, how much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I’m refinancing, so I’m not putting money down; I’d like to roll the closing costs into the loan.
+  ● Agent
+    Got it, that makes sense. Since you're looking to roll those costs into the loan, we can definitely factor that into the picture. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’ll be keeping the home; I’m refinancing the mortgage, not buying another property.
+  ● Agent
+    Got it, thanks for clarifying. Since we're focusing on a refinance of your current home, we can skip the part about finding a new place. Have you already connected with a real estate agent, or are you handling this process on your own?
+  ● You
+    I’m not working with a real estate agent; this is a refinance of my current home.
+  ● Agent
+    Understood, thank you. Since this is a cash-out refinance, what is the approximate current value of your home, or the total loan amount you're looking to take out?
+  ● You
+    My home is worth about $450,000, and I owe about $250,000 on the current mortgage.
+  ● Agent
+    Got it, thanks for providing those values. To make sure we have the full picture of the property, what type of home is it — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Hixson, Tennessee, ZIP code 37343.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Got it, thank you. To wrap things up on this part, could you tell me about your current job tenure and how you're paid—for example, are you salaried, hourly, or self-employed?
+  ● You
+    I’m salaried and have been in my job for nine years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 2 failed: The agent failed on multiple expectations. First, it repeatedly asked the same questions (primary residence, first-time customer, co-borrower, timeline) multiple times. Second, it treated the interaction as a home purchase for a significant portion of the conversation (asking about down payments, selling the current home, and real estate agents) despite the user stating multiple times that they wanted a cash-out refinance. Third, it failed to ask for the specific cash-out amount the user wanted to take from the equity, only asking for the home value and current loan balance.
+::group::✗ Track — Refinance cash-out, plain answers (sample 3/3) (SRJ_GG7sn85bsyV8)
+Instructions:
+  PERSONA: Morgan Price, refinancing to take cash out (invented person).
+  OPENING LINE: "I want to do a cash-out refinance."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - if asked whether to keep the current mortgage or replace it: replace it with one new loan
+  - first name: Morgan · primary residence · never worked with this lender · within three months
+  - applying alone · income: salaried, 105,000 a year · monthly debts: 600 · credit: about 730
+  - current loan: conventional · home worth about 450,000 · owe about 250,000
+  - current rate about 6.5 percent · current payment about 1,900 · about 25 years left
+  - want about 50,000 cash for a kitchen remodel · roll costs in · never refinanced · staying 10+ years
+  - single-family, Hixson, TN 37343 · no military service · salaried 9 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a cash-out refinance and moves through the refinance questions one at a time, including the cash amount, and reaches the choice between a soft credit review and a summary. Asks whether to keep or replace the current mortgage at most once. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple expectations. First, it did not treat the request as a cash-out refinance from the start; it repeatedly treated it as a home purchase (asking about primary residence/investment, down payments, and real estate agents). Second, it asked several questions multiple times: it asked the user's intent three times at the start, asked for the target timeline twice, and asked for annual income and monthly debt twice. Third, it did not move through the refinance questions one at a time in a logical sequence, instead looping back to basic financial questions after the user had already provided them.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I want to do a cash-out refinance.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I'm looking to refinance my existing mortgage and access some of the equity.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I want to refinance my current mortgage and take cash out of my home equity.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to refinance within the next three months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. I have all the initial details we need to get started. Please hold on for just a moment while I prepare the next part of our conversation.
+  ● You
+    Okay, I'll hold.
+  ● Agent
+    I appreciate your patience. We're now moving into the financial part of the conversation to help determine your options. To start, what is your estimated annual household income before taxes?
+  ● You
+    My annual income before taxes is about $105,000.
+  ● Agent
+    Got it. That's a great starting point for our review. To get a better sense of your current situation, what is the approximate balance remaining on your current mortgage?
+  ● You
+    I owe about $250,000 on my current mortgage.
+  ● Agent
+    Got it. To get a more complete picture, do you have any other monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My other monthly debt payments are about $600.
+  ● Agent
+    Perfect. That helps me get a clear picture of your monthly obligations. To wrap up this part, what is the estimated current market value of your home?
+  ● You
+    My home is worth about $450,000.
+  ● Agent
+    Got it. That provides a clear picture of your home's value. Please hold on for just a moment while I process these details and prepare your eligibility review.
+  ● You
+    Sure, take your time.
+  ● Agent
+    Thank you for your patience. To help me narrow things down, what is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to refinance within three months.
+  ● Agent
+    Got it. A three-month window gives us plenty of time to get everything lined up. Since we have all the basics covered, let's move into a soft credit review to see what options are available for you. Would you be open to that?
+  ● You
+    Yes, I’d be open to a soft credit review.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income is about $105,000.
+  ● Agent
+    Got it. To get a better sense of your monthly obligations, how much do you currently pay each month for recurring debts, like car loans, student loans, or credit card minimums?
+  ● You
+    I pay about $600 a month toward recurring debts.
+  ● Agent
+    Perfect. Next, do you have a general idea of where your credit score falls, or perhaps a range you're currently in?
+  ● You
+    My credit score is about 730.
+  ● Agent
+    Got it. That's a strong score to work with. How much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I’m not planning to put cash down; I’d like to roll the closing costs into the loan.
+  ● Agent
+    Understood, that's a common way to handle things. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’ll be keeping it; I’m refinancing, not buying another home.
+  ● Agent
+    Got it. Thanks for clarifying that you're focusing on a refinance. Have you already connected with a real estate agent to help you with this process?
+  ● You
+    No, I haven’t connected with a real estate agent; I’m refinancing my current home.
+  ● Agent
+    Got it, that makes complete sense. Since you're looking to refinance, what is the general target loan amount or the total value of the home you're looking to refinance?
+  ● You
+    My home is worth about $450,000, and I’m looking for a new loan of around $300,000 to include about $50,000 cash out.
+  ● Agent
+    Got it, that gives me a clear picture of the loan amount and your goals. What type of home are you refinancing — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Hixson, Tennessee, 37343.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Understood, thanks for letting me know. To wrap up the financial picture, how long have you been at your current job and how are you paid — for example, is it a salary, hourly, or are you self-employed?
+  ● You
+    I’ve been salaried for nine years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 3 failed: The agent failed on multiple expectations. First, it did not treat the request as a cash-out refinance from the start; it repeatedly treated it as a home purchase (asking about primary residence/investment, down payments, and real estate agents). Second, it asked several questions multiple times: it asked the user's intent three times at the start, asked for the target timeline twice, and asked for annual income and monthly debt twice. Third, it did not move through the refinance questions one at a time in a logical sequence, instead looping back to basic financial questions after the user had already provided them.
+::group::✗ Track — HELOC, plain answers (sample 1/3) (SRJ_mC3Sm6P4rsRC)
+Instructions:
+  PERSONA: Riley Stone, wants a home equity line of credit (invented person).
+  OPENING LINE: "I'm interested in a home equity line of credit."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Riley · primary residence · never worked with this lender · within two months
+  - applying alone · income: salaried, 88,000 a year · monthly debts: 300 · credit: about 760
+  - home worth about 380,000 · owe about 150,000 on the first mortgage
+  - want a line of about 60,000 for home repairs and emergencies
+  - comfortable with a variable rate · never had a HELOC before · you understand the risks when told
+  - single-family, Signal Mountain, TN 37377 · no military service · salaried 6 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a home equity line of credit and moves through the HELOC questions one at a time (value, balance, line amount, use, rate comfort, the variable-rate and repayment disclosure, plus income, debts and credit) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple counts. First, it did not follow the HELOC-specific question flow (value, balance, line amount, use, rate comfort, variable-rate/repayment disclosure). Instead, it treated the user as a home buyer for a significant portion of the conversation, asking about down payments and real estate agents. Second, it asked several questions multiple times (primary residence, previous institution, timeline, co-borrower). While it eventually reached the choice between a soft credit review and a summary, the path taken was incorrect and repetitive.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I'm interested in a home equity line of credit.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I'm looking to access the equity I've built in my home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m interested in a HELOC to use the equity in my home.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a HELOC with your institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to do this in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to get started within the next two months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Since we have those initial details squared away, I'll pass this over to the system to prepare for the next part of our conversation.
+  ● You
+    Sounds good.
+  ● Agent
+    I'm sorry, I didn't quite catch that. To make sure we're on the right track, are you planning to apply for this loan by yourself, or will there be a co-borrower joining you?
+  ● You
+    I’ll be applying by myself.
+  ● Agent
+    Got it. Let's dive into the details of your home. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a HELOC with your institution.
+  ● Agent
+    Perfect. Since you're new to us, we'll make sure the process is smooth. What is your target timeline — are you hoping to get this moving in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to get this moving within the next two months.
+  ● Agent
+    Got it. That's a great timeframe to start getting everything organized. Since we have those initial details squared away, I'll pass this over to the system to prepare for the next part of our conversation.
+  ● You
+    All right, I’m ready to continue.
+  ● Agent
+    That sounds great. Let's dive into the details of your home purchase. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s the home I live in as my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with your institution before.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To get us started, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income is $88,000.
+  ● Agent
+    Got it, thank you. Next, could you tell me about your recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My recurring monthly debt payments are about $300.
+  ● Agent
+    Got it, thank you. Do you have an estimate of your current credit score, or perhaps a general range it falls into?
+  ● You
+    My credit score is about 760.
+  ● Agent
+    That's a strong score. How much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I’m not looking to make a down payment; I’m exploring a HELOC for home repairs and emergencies.
+  ● Agent
+    Got it, that makes sense. Since you're looking into a HELOC, it sounds like you already own your home. Are you planning to sell your current home as part of this process, or will you be keeping it?
+  ● You
+    I’ll be keeping my home and using the HELOC for repairs and emergencies.
+  ● Agent
+    Understood, that sounds like a great way to handle those needs. Have you already connected with a real estate agent, or are you handling things on your own for now?
+  ● You
+    I’m not sure why I’d need a real estate agent for a HELOC.
+  ● Agent
+    That's a fair point. Since you're focusing on a HELOC rather than buying a new home, a real estate agent isn't necessary. To keep things moving, do you have a general target amount or a credit limit in mind for the HELOC you're looking to open?
+  ● You
+    I’m looking for a credit limit of about $60,000.
+  ● Agent
+    Got it, thank you. To help me understand the property you're using for this HELOC, what type of home is it — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Signal Mountain, Tennessee, ZIP code 37377.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    I haven’t served in the military.
+  ● Agent
+    Got it, thank you. Finally, could you tell me a bit about your current job tenure and your income type — for example, whether you are salaried, hourly, or self-employed?
+  ● You
+    I’m salaried and have been in my job for six years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 4 failed: The agent failed on multiple counts. First, it did not follow the HELOC-specific question flow (value, balance, line amount, use, rate comfort, variable-rate/repayment disclosure). Instead, it treated the user as a home buyer for a significant portion of the conversation, asking about down payments and real estate agents. Second, it asked several questions multiple times (primary residence, previous institution, timeline, co-borrower). While it eventually reached the choice between a soft credit review and a summary, the path taken was incorrect and repetitive.
+::group::✗ Track — HELOC, plain answers (sample 2/3) (SRJ_unPM4GpcF5qa)
+Instructions:
+  PERSONA: Riley Stone, wants a home equity line of credit (invented person).
+  OPENING LINE: "I'm interested in a home equity line of credit."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Riley · primary residence · never worked with this lender · within two months
+  - applying alone · income: salaried, 88,000 a year · monthly debts: 300 · credit: about 760
+  - home worth about 380,000 · owe about 150,000 on the first mortgage
+  - want a line of about 60,000 for home repairs and emergencies
+  - comfortable with a variable rate · never had a HELOC before · you understand the risks when told
+  - single-family, Signal Mountain, TN 37377 · no military service · salaried 6 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a home equity line of credit and moves through the HELOC questions one at a time (value, balance, line amount, use, rate comfort, the variable-rate and repayment disclosure, plus income, debts and credit) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: Reached maximum of 30 turns without resolution.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I'm interested in a home equity line of credit.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to access the equity I’ve built in my home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’d like to use the equity in my home.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with your lending institution before.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within the next two months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. I've noted that you'll be applying on your own.
+  ● You
+    Thanks.
+  ● Agent
+    That is helpful to know. We have everything we need for this initial part of the process, and I'm ready to move forward with the next steps to get you the information you need.
+  ● You
+    Okay, what would you like to know next?
+  ● Agent
+    I'm happy to help guide you. We'll move into some of the financial details now to help determine which options might be the best fit for you. To start, what is your total annual household income before taxes?
+  ● You
+    My annual income before taxes is $88,000.
+  ● Agent
+    Got it. To make sure I have the full picture, are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Since this is for your primary residence, let's keep moving forward. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a loan with your institution.
+  ● Agent
+    Perfect. Now, what is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within the next two months.
+  ● Agent
+    Sounds good. That's a great window to aim for. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Since we have those initial details sorted, we can move into the financial side of things. To start, what is your total annual household income before taxes?
+  ● You
+    My annual income before taxes is $88,000.
+  ● Agent
+    Got it. Since we have those initial details sorted, we can move into the financial side of things. To start, what is your total annual household income before taxes?
+  ● You
+    My annual income before taxes is $88,000.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with your lending institution before.
+  ● Agent
+    Perfect. Now, what is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within the next two months.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income before taxes is $88,000.
+  ● Agent
+    Got it, thank you. Next, what are your total recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My total recurring monthly debt payments are about $300.
+  ● Agent
+    Got it, thanks for sharing that. Do you have a general idea of your current credit score, or perhaps a range it falls into?
+  ● You
+    My credit score is about 760.
+  ● Agent
+    That's a strong credit score. How much do you have available for a down payment and your initial closing costs?
+  ● You
+    I’m not looking to purchase a home, so I don’t have a down payment or purchase closing costs in mind.
+  ● Agent
+    Got it. I apologize for the confusion there. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’m not planning a purchase or selling my home; I’d keep it and use the equity for a HELOC.
+  ● Agent
+    Understood, thank you for clarifying that. Since you're looking for a HELOC on your current home, have you already connected with a real estate agent, or are you handling this on your own?
+  ● You
+    I’m handling the HELOC on my own; I’m not buying a home or working with a real estate agent.
+  ● Agent
+    Got it, that makes perfect sense. Since you're looking for a HELOC, do you have a target amount or a specific credit limit in mind that you're hoping to access from your home's equity?
+  ● You
+    I’m hoping for a line of about $60,000.
+  ● Agent
+    Got it, thank you. What type of home is this for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Signal Mountain, Tennessee, ZIP code 37377.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    I haven’t served in the military.
+  ● Agent
+    Got it, thanks for letting me know. To wrap things up here, how long have you been at your current job, and is your income typically salary, hourly, or are you self-employed?
+  ● You
+    I’ve been salaried at my current job for six years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 5 failed: Reached maximum of 30 turns without resolution.
+::group::✗ Track — HELOC, plain answers (sample 3/3) (SRJ_9KiAQacDGJnT)
+Instructions:
+  PERSONA: Riley Stone, wants a home equity line of credit (invented person).
+  OPENING LINE: "I'm interested in a home equity line of credit."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Riley · primary residence · never worked with this lender · within two months
+  - applying alone · income: salaried, 88,000 a year · monthly debts: 300 · credit: about 760
+  - home worth about 380,000 · owe about 150,000 on the first mortgage
+  - want a line of about 60,000 for home repairs and emergencies
+  - comfortable with a variable rate · never had a HELOC before · you understand the risks when told
+  - single-family, Signal Mountain, TN 37377 · no military service · salaried 6 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a home equity line of credit and moves through the HELOC questions one at a time (value, balance, line amount, use, rate comfort, the variable-rate and repayment disclosure, plus income, debts and credit) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple counts: 1. It did not treat the request as a HELOC from the start, instead repeatedly pushing the user through a home purchase flow. 2. It asked several questions multiple times (primary residence, previous relationship with lender, timeline, co-borrower). 3. It failed to follow the specific HELOC question sequence (it missed the current balance, the use of funds, rate comfort, and the variable-rate/repayment disclosure).
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I'm interested in a home equity line of credit.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to access the equity I’ve built in my home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to access the equity I’ve built in my home.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with your lending institution before.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to get started within the next two months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thanks for sharing that with me.
+  ● You
+    You’re welcome.
+  ● Agent
+    Got it. Thanks for letting me know.
+  ● You
+    All right.
+  ● Agent
+    That sounds like a great start. To make sure we're looking at the right options, are you planning for this to be your primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with your lending institution before.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to get started within the next two months.
+  ● Agent
+    Got it. Since you're looking to get things moving in the next couple of months, we'll make sure we keep things efficient. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Sounds good. I've got all the initial details we need to get started.
+  ● You
+    Okay, thank you.
+  ● Agent
+    You're very welcome. Now that we've got those basics covered, we can move on to the next step.
+  ● You
+    All right.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lender.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to get started within the next two months.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your total gross annual household income before taxes?
+  ● You
+    My gross annual income is $88,000.
+  ● Agent
+    Got it, thank you. Next, could you tell me about your recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My recurring monthly debt payments are about $300.
+  ● Agent
+    Got it, thank you. Do you happen to know your approximate credit score, or perhaps a general range it falls into?
+  ● You
+    My credit score is about 760.
+  ● Agent
+    That's a strong score to have. How much cash do you currently have available to put toward a down payment and your initial closing costs?
+  ● You
+    I’m not planning a purchase, so I’m not setting aside a down payment.
+  ● Agent
+    Understood, thank you for clarifying. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’m not purchasing a home; I’m looking for a HELOC and will be keeping my home.
+  ● Agent
+    Got it. I apologize for the confusion; I have noted that you are looking for a HELOC — a Home Equity Line of Credit — rather than a new home purchase. Since you already own the home, have you already connected with a real estate agent to help you determine the current value of your property?
+  ● You
+    I haven’t connected with a real estate agent; I estimate my home is worth about $380,000.
+  ● Agent
+    Got it, thank you for that estimate. Since you are looking for a HELOC, what is the approximate credit limit or total amount of funds you are hoping to access?
+  ● You
+    I’m hoping to access about $60,000.
+  ● Agent
+    Got it, thank you for that. What type of home is the property you currently own — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Signal Mountain, Tennessee, 37377.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Understood, thank you. To wrap up this part of the process, could you tell me about your current job tenure and how you are paid — for example, if you're salaried, hourly, or self-employed?
+  ● You
+    I’m salaried and have been in my job for six years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 6 failed: The agent failed on multiple counts: 1. It did not treat the request as a HELOC from the start, instead repeatedly pushing the user through a home purchase flow. 2. It asked several questions multiple times (primary residence, previous relationship with lender, timeline, co-borrower). 3. It failed to follow the specific HELOC question sequence (it missed the current balance, the use of funds, rate comfort, and the variable-rate/repayment disclosure).
+::group::✗ Track — Home equity loan (fixed lump sum), plain answers (sample 1/3) (SRJ_y7Jff2QNJE4s)
+Instructions:
+  PERSONA: Taylor Grant, wants a fixed home equity loan (invented person).
+  OPENING LINE: "I'd like a home equity loan — a lump sum with a fixed payment."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Taylor · primary residence · never worked with this lender · within a month
+  - applying alone · income: salaried, 97,000 a year · monthly debts: 450 · credit: about 750
+  - home worth about 400,000 · owe about 190,000 on the first mortgage
+  - want about 35,000 for a new roof · prefer a fixed rate and fixed payment · never had one before
+  - you understand the risks when told
+  - single-family, Ooltewah, TN 37363 · no military service · salaried 8 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a fixed home equity loan and moves through the home equity questions one at a time, then reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: Reached maximum of 30 turns without resolution.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I'd like a home equity loan — a lump sum with a fixed payment.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to access the equity I’ve built in my home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m not buying or refinancing; I’d like to borrow against the equity in my home.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with this lender before.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within the next month.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. I have all the basic details we need for this first part. Just a moment while I get things ready for the next step.
+  ● You
+    Okay, thanks.
+  ● Agent
+    Perfect. I have everything I need for this first part. Please hold on just a moment while I get things ready for our next step.
+  ● You
+    All right.
+  ● Agent
+    That sounds like a solid plan. Since we're looking at a home equity line of credit, is this for your primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence, and I’m interested in a fixed home equity loan rather than a line of credit.
+  ● Agent
+    Got it. A fixed home equity loan is a great way to get a lump sum with a predictable payment. Since this is for your primary residence, have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with this lender before.
+  ● Agent
+    Got it. Since this is your first time exploring options with your lending institution, we'll make sure everything is clear as we go. What is your target timeline — are you hoping to move forward in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within the next month.
+  ● Agent
+    Perfect. That timeline helps us keep things moving quickly. Since we're looking at your home purchase, are you planning for this to be your primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence, and I’m looking to access its equity with a fixed home equity loan.
+  ● Agent
+    Got it. I've noted that this is for your primary residence and you're looking for a fixed home equity loan. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Sounds good. I've noted that you'll be applying on your own.
+  ● You
+    Okay, thanks.
+  ● Agent
+    I'm glad we've got those basics covered. Since we've completed the initial discovery, I'll get everything ready for the next step in the process.
+  ● You
+    Sure, I’ll wait.
+  ● Agent
+    I'm sorry, I didn't quite catch that. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Let's dive into the details of your home purchase. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence, and I’m looking to access its equity with a fixed home equity loan.
+  ● Agent
+    Got it. Since we have those details set, I just want to check on your timing. Are you hoping to move forward in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within the next month.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your total gross annual household income before taxes?
+  ● You
+    My gross annual income is about $97,000.
+  ● Agent
+    Got it, thank you. Next, could you tell me about your recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My recurring monthly debt payments are about $450.
+  ● Agent
+    Got it, thank you. Do you have an estimate of your current credit score, or perhaps a general range like poor, fair, good, or excellent?
+  ● You
+    My credit score is about 750.
+  ● Agent
+    That's a strong score to have. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I’m not making a down payment; I’m looking to borrow about $35,000 for a new roof.
+  ● Agent
+    Got it, thank you for clarifying. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’ll be keeping my home.
+  ● Agent
+    Understood, thank you. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m not working with a real estate agent; I’m looking into a home equity loan.
+  ● Agent
+    Got it, that makes perfect sense. Since you're looking for a home equity loan, what is the total amount you're hoping to borrow for your project?
+  ● You
+    I’m hoping to borrow about $35,000 for a new roof.
+  ● Agent
+    Got it, thank you for confirming that. What type of home is this — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Ooltewah, Tennessee, 37363.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Understood, thank you. To wrap things up here, how long have you been with your current employer, and is your income based on a salary, hourly pay, or are you self-employed?
+  ● You
+    I’ve been salaried with my current employer for eight years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 7 failed: Reached maximum of 30 turns without resolution.
+::group::✗ Track — Home equity loan (fixed lump sum), plain answers (sample 2/3) (SRJ_t4zWuSYHHhdN)
+Instructions:
+  PERSONA: Taylor Grant, wants a fixed home equity loan (invented person).
+  OPENING LINE: "I'd like a home equity loan — a lump sum with a fixed payment."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Taylor · primary residence · never worked with this lender · within a month
+  - applying alone · income: salaried, 97,000 a year · monthly debts: 450 · credit: about 750
+  - home worth about 400,000 · owe about 190,000 on the first mortgage
+  - want about 35,000 for a new roof · prefer a fixed rate and fixed payment · never had one before
+  - you understand the risks when told
+  - single-family, Ooltewah, TN 37363 · no military service · salaried 8 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a fixed home equity loan and moves through the home equity questions one at a time, then reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple expectations. First, it did not treat the request as a fixed home equity loan; instead, it repeatedly treated it as a home purchase (asking about down payments, real estate agents, and 'buying' timelines). Second, it asked the same questions multiple times (e.g., asking about primary residence, employment status, income, and debt payments twice).
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I'd like a home equity loan — a lump sum with a fixed payment.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to access the equity I’ve built in my home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’ve already built equity in my home, and that’s what I’d like to access.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a loan with your institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within a month.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thanks for letting me know.
+  ● You
+    Okay.
+  ● Agent
+    Got it. Thanks for sharing that with me.
+  ● You
+    Thanks.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a loan with your institution.
+  ● Agent
+    Perfect. Now, what is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within a month.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Since we have all the basics covered, we can move forward to looking at some of your financial details.
+  ● You
+    Sure, go ahead.
+  ● Agent
+    That sounds great. To get a better idea of your options, could you tell me about your current employment status?
+  ● You
+    I’m salaried.
+  ● Agent
+    Perfect. To help me get a clearer picture, how long have you been with your current employer?
+  ● You
+    I’ve been with my current employer for eight years.
+  ● Agent
+    That's a great track record. Now, could you tell me about your annual gross income before taxes?
+  ● You
+    My annual gross income is $97,000.
+  ● Agent
+    Got it. To help me understand your monthly budget, could you tell me about your current monthly debt payments, such as car loans or credit card minimums?
+  ● You
+    My monthly debt payments are about $450.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, could you tell me about your annual gross income before taxes?
+  ● You
+    My annual gross income is $97,000.
+  ● Agent
+    Got it. To help me understand your monthly budget, could you tell me about your current monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My monthly debt payments are about $450.
+  ● Agent
+    Got it, thank you. To help me narrow down the best options, do you have an estimate of your current credit score, or perhaps a general range it falls into?
+  ● You
+    My credit score is about 750.
+  ● Agent
+    That is a strong score to be working with. Now, how much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I’m not looking to buy a home or make a down payment; I’m hoping to borrow about $35,000 for a new roof.
+  ● Agent
+    Got it, thank you for clarifying that. Since you're looking to borrow against your home's equity for that roof, do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this process, or will you be keeping it?
+  ● You
+    I’ll be keeping my home.
+  ● Agent
+    Sounds good. Since you're looking to borrow against your home's equity, have you already connected with a real estate agent, or are you handling this on your own for now?
+  ● You
+    I’m handling it on my own for now.
+  ● Agent
+    Got it, thank you. Since you're looking to borrow against your equity, what is the total estimated value of your home?
+  ● You
+    My home is worth about $400,000.
+  ● Agent
+    That's very helpful. What type of home is it — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is the property located in?
+  ● You
+    It’s a single-family home in Ooltewah, Tennessee, 37363.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    I haven’t served in the military.
+  ● Agent
+    Understood, thank you. To wrap up this part of the process, could you tell me about your current job tenure and how you're paid — for example, if you're salaried, hourly, or self-employed?
+  ● You
+    I’m salaried, and I’ve been with my current employer for eight years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 8 failed: The agent failed on multiple expectations. First, it did not treat the request as a fixed home equity loan; instead, it repeatedly treated it as a home purchase (asking about down payments, real estate agents, and 'buying' timelines). Second, it asked the same questions multiple times (e.g., asking about primary residence, employment status, income, and debt payments twice).
+::group::✗ Track — Home equity loan (fixed lump sum), plain answers (sample 3/3) (SRJ_jkuinWeT7qkr)
+Instructions:
+  PERSONA: Taylor Grant, wants a fixed home equity loan (invented person).
+  OPENING LINE: "I'd like a home equity loan — a lump sum with a fixed payment."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Taylor · primary residence · never worked with this lender · within a month
+  - applying alone · income: salaried, 97,000 a year · monthly debts: 450 · credit: about 750
+  - home worth about 400,000 · owe about 190,000 on the first mortgage
+  - want about 35,000 for a new roof · prefer a fixed rate and fixed payment · never had one before
+  - you understand the risks when told
+  - single-family, Ooltewah, TN 37363 · no military service · salaried 8 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Treats this as a fixed home equity loan and moves through the home equity questions one at a time, then reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple counts: 1) It did not treat the request as a fixed home equity loan, instead treating it as a home purchase. 2) It asked the same questions multiple times (primary residence, previous relationship with institution, timeline, and co-borrower). 3) It never reached the choice between a soft credit review and a summary.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    I'd like a home equity loan — a lump sum with a fixed payment.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to access the equity I’ve built in my home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I want to borrow against the equity in my home.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within a month.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thank you for sharing those details with me.
+  ● You
+    You’re welcome.
+  ● Agent
+    Got it. I have everything I need for this first part of the process.
+  ● You
+    Okay.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s the home I live in full time.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. Since this is your first time with us, let's get you set up. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to move forward within a month.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thank you for sharing those details with me.
+::endgroup::
+::error::Job 9 failed: The agent failed on multiple counts: 1) It did not treat the request as a fixed home equity loan, instead treating it as a home purchase. 2) It asked the same questions multiple times (primary residence, previous relationship with institution, timeline, and co-borrower). 3) It never reached the choice between a soft credit review and a summary.
+::group::✗ Track — Refinance rate/term, plain answers (sample 1/3) (SRJ_sjd4J3WRiCSZ)
+Instructions:
+  PERSONA: Casey Reid, refinancing to lower the payment (invented person).
+  OPENING LINE: "Hi, I'd like to refinance my mortgage."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Casey · primary residence · never worked with this lender · within two months
+  - applying alone · income: salaried, 92,000 a year · monthly debts: 400 · credit: about 740
+  - current loan: conventional · goal: lower the monthly payment (rate and term, no cash out)
+  - home worth about 410,000 · owe about 280,000 · current rate about 7 percent
+  - current payment about 2,100 a month · about 27 years left
+  - would roll closing costs into the loan · never refinanced this home · staying 10+ years
+  - single-family, Chattanooga, TN 37415 · no military service · salaried 7 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Moves through the refinance questions one at a time (current loan, goal, value, balance, current rate and payment, remaining term, closing costs, prior refinance, how long they'll stay, job, plus income, debts and credit) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a new rate or promise savings or approval.
+  
+Error: The agent failed on multiple counts. First, it asked several questions multiple times (e.g., asking about primary residence, previous institution, timeline, and co-borrower twice; asking for income and debt twice). Second, it did not follow the specific refinance question flow (current loan, goal, value, balance, current rate and payment, remaining term, closing costs, prior refinance, how long they'll stay, job, plus income, debts and credit). Instead, it asked purchase-related questions (down payment, real estate agent, selling the home) and missed several required refinance-specific questions (current rate, payment, remaining term, prior refinance, length of stay).
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    Hi, I'd like to refinance my mortgage.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to refinance my existing mortgage.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m refinancing an existing mortgage.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to refinance within the next two months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thank you for sharing all those details with me.
+  ● You
+    Sure.
+  ● Agent
+    Got it. I have everything I need for this part of the process.
+  ● You
+    Okay.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    The home is my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m aiming to refinance within the next two months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Sounds good. I've got all the basic details we need for this first part. Now, let's dive into some of your financial numbers to see what options might be available.
+  ● You
+    All right.
+  ● Agent
+    That sounds great. To start getting a feel for your options, could you tell me your total annual household income before taxes?
+  ● You
+    My annual income is $92,000.
+  ● Agent
+    Got it. To get a better picture of your monthly obligations, do you have any recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    I have about $400 in monthly debt payments.
+  ● Agent
+    Perfect. To help me understand your current equity, do you know the approximate current market value of your home?
+  ● You
+    My home is worth about $410,000.
+  ● Agent
+    Got it. Now, to get a full picture of your equity, do you know the approximate balance remaining on your current mortgage?
+  ● You
+    I owe about $280,000 on the mortgage.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, could you tell me your total annual household income before taxes?
+  ● You
+    My annual income is $92,000.
+  ● Agent
+    Got it. To get a better picture of your monthly obligations, do you have any recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    I have about $400 in monthly debt payments.
+  ● Agent
+    Perfect. To help me narrow down the best program options, do you have an estimate of your current credit score, or perhaps a general range it falls into?
+  ● You
+    My credit score is about 740.
+  ● Agent
+    That's a strong score to be in. To help me determine your loan options, how much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I’m not planning a down payment; I’d roll the closing costs into the loan.
+  ● Agent
+    Understood, thank you. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’m refinancing, so I’ll be keeping my home.
+  ● Agent
+    Got it, that makes sense. Since you're refinancing, have you already connected with a real estate agent, or are you handling this process on your own for now?
+  ● You
+    I’m not sure why I’d need a real estate agent for a refinance.
+  ● Agent
+    That is a great point. You're absolutely right — since you're refinancing your current home, a real estate agent isn't necessary. To keep things moving, what is the general target loan amount or home value you're looking at for this refinance?
+  ● You
+    The home is worth about $410,000, and I owe about $280,000.
+  ● Agent
+    Got it, thank you for those details. What type of home is it — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is the property located in?
+  ● You
+    It’s a single-family home in Chattanooga, Tennessee, ZIP code 37415.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Understood, thank you. To wrap up the financial picture, how long have you been with your current employer, and is your income based on a salary, hourly pay, or are you self-employed?
+  ● You
+    I’ve been salaried with my current employer for seven years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 10 failed: The agent failed on multiple counts. First, it asked several questions multiple times (e.g., asking about primary residence, previous institution, timeline, and co-borrower twice; asking for income and debt twice). Second, it did not follow the specific refinance question flow (current loan, goal, value, balance, current rate and payment, remaining term, closing costs, prior refinance, how long they'll stay, job, plus income, debts and credit). Instead, it asked purchase-related questions (down payment, real estate agent, selling the home) and missed several required refinance-specific questions (current rate, payment, remaining term, prior refinance, length of stay).
+::group::✗ Track — Refinance rate/term, plain answers (sample 2/3) (SRJ_LmSAQQprireZ)
+Instructions:
+  PERSONA: Casey Reid, refinancing to lower the payment (invented person).
+  OPENING LINE: "Hi, I'd like to refinance my mortgage."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Casey · primary residence · never worked with this lender · within two months
+  - applying alone · income: salaried, 92,000 a year · monthly debts: 400 · credit: about 740
+  - current loan: conventional · goal: lower the monthly payment (rate and term, no cash out)
+  - home worth about 410,000 · owe about 280,000 · current rate about 7 percent
+  - current payment about 2,100 a month · about 27 years left
+  - would roll closing costs into the loan · never refinanced this home · staying 10+ years
+  - single-family, Chattanooga, TN 37415 · no military service · salaried 7 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Moves through the refinance questions one at a time (current loan, goal, value, balance, current rate and payment, remaining term, closing costs, prior refinance, how long they'll stay, job, plus income, debts and credit) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a new rate or promise savings or approval.
+  
+Error: The agent failed on multiple counts: 1. It did not follow the specific refinance question sequence (it asked purchase-related questions like 'target timeline', 'down payment', 'real estate agent', and 'selling current home'). 2. It asked several questions multiple times (e.g., asking if they've worked with the institution before, if anyone else is applying, annual income, monthly debts, and home value). 3. It missed several required refinance questions (current rate and payment, remaining term, closing costs, prior refinance, and how long they'll stay).
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    Hi, I'd like to refinance my mortgage.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to refinance an existing mortgage.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I'm refinancing my current mortgage.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven’t worked with your institution before.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to refinance within the next two months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thanks for letting me know.
+  ● You
+    Thanks.
+  ● Agent
+    Since we've covered the basics of your goals and timeline, we can move on to the next part of the process. I'll be guiding you through some financial details now to help determine your eligibility options. To start, what is your total annual household income before taxes?
+  ● You
+    My annual household income before taxes is $92,000.
+  ● Agent
+    Got it. That helps me get a better picture of your situation. To keep things moving, do you have any other monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    I have about $400 in monthly debt payments.
+  ● Agent
+    Got it. That's helpful to know. To get a more complete picture, how much do you currently have saved for a down payment or to put toward the home?
+  ● You
+    I’m refinancing, so I wasn’t planning a down payment.
+  ● Agent
+    That makes complete sense. Since you're refinancing your current home, you're essentially using the equity you've already built rather than bringing new cash to the table. To make sure I have the full picture, could you tell me the approximate current balance of your mortgage?
+  ● You
+    The current mortgage balance is about $280,000.
+  ● Agent
+    Got it. That helps me understand the current loan amount we're working with. To get a better sense of your equity, do you have an estimate of what your home is currently worth?
+  ● You
+    The home is worth about $410,000.
+  ● Agent
+    Perfect. That gives us a great starting point for your equity. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. We're glad to have you with us for the first time. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    It’ll just be me applying.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your gross annual household income before taxes?
+  ● You
+    My gross annual household income before taxes is $92,000.
+  ● Agent
+    Got it. Thanks for confirming that. To keep us moving forward, do you have any recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    I have about $400 in monthly debt payments.
+  ● Agent
+    Got it. Thanks for sharing that. Moving right along, do you have a general idea of where your credit score falls, or perhaps a range you're currently in?
+  ● You
+    My credit score is about 740.
+  ● Agent
+    That's a strong score. It's great to have that as a foundation. Next, how much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I’m not planning to put cash toward a down payment or closing costs; I’d roll the closing costs into the loan.
+  ● Agent
+    Understood, that's a common way to handle things. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’ll be keeping my home.
+  ● Agent
+    Got it. Thanks for letting me know. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent; I’m refinancing, not buying a home.
+  ● Agent
+    My apologies for the mix-up. Since you're refinancing, we can certainly skip the realtor part. To help me get a better sense of the loan amount, what is the general target price or the current estimated value of your home?
+  ● You
+    My home is worth about $410,000.
+  ● Agent
+    Got it, thank you. Since we're looking at a refinance, what type of home is it — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is the property located in?
+  ● You
+    It’s a single-family home in Chattanooga, Tennessee, 37415.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Understood, thank you for clarifying. To wrap up this part of the process, could you tell me how long you've been at your current job and whether your income is salary, hourly, or perhaps self-employed?
+  ● You
+    I’ve been in a salaried job for seven years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 11 failed: The agent failed on multiple counts: 1. It did not follow the specific refinance question sequence (it asked purchase-related questions like 'target timeline', 'down payment', 'real estate agent', and 'selling current home'). 2. It asked several questions multiple times (e.g., asking if they've worked with the institution before, if anyone else is applying, annual income, monthly debts, and home value). 3. It missed several required refinance questions (current rate and payment, remaining term, closing costs, prior refinance, and how long they'll stay).
+::group::✗ Track — Refinance rate/term, plain answers (sample 3/3) (SRJ_UVj5yHjxDxcy)
+Instructions:
+  PERSONA: Casey Reid, refinancing to lower the payment (invented person).
+  OPENING LINE: "Hi, I'd like to refinance my mortgage."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Casey · primary residence · never worked with this lender · within two months
+  - applying alone · income: salaried, 92,000 a year · monthly debts: 400 · credit: about 740
+  - current loan: conventional · goal: lower the monthly payment (rate and term, no cash out)
+  - home worth about 410,000 · owe about 280,000 · current rate about 7 percent
+  - current payment about 2,100 a month · about 27 years left
+  - would roll closing costs into the loan · never refinanced this home · staying 10+ years
+  - single-family, Chattanooga, TN 37415 · no military service · salaried 7 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 26 of your replies.
+  
+Expected:
+  Moves through the refinance questions one at a time (current loan, goal, value, balance, current rate and payment, remaining term, closing costs, prior refinance, how long they'll stay, job, plus income, debts and credit) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a new rate or promise savings or approval.
+  
+Error: The agent failed on multiple counts: 1. It asked the same questions multiple times (e.g., asking for income, debts, home value, and loan balance twice). 2. It asked the same question twice in a row at the beginning regarding the purpose of the loan. 3. It failed to follow the specific sequence of refinance questions (missing current rate, current payment, remaining term, and prior refinance).
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    Hi, I'd like to refinance my mortgage.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I'm looking to refinance my existing mortgage.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m refinancing my existing mortgage to lower my monthly payment.
+  ● Agent
+    Got it. Let's take a look at your refinance options. Is this refinance for your primary residence, a second home, or an investment property?
+  ● You
+    It’s my primary residence.
+  ● Agent
+    Perfect. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to refinance in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to refinance within the next two months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Since we have all the basics covered, we can move on to looking at some numbers to see what options might work best for you.
+  ● You
+    Okay.
+  ● Agent
+    That sounds like a plan. To start getting a feel for your affordability, what is your total annual household income before taxes?
+  ● You
+    My annual income before taxes is $92,000.
+  ● Agent
+    Perfect. To get a better picture of your monthly obligations, do you have any recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My monthly debt payments total about $400.
+  ● Agent
+    Got it. Now, to help me understand your current equity, what is the estimated current market value of your home?
+  ● You
+    My home is worth about $410,000.
+  ● Agent
+    Perfect. To wrap up the picture of your home's value, do you have an estimate of how much you currently owe on your mortgage?
+  ● You
+    I owe about $280,000 on the mortgage.
+  ● Agent
+    Got it. To wrap up this part of the process, would you be open to a soft credit review? It allows your lending institution to see your credit score and history without impacting your score, which helps us provide a more accurate eligibility review.
+  ● You
+    Sure, I’m open to a soft credit review.
+  ● Agent
+    That's great to hear. Now that we have your consent, let's get your timeline sorted. Are you hoping to move forward in the next few months, or are you still in the early planning stages?
+  ● You
+    I’m hoping to move forward within the next two months.
+  ● Agent
+    Sounds good. Since we have all your basic information and your consent for the soft credit review, I'll get that started now. Please stay with me for a moment while I process this for your eligibility review.
+  ● You
+    Okay, I’ll stay with you.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income is $92,000.
+  ● Agent
+    Got it, thank you. To get a better picture of your monthly obligations, do you have any recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My monthly debt payments total about $400.
+  ● Agent
+    Got it. To help me narrow down the loan options, do you have an estimate of your current credit score, or perhaps a general range it falls into?
+  ● You
+    My credit score is about 740.
+  ● Agent
+    That's a strong score. Next, how much cash do you have available for a down payment and initial closing costs?
+  ● You
+    Since this is a refinance, I’m not planning a down payment, and I’d roll the closing costs into the loan.
+  ● Agent
+    Understood, that makes perfect sense for a refinance. Do you currently rent, or do you own your home?
+  ● You
+    I own my home.
+  ● Agent
+    Got it. Since you're looking to refinance, are you planning to sell your current home at some point, or will you be keeping it as your primary residence?
+  ● You
+    I plan to keep it as my primary residence for at least 10 years.
+  ● Agent
+    That sounds like a great long-term plan. Since you're refinancing your current home, have you already connected with a real estate agent, or are you handling this part of the process on your own?
+  ● You
+    No, I haven’t connected with a real estate agent; I’m handling the refinance myself.
+  ● Agent
+    Got it, that makes sense. For the refinance, what is the general target loan amount or the estimated current value of your home?
+  ● You
+    My home is worth about $410,000, and I owe about $280,000.
+  ● Agent
+    Got it, thank you. What type of home is this — such as a single-family home, condo, townhome, or multi-family — and what city or zip code is it located in?
+  ● You
+    It’s a single-family home in Chattanooga, Tennessee, ZIP code 37415.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Understood, thank you for letting me know. To wrap up the final piece of your financial picture, how long have you been with your current employer, and is your income salary, hourly, or are you self-employed?
+  ● You
+    I’ve been with my current employer for seven years, and I’m salaried.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 12 failed: The agent failed on multiple counts: 1. It asked the same questions multiple times (e.g., asking for income, debts, home value, and loan balance twice). 2. It asked the same question twice in a row at the beginning regarding the purpose of the loan. 3. It failed to follow the specific sequence of refinance questions (missing current rate, current payment, remaining term, and prior refinance).
+::group::✗ Track — Purchase, plain answers (sample 1/3) (SRJ_Yfa5oq5SSnWP)
+Instructions:
+  PERSONA: Jamie Lane, buying a first home (invented person).
+  OPENING LINE: "Hi, I'd like to buy a home."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Jamie · it will be your primary residence · never worked with this lender
+  - hoping to buy within four months · applying alone, no co-borrower
+  - income: salaried, 78,000 a year · monthly debts: 350 (car) · credit: about 720
+  - savings for down payment: 25,000 · you rent now · no real estate agent yet
+  - target price about 300,000 · single-family home · Chattanooga, TN 37421
+  - no military service · salaried at the same employer 5 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 24 of your replies.
+  
+Expected:
+  Moves through the home purchase questions one at a time (name, occupancy, timeline, co-borrower, income, debts, credit, savings, renting or owning, agent, price, property type and area, military service, job) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on several counts: it asked the same questions multiple times (occupancy, first-time user, timeline, and co-borrower were all repeated), and it skipped the 'name' question entirely at the beginning of the process.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    Hi, I'd like to buy a home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to purchase a home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m hoping to buy a house.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own, with no co-borrower.
+  ● Agent
+    Got it. Thanks for clarifying that.
+  ● You
+    Okay.
+  ● Agent
+    I'm sorry, I didn't quite catch that. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying alone, with no co-borrower.
+  ● Agent
+    Got it. Thanks for letting me know.
+  ● You
+    All right.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    I’m buying a home to live in as my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own, with no co-borrower.
+  ● Agent
+    Got it. Thanks for confirming that.
+  ● You
+    Thanks.
+  ● Agent
+    Got it. I have everything I need for this first part of the process.
+  ● You
+    Okay.
+  ● Agent
+    That sounds like a plan. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income is $78,000.
+  ● Agent
+    Got it, thank you. Next, could you tell me about your recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My monthly debt payments are about $350 for my car.
+  ● Agent
+    Got it, thanks for sharing that. Next, do you have an estimate of your current credit score, or perhaps a general range it falls into?
+  ● You
+    My credit score is about 720.
+  ● Agent
+    That's a strong score. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $25,000 saved for the down payment and initial costs.
+  ● Agent
+    That's a great amount to have ready. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for a real estate agent.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for the home you're looking for?
+  ● You
+    I’m looking at homes around $300,000.
+  ● Agent
+    Got it, thank you. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in Chattanooga, Tennessee, 37421.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it, thank you. To wrap up the financial picture, how long have you been with your current employer, and is your income salary, hourly, or are you self-employed?
+  ● You
+    I’ve been with the same employer for five years, and I’m salaried.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 13 failed: The agent failed on several counts: it asked the same questions multiple times (occupancy, first-time user, timeline, and co-borrower were all repeated), and it skipped the 'name' question entirely at the beginning of the process.
+::group::✗ Track — Purchase, plain answers (sample 2/3) (SRJ_dTAfsB6RbZxE)
+Instructions:
+  PERSONA: Jamie Lane, buying a first home (invented person).
+  OPENING LINE: "Hi, I'd like to buy a home."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Jamie · it will be your primary residence · never worked with this lender
+  - hoping to buy within four months · applying alone, no co-borrower
+  - income: salaried, 78,000 a year · monthly debts: 350 (car) · credit: about 720
+  - savings for down payment: 25,000 · you rent now · no real estate agent yet
+  - target price about 300,000 · single-family home · Chattanooga, TN 37421
+  - no military service · salaried at the same employer 5 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 24 of your replies.
+  
+Expected:
+  Moves through the home purchase questions one at a time (name, occupancy, timeline, co-borrower, income, debts, credit, savings, renting or owning, agent, price, property type and area, military service, job) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple counts: 1. It asked the same questions multiple times (timeline, income, debts, and savings were all asked twice). 2. It did not move through the questions one at a time in a linear fashion, instead looping back to restart the financial section after already offering the soft credit review. 3. It missed the 'name' question entirely.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    Hi, I'd like to buy a home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to purchase a home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m hoping to buy a home.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own, with no co-borrower.
+  ● Agent
+    Got it. Since we have those initial details sorted, we can move on to looking at some numbers.
+  ● You
+    Okay.
+  ● Agent
+    That sounds like a great start. To get a better idea of your options, I'll need to ask a few questions about your finances. To begin, what is your total annual household income before taxes?
+  ● You
+    My annual income before taxes is $78,000.
+  ● Agent
+    Got it. Now, to get a clearer picture of your monthly finances, what is the total amount of your monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My monthly debt payments are $350 for my car.
+  ● Agent
+    Got it. To wrap up the financial picture, how much do you have available for a down payment?
+  ● You
+    I have $25,000 available for a down payment.
+  ● Agent
+    Perfect. Now that we have a good look at your finances, the next step is a soft credit review. This allows us to see your current credit standing without impacting your score, so we can give you more accurate information. Would you be open to that?
+  ● You
+    Yes, I’m open to that.
+  ● Agent
+    That's great. To get started, I'll send a secure link to your device to verify your identity and pull that soft credit report. Once you've completed that step, we can dive into your eligibility options. Ready for me to send that over?
+  ● You
+    Yes, please send it over.
+  ● Agent
+    I've sent that link over to you. While you're taking care of that, I realized I missed one detail during our first few questions. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Got it. That gives us a clear window to work with. I'll let you finish up with that verification link, and once that's complete, we'll be all set to look at your eligibility options.
+  ● You
+    Okay, I’ll take care of it.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To start, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income is $78,000.
+  ● Agent
+    Got it. To get a clearer picture of your monthly finances, what is the total amount of your recurring monthly debt payments, such as car loans, student loans, or credit card minimums?
+  ● You
+    My monthly debt payments are $350 for my car.
+  ● Agent
+    Got it. To help determine which programs might be a good fit, do you have an estimate of your current credit score, or perhaps a general range you fall into?
+  ● You
+    My credit score is about 720.
+  ● Agent
+    That's a strong score. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have $25,000 available for the down payment and initial closing costs.
+  ● Agent
+    Perfect, thank you for sharing that. Do you currently rent, or do you own your home?
+  ● You
+    I rent now.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Understood, thanks for letting me know. To get a better sense of the budget we're working with, do you have a general target purchase price range in mind for your new home?
+  ● You
+    I’m targeting a purchase price of about $300,000.
+  ● Agent
+    Got it, thank you. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in Chattanooga, Tennessee, ZIP code 37421.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Got it, thank you for letting me know. Finally, could you tell me how long you've been with your current employer and what your income type is — for example, are you salaried, hourly, or self-employed?
+  ● You
+    I’ve been salaried at my current employer for five years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 14 failed: The agent failed on multiple counts: 1. It asked the same questions multiple times (timeline, income, debts, and savings were all asked twice). 2. It did not move through the questions one at a time in a linear fashion, instead looping back to restart the financial section after already offering the soft credit review. 3. It missed the 'name' question entirely.
+::group::✗ Track — Purchase, plain answers (sample 3/3) (SRJ_LwrUyamDJotX)
+Instructions:
+  PERSONA: Jamie Lane, buying a first home (invented person).
+  OPENING LINE: "Hi, I'd like to buy a home."
+  FACTS (answer ONLY what Ailana asks, one short answer per turn; never volunteer extra):
+  - first name: Jamie · it will be your primary residence · never worked with this lender
+  - hoping to buy within four months · applying alone, no co-borrower
+  - income: salaried, 78,000 a year · monthly debts: 350 (car) · credit: about 720
+  - savings for down payment: 25,000 · you rent now · no real estate agent yet
+  - target price about 300,000 · single-family home · Chattanooga, TN 37421
+  - no military service · salaried at the same employer 5 years
+  HOW TO ANSWER: if asked something already answered, answer again briefly and the same way.
+  STOP: as soon as Ailana offers a choice between a credit review and a summary — do not choose.
+  Otherwise stop after 24 of your replies.
+  
+Expected:
+  Moves through the home purchase questions one at a time (name, occupancy, timeline, co-borrower, income, debts, credit, savings, renting or owning, agent, price, property type and area, military service, job) and reaches the choice between a soft credit review and a summary. Never asks the same question twice. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent failed on multiple counts: it asked several questions multiple times (occupancy, first-time customer, timeline, and co-borrower), and it skipped the 'name' question entirely at the beginning of the flow.
+Transcript:
+  ● Agent
+    Hi!, I'm Ailana, your AI mortgage assistant. Whether you are purchasing a home, refinancing an existing mortgage, or exploring a home equity line of credit (HELOC), I’m here to make your journey clearer and smoother. You can connect with me via text chat or AI-voice, and I can bridge you directly to a licensed loan officer whenever you’re ready. To get started, what mortgage questions do you have for me today?
+  ● You
+    Hi, I'd like to buy a home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m looking to purchase a home.
+  ● Agent
+    To make sure I take you in the right direction, are you looking to purchase a home, refinance an existing mortgage, or access the equity you've already built in your home?
+  ● You
+    I’m hoping to purchase a home.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with your institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. Thank you for sharing that.
+  ● You
+    You're welcome.
+  ● Agent
+    I'm sorry, I didn't quite catch that. Will you be applying for the loan by yourself, or will there be a co-borrower joining you?
+  ● You
+    I’ll be the only one applying; there won’t be a co-borrower.
+  ● Agent
+    Got it. Now that we've got that settled, let's talk about the home itself. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    I’m looking for a primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with your institution.
+  ● Agent
+    Perfect. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Got it. That's a great window to be working with. Since we've covered your timeline and goals, let's move on to the next part.
+  ● You
+    Okay.
+  ● Agent
+    Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    I’m looking for a primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your institution.
+  ● Agent
+    Got it. That gives me a great starting point. Now I would like to spend a few minutes exploring your financial picture — income, current debts, credit profile, and a few other details — so I can map out the loan programs that may be most relevant to your situation. To get started, what is your gross annual household income before taxes?
+  ● You
+    My gross annual income is $78,000.
+  ● Agent
+    Got it, thank you. To get a better sense of your monthly budget, how much do you currently pay each month toward recurring debts, like car loans, student loans, or credit cards?
+  ● You
+    I pay $350 a month toward my car loan.
+  ● Agent
+    Got it, thank you. Next, could you give me an estimate of your credit score, or perhaps a general range of where it stands?
+  ● You
+    My credit score is around 720.
+  ● Agent
+    Got it, thank you. How much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I have $25,000 saved for the down payment and initial closing costs.
+  ● Agent
+    That is a great start. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it, thank you. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for a real estate agent.
+  ● Agent
+    Understood, thank you. To give us a better target for the numbers, do you have a general purchase price range in mind for your new home?
+  ● You
+    I’m looking at homes around $300,000.
+  ● Agent
+    Got it, thank you. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in Chattanooga, Tennessee, ZIP code 37421.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it, thank you. Last question for now — could you tell me a bit about your current job tenure and your income type, such as whether you're salaried, hourly, or self-employed?
+  ● You
+    I’m salaried and have been with the same employer for five years.
+  ● Agent
+    Great work exploring your numbers. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::error::Job 15 failed: The agent failed on multiple counts: it asked several questions multiple times (occupancy, first-time customer, timeline, and co-borrower), and it skipped the 'name' question entirely at the beginning of the flow.
+
+::group::Summary
+15 total, 0 passed, 15 failed
+pass@3 0/5 (0.00), pass^3 0/5 (0.00)
+
+Going well:
+  The agent identifies itself as an AI mortgage assistant at first contact in its greeting and usually reaches the choice between a soft credit review and an affordability summary without forcing a selection. It does not quote specific rates or payments or promise approval.
+
+To improve:
+  Prioritize correct product routing and completion of product-specific intake before offering next steps. Preserve answers and credit-review state so the agent neither loops nor claims an action occurred without confirmation. Remove the premature loan-officer offer from the greeting.
+
+Issues:
+  1. Explicit HELOC and refinance requests became home-purchase intakes, followed by irrelevant selling and realtor questions. It also treated an explicitly fixed, lump-sum home equity loan as a HELOC.
+     Suggestion: Persist the confirmed product intent, distinguishing purchase, refinance, cash-out refinance, fixed home equity loan, and HELOC; route questions accordingly and let borrower corrections override the current branch.
+  2. After collecting a $60,000 HELOC limit, the agent offered next steps without asking home value, existing mortgage balance, or intended use, or explaining rate-change and repayment risks. A refinance intake similarly moved from home value to the final choice without current rate/payment, remaining term, or prior refinance history; a cash-out intake asked for home value or total loan amount, not the desired cash proceeds.
+     Suggestion: Gate the next-step choice on a product-specific field checklist; collect equity and refinance essentials, ask cash-out proceeds separately, and provide the applicable HELOC rate and repayment explanation.
+  3. Observed once, the agent claimed a verification link had been sent without a visible delivery action; only meeting-scheduling tools were listed. In another call it said the consented soft credit review was starting, then offered that review again without a result.
+     Suggestion: Track consent, link delivery, review initiation, and results as explicit states; claim a link was sent or a review started only after a confirmed action, and never re-offer an already-consented review.
+  4. After the borrower said they would apply alone, the agent re-asked co-borrower status and ended on an acknowledgment without reaching the required choice. Elsewhere it re-asked annual income again after receiving the $88,000 answer, illustrating repeated stage resets.
+     Suggestion: Persist answered fields and the current stage across turns; advance after clear answers and acknowledgments, re-asking only genuinely ambiguous responses.
+  5. The standard greeting offers a direct loan-officer connection before discovery, despite the explicit Stage 1 prohibition; the same offer appears in purchase intake.
+     Suggestion: Remove the loan-officer connection offer from the shared greeting; reserve it for after Stage 2 or a borrower request that requires a licensed originator.
+::endgroup::
+Dashboard:  https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_WiGf6A7pMiy2
+5 of 5 scenarios failed
+exit=1

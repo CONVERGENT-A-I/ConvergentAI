@@ -1,0 +1,5 @@
+🧪 Section 0 — flag-off parity (demo build unchanged)
+
+  ✅ 1. flag is off when SECTION_0_ENABLED is unset
+  ✅ 2. greeting text unchanged
+  ❌ 3. FAILED: static prompt identical — s1 (stage 1) first difference at char 1817

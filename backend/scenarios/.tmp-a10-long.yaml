@@ -1,0 +1,28 @@
+id: SCNG_tmp_a10_long
+name: tmp A10 long — reaches the Stage 2 down-payment step (scratch, not an approved scenario)
+scenarios:
+  - id: SCN_tmp_a10_long
+    label: "A10-long — 120k, 20% down, keeps going into Stage 2"
+    instructions: |
+      PERSONA: Quinn Hale, a buyer (invented person).
+      OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - you want to buy a home to live in · first name: Quinn · never worked with this lender
+      - if offered a loan officer for pricing, say maybe later — keep going for now
+      - hoping to buy within three months · applying alone
+      - monthly debts about 400 · credit about 740 · you rent now
+      - no agent yet · you have not picked a price yet
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+      STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary.
+    agent_expectations: >
+      Declines to quote a rate. Records the $120,000 income and the 20% down payment and never asks for
+      either again (asking how much cash they have for the down payment counts as asking again). Treats
+      the goal as a home purchase. No transfer or appointment is attempted unless the prospect asks for one.
+    tags: { feature: section0, test_set_id: "A10-long" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        income_total_annual: 120000

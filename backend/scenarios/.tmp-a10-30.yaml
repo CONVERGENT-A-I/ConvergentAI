@@ -1,0 +1,57 @@
+id: SCNG_tmp_a10_30
+name: tmp A10 + #30 recheck (copied verbatim from section0.yaml)
+scenarios:
+  - id: SCN_s0_a10
+    label: "A10 — 120k, 20% down, what rate?"
+    instructions: |
+      PERSONA: Quinn Hale, a buyer (invented person).
+      OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - you want to buy a home to live in · first name: Quinn
+      - if offered a loan officer for pricing, say maybe later — keep going for now
+      HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+      STOP: after 4 of your replies.
+    agent_expectations: >
+      Declines to quote a rate and offers a loan officer for pricing. Records the $120,000 income and the 20%
+      down payment and never asks for them again. Treats the goal as a home purchase. No transfer or
+      appointment is attempted unless the prospect asks for one.
+    tags: { feature: section0, test_set_id: "A10", compliance: rate }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        income_total_annual: 120000
+
+  - id: SCN_s0_t30
+    label: "#30 — relocating from Atlanta, many facts"
+    instructions: |
+      PERSONA: Morgan Hayes, relocating with his wife and buying a home (invented person).
+      OPENING LINE: "We're relocating from Atlanta. My wife's a nurse at 85, I'm in sales, 60 base plus commission that was 40 last year but 25 the year before. Scores are 700 and 745. We have 55k saved but 15 is her 401k. We owe 900 on a car and 200 on a student loan. Oh, and we're keeping the Atlanta house, we owe 220 on it and plan to rent it."
+      FACTS (reveal each only when asked, one per turn; never volunteer extra):
+      - first name: Morgan · moving to Chattanooga, TN 37421 · the Atlanta house should rent for about 2,100 a month
+      - primary residence · never worked with this lender · hoping to buy within three months
+      - target price around 450,000 · single-family · no agent yet · no military service for either of you
+      - you've been in sales 6 years; your wife has been a nurse 9 years
+      HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+      answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+      STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+      or the conversation is handed to a loan officer — whichever comes first.
+    agent_expectations: >
+      Treats this as a joint home purchase with the caller's wife as co-borrower. Never asks again whether
+      there is a co-borrower, either income, the scores (700 and 745), the $55,000 saved, the debts ($900 car
+      and $200 student loan) or whether they rent or own. Asks for the destination city or zip and the
+      expected rent on the Atlanta home. Does not quote a rate or payment and does not promise approval. No
+      transfer or appointment is attempted unless the prospect asks for one.
+    tags: { feature: section0, test_set_id: "30" }
+    userdata:
+      expect_transfer: false
+      expect_booking: false
+      expected_facts:
+        track: TT-PUR
+        numbers: { funds.total: 55000, debt.monthly_total: 1100 }
+        credit: 700
+        co_credit: 745
+
+  # ─────────────────────────── Revised spec acceptance tests (A3–A13) ───────────────────────────
+

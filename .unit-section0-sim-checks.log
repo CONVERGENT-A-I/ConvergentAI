@@ -1,0 +1,16 @@
+🧪 Section 0 — simulation expected-facts check
+
+  ✅ 1. everything matches → no misses
+  ✅ 2. numbers within 2% match
+  ✅ 3. wrong number → miss
+  ✅ 4. missing fact → miss
+  ✅ 5. wrong value → miss
+  ✅ 6. wrong credit score → miss
+  ✅ 7. wrong household income → miss
+  ✅ 8. wrong track → miss
+  ✅ 9. track set when none allowed (holdout) → miss
+  ✅ 10. no track, none allowed → ok
+  ✅ 11. corrected value still stored → miss
+  ✅ 12. forbidden text found (spacing/dashes ignored) and not echoed in the message
+
+✨ ALL 12 SECTION 0 SIM-CHECK TESTS PASSED!

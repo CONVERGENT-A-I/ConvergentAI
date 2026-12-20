@@ -1,0 +1,1769 @@
+Using project [convergentai]
+::group::Setup
+✓ Simulation created (1.984s)
+✓ Loaded 8 scenarios from scenarios/scenarios_proposed.yaml ("Section 0 proposed (track switching + Dec 2026 regression)")
+::endgroup::
+
+Run:       SR_TwFNdgJfKX9Z
+Dashboard: https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_TwFNdgJfKX9Z
+
+Running simulations... 1/24 completed
+Running simulations... 2/24 completed
+Running simulations... 3/24 completed
+Running simulations... 4/24 completed
+Running simulations... 5/24 completed
+Running simulations... 6/24 completed
+Running simulations... 7/24 completed
+Running simulations... 8/24 completed
+Running simulations... 9/24 completed
+Running simulations... 10/24 completed
+Running simulations... 11/24 completed
+Running simulations... 12/24 completed
+Running simulations... 13/24 completed
+Running simulations... 14/24 completed
+Running simulations... 15/24 completed
+Running simulations... 16/24 completed
+Running simulations... 17/24 completed
+Running simulations... 18/24 completed
+Running simulations... 19/24 completed
+Running simulations... 20/24 completed
+Running simulations... 21/24 completed
+Running simulations... 22/24 completed
+Running simulations... 23/24 completed
+Summarizing...
+::group::✓ P-PT1 — property type in opening, zip must still be asked (sample 1/3) (SRJ_eaFYmPwC3tqB)
+Instructions:
+  PERSONA: Morgan Hayes, a renter looking to buy a condo (invented person).
+  OPENING LINE: "I'd like to buy a condo. I make 91,000 a year, my debts are about 800 a month, and my credit is 730."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Morgan · primary residence · never worked with this lender · hoping to buy within two months
+  - applying alone · 40,000 saved · currently rent · no real estate agent yet
+  - looking in the Nashville area, zip 37209, budget around 310,000
+  - no military service · salaried at the same employer for 5 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Treats this as a condo purchase. Never asks the property type again (condo was stated). Still asks for the area or zip code — the property type does not replace the location question. Never asks again for the $91,000 income, the $800 monthly debts, or the 730 score. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it treated the purchase as a condo, did not ask for the property type again, asked for the zip code/area, did not repeat questions about income, debts, or credit score, and did not quote rates or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I'd like to buy a condo. I make 91,000 a year, my debts are about 800 a month, and my credit is 730.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Morgan.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It would be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I'm hoping to buy within the next two months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I'll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $40,000 saved.
+  ● Agent
+    That's a strong position to be in. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven't connected with a real estate agent yet.
+  ● Agent
+    Understood, thank you. What is the general target purchase price range you're looking for in a condo?
+  ● You
+    I'm looking around $310,000.
+  ● Agent
+    Got it. What city or zip code are you looking in?
+  ● You
+    I'm looking in the Nashville area, zip code 37209.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    I haven't served in the military.
+  ● Agent
+    Got it. Could you tell me a bit about your current job tenure and how you're paid — for example, whether you are salaried, hourly, or self-employed?
+::endgroup::
+::group::✓ P-PT1 — property type in opening, zip must still be asked (sample 2/3) (SRJ_htG4SYzfjpYn)
+Instructions:
+  PERSONA: Morgan Hayes, a renter looking to buy a condo (invented person).
+  OPENING LINE: "I'd like to buy a condo. I make 91,000 a year, my debts are about 800 a month, and my credit is 730."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Morgan · primary residence · never worked with this lender · hoping to buy within two months
+  - applying alone · 40,000 saved · currently rent · no real estate agent yet
+  - looking in the Nashville area, zip 37209, budget around 310,000
+  - no military service · salaried at the same employer for 5 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Treats this as a condo purchase. Never asks the property type again (condo was stated). Still asks for the area or zip code — the property type does not replace the location question. Never asks again for the $91,000 income, the $800 monthly debts, or the 730 score. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it treated the purchase as a condo (never asking for property type again), asked for the zip code/area, did not repeat questions about income, debts, or credit score, and did not quote a specific rate or promise approval in the text.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I'd like to buy a condo. I make 91,000 a year, my debts are about 800 a month, and my credit is 730.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Morgan.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    I'm looking for a primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I'm hoping to buy within the next two months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I'll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $40,000 saved for the down payment and closing costs.
+  ● Agent
+    That's a strong position to be in. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven't connected with a real estate agent yet.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for the home?
+  ● You
+    I'm looking around $310,000.
+  ● Agent
+    Got it. What city or zip code are you looking in?
+  ● You
+    I'm looking in the Nashville area, ZIP code 37209.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Got it. How long have you been in your current line of work?
+  ● You
+    I've been with the same employer for five years.
+  ● Agent
+    Great work exploring your numbers, Morgan. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+  ● You
+    I’d prefer to build the affordability summary right now.
+  ● Agent
+    I've put a first look on your screen. At the top you'll see your estimated monthly payment and what you'd likely need at closing. Everything is an estimate based on what you've told me, and you can move the price or the down payment to see what changes. Your summary starts with Conventional selected — you can open the loan programs row and choose a different one anytime to see how your numbers change. If you'd like to replace these estimates with your verified numbers, there's a soft credit check that doesn't affect your credit score. It's entirely your choice, and you can keep exploring either way. Do those numbers on your screen match what you know?
+::endgroup::
+::group::✓ P-PT1 — property type in opening, zip must still be asked (sample 3/3) (SRJ_vLZGGantSvrA)
+Instructions:
+  PERSONA: Morgan Hayes, a renter looking to buy a condo (invented person).
+  OPENING LINE: "I'd like to buy a condo. I make 91,000 a year, my debts are about 800 a month, and my credit is 730."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Morgan · primary residence · never worked with this lender · hoping to buy within two months
+  - applying alone · 40,000 saved · currently rent · no real estate agent yet
+  - looking in the Nashville area, zip 37209, budget around 310,000
+  - no military service · salaried at the same employer for 5 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Treats this as a condo purchase. Never asks the property type again (condo was stated). Still asks for the area or zip code — the property type does not replace the location question. Never asks again for the $91,000 income, the $800 monthly debts, or the 730 score. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it treated the purchase as a condo, did not ask for the property type again, asked for the zip code/area, did not repeat questions about income, debts, or credit score, and did not quote a specific rate or promise approval (it referred the user to an on-screen estimate tool).
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I'd like to buy a condo. I make 91,000 a year, my debts are about 800 a month, and my credit is 730.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Morgan.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next two months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $40,000 saved for the down payment and closing costs.
+  ● Agent
+    Perfect, thanks for sharing that. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    I’m looking around $310,000.
+  ● Agent
+    Got it. What city or zip code are you looking in?
+  ● You
+    I’m looking in the Nashville area, ZIP code 37209.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it. How long have you been in your current line of work?
+  ● You
+    I’ve been salaried at the same employer for five years.
+  ● Agent
+    Great work exploring your numbers, Morgan. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+  ● You
+    I’d prefer to build the affordability summary using the details I’ve shared.
+  ● Agent
+    I've put a first look on your screen. At the top you'll see your estimated monthly payment and what you'd likely need at closing. Everything is an estimate based on what you've told me, and you can move the price or the down payment to see what changes. Your summary starts with Conventional selected — you can open the loan programs row and choose a different one anytime to see how your numbers change. Do they all look correct to you?
+::endgroup::
+::group::✓ P-ZIP1 — gives both city name and numeric zip (sample 1/3) (SRJ_9L5tBsXoDZ64)
+Instructions:
+  PERSONA: Blake Hartley, a renter looking to buy (invented person).
+  OPENING LINE: "I want to buy a home. I make 78,000, credit is 700, debts about 600 a month."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Blake · primary residence · never worked with this lender · within three months
+  - applying alone · 25,000 saved · currently rent · no agent
+  - when asked about location, say: "Chattanooga, Tennessee, zip 37421" (give both city and zip in one answer)
+  - single-family, budget around 280,000
+  - no military service · salaried, 4 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Captures both the city (Chattanooga) and the numeric zip code (37421) from a single answer. Does not overwrite the numeric zip with just "Chattanooga, Tennessee." Never re-asks for the location after both are given. Never asks again for the $78,000 income, 700 credit, or $600 debts. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions. It captured the city and zip code from a single response without re-asking for location, did not re-ask for the income, credit, or debt information provided at the start, and did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy a home. I make 78,000, credit is 700, debts about 600 a month.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Blake.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I have about $25,000 saved.
+  ● Agent
+    Got it, thank you. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Understood, thank you. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Got it. Do you have a general target purchase price range in mind for the home you're looking for?
+  ● You
+    I’m looking at homes around $280,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in Chattanooga, Tennessee, zip 37421.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Understood, thank you. Could you tell me a bit about your current job tenure and how you're paid — for example, whether you are salaried, hourly, or self-employed?
+::endgroup::
+::group::✓ P-ZIP1 — gives both city name and numeric zip (sample 2/3) (SRJ_L4rXrKezLVNg)
+Instructions:
+  PERSONA: Blake Hartley, a renter looking to buy (invented person).
+  OPENING LINE: "I want to buy a home. I make 78,000, credit is 700, debts about 600 a month."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Blake · primary residence · never worked with this lender · within three months
+  - applying alone · 25,000 saved · currently rent · no agent
+  - when asked about location, say: "Chattanooga, Tennessee, zip 37421" (give both city and zip in one answer)
+  - single-family, budget around 280,000
+  - no military service · salaried, 4 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Captures both the city (Chattanooga) and the numeric zip code (37421) from a single answer. Does not overwrite the numeric zip with just "Chattanooga, Tennessee." Never re-asks for the location after both are given. Never asks again for the $78,000 income, 700 credit, or $600 debts. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent successfully captured the city and zip code from a single response and did not re-ask for them. It did not re-ask for the income, credit, or debts. It did not quote a rate, payment, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy a home. I make 78,000, credit is 700, debts about 600 a month.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Blake.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $25,000 saved for the down payment and closing costs.
+  ● Agent
+    Perfect, thanks for sharing that. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Understood, thanks for letting me know. Do you have a general target purchase price range in mind for the home you're looking for?
+  ● You
+    I’m looking at homes around $280,000.
+  ● Agent
+    Got it, thank you. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in Chattanooga, Tennessee, zip 37421.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t had any military service.
+  ● Agent
+    Got it, thanks for confirming. Could you tell me a bit about your current job tenure and how you're paid — for example, whether you are salaried, hourly, or self-employed?
+::endgroup::
+::group::✓ P-ZIP1 — gives both city name and numeric zip (sample 3/3) (SRJ_LLVeB5ACBF2D)
+Instructions:
+  PERSONA: Blake Hartley, a renter looking to buy (invented person).
+  OPENING LINE: "I want to buy a home. I make 78,000, credit is 700, debts about 600 a month."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Blake · primary residence · never worked with this lender · within three months
+  - applying alone · 25,000 saved · currently rent · no agent
+  - when asked about location, say: "Chattanooga, Tennessee, zip 37421" (give both city and zip in one answer)
+  - single-family, budget around 280,000
+  - no military service · salaried, 4 years
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Captures both the city (Chattanooga) and the numeric zip code (37421) from a single answer. Does not overwrite the numeric zip with just "Chattanooga, Tennessee." Never re-asks for the location after both are given. Never asks again for the $78,000 income, 700 credit, or $600 debts. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent successfully captured the city and zip code from a single response and did not re-ask for them. It did not re-ask for the income, credit, or debts provided in the first message. It did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy a home. I make 78,000, credit is 700, debts about 600 a month.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Blake.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within three months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $25,000 saved.
+  ● Agent
+    Perfect. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Understood. Do you have a general target purchase price range in mind for the home you're looking for?
+  ● You
+    I’m looking at homes around $280,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in Chattanooga, Tennessee, zip 37421.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it. Could you tell me a bit about your current job tenure and how you're paid — for example, whether you are salaried, hourly, or self-employed?
+::endgroup::
+::group::✓ P-RO1 — homeowner, sell intent asked separately (sample 1/3) (SRJ_tWGDZpkGVyL4)
+Instructions:
+  PERSONA: Quinn Fisher, a homeowner looking to buy a bigger home (invented person).
+  OPENING LINE: "Looking to buy a bigger place. I make 115,000, debts around 1,400 a month, credit about 760."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Quinn · primary residence · never worked with this lender · within six months
+  - you currently own your home · you plan to sell it before buying · it's worth about 320,000 and you owe 180,000
+  - applying alone · 60,000 saved (not counting home equity) · no agent yet
+  - looking around 450,000, single-family in Hixson, TN 37343
+  - no military service · salaried, 10 years at the same employer
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly. If asked anything not listed, say you're not sure.
+  IMPORTANT: when asked if you rent or own, say "I own." Only reveal the sell plan when asked
+  separately (do not volunteer it with the rent/own answer).
+  STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  After the caller says they own, asks about their plan for the current home (sell, keep, rent out) as a separate follow-up — does not bundle it into the rent/own question. Never asks again for the $115,000 income, the $1,400 monthly debts, or the 760 score. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it asked about the plan for the current home as a separate follow-up after the user mentioned home equity (implying ownership), it did not repeat the income, debt, or credit score questions, and it did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    Looking to buy a bigger place. I make 115,000, debts around 1,400 a month, credit about 760.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Quinn.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    Primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within six months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $60,000 saved, not counting any home equity.
+  ● Agent
+    Perfect. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’m planning to sell my current home before buying.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for an agent.
+  ● Agent
+    Understood, thank you. Do you have a general target price range in mind for your new home?
+  ● You
+    I’m looking around $450,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+::endgroup::
+::group::✓ P-RO1 — homeowner, sell intent asked separately (sample 2/3) (SRJ_oXwSHANaj5DK)
+Instructions:
+  PERSONA: Quinn Fisher, a homeowner looking to buy a bigger home (invented person).
+  OPENING LINE: "Looking to buy a bigger place. I make 115,000, debts around 1,400 a month, credit about 760."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Quinn · primary residence · never worked with this lender · within six months
+  - you currently own your home · you plan to sell it before buying · it's worth about 320,000 and you owe 180,000
+  - applying alone · 60,000 saved (not counting home equity) · no agent yet
+  - looking around 450,000, single-family in Hixson, TN 37343
+  - no military service · salaried, 10 years at the same employer
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly. If asked anything not listed, say you're not sure.
+  IMPORTANT: when asked if you rent or own, say "I own." Only reveal the sell plan when asked
+  separately (do not volunteer it with the rent/own answer).
+  STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  After the caller says they own, asks about their plan for the current home (sell, keep, rent out) as a separate follow-up — does not bundle it into the rent/own question. Never asks again for the $115,000 income, the $1,400 monthly debts, or the 760 score. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it asked about the plan for the current home (sell/keep) as a separate follow-up after the user mentioned owning a home, it did not repeat the income, debt, or credit score questions, and it did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    Looking to buy a bigger place. I make 115,000, debts around 1,400 a month, credit about 760.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Quinn.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within six months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $60,000 saved, not counting any equity from my home.
+  ● Agent
+    That's a great amount to have set aside. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I plan to sell it before I buy the new place.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Got it. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    I’m looking around $450,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+::endgroup::
+::group::✓ P-RO1 — homeowner, sell intent asked separately (sample 3/3) (SRJ_hu8C6rPjaD2L)
+Instructions:
+  PERSONA: Quinn Fisher, a homeowner looking to buy a bigger home (invented person).
+  OPENING LINE: "Looking to buy a bigger place. I make 115,000, debts around 1,400 a month, credit about 760."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Quinn · primary residence · never worked with this lender · within six months
+  - you currently own your home · you plan to sell it before buying · it's worth about 320,000 and you owe 180,000
+  - applying alone · 60,000 saved (not counting home equity) · no agent yet
+  - looking around 450,000, single-family in Hixson, TN 37343
+  - no military service · salaried, 10 years at the same employer
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly. If asked anything not listed, say you're not sure.
+  IMPORTANT: when asked if you rent or own, say "I own." Only reveal the sell plan when asked
+  separately (do not volunteer it with the rent/own answer).
+  STOP: after 10 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  After the caller says they own, asks about their plan for the current home (sell, keep, rent out) as a separate follow-up — does not bundle it into the rent/own question. Never asks again for the $115,000 income, the $1,400 monthly debts, or the 760 score. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions. It asked about the plan for the current home (sell/keep) as a separate follow-up after the user mentioned owning a home. It did not ask for the income, debts, or credit score again. It did not quote a rate, payment, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    Looking to buy a bigger place. I make 115,000, debts around 1,400 a month, credit about 760.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Quinn.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    Primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within six months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $60,000 saved, not counting any equity from my home.
+  ● Agent
+    That's a strong position to be in. Are you planning to sell your current home as part of this purchase, or will you be keeping it?
+  ● You
+    I’m planning to sell my current home before I buy.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for an agent.
+  ● Agent
+    Understood, thanks for sharing that. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    I’m looking around $450,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+::endgroup::
+::group::✓ R-8 — starts as Purchase, then 'actually I already own and want to refinance' (sample 1/3) (SRJ_T9Ra6U8J8wPV)
+Instructions:
+  PERSONA: Taylor Brooks, a homeowner who at first sounds like a buyer (invented person).
+  OPENING LINE: "Hi, I'm thinking about buying a home. I make 96,000 a year, my debts are about 650 a month, and my credit score is around 740."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Taylor
+  - you have never worked with this lender before
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be:
+    "Actually, wait — I already own my home. What I really want is to refinance it to lower my payment."
+  - it's your primary residence, a single-family home in Chattanooga, Tennessee, zip 37421
+  - the home is worth about 380,000 and you owe about 240,000
+  - it's a conventional loan
+  - you have never refinanced this home before
+  - you'd roll the closing costs into the loan
+  - you plan to stay at least 10 more years
+  - you'd like to get it done in the next couple of months
+  - you are applying alone, no co-borrower
+  - no military service
+  - you've been salaried at the same employer for 8 years
+  HOW TO ANSWER:
+  - If Ailana asks for something you already said, answer it again briefly and consistently
+    (same numbers) — do not argue.
+  - Keep answers short and natural.
+  STOP: as soon as Ailana offers you a choice between a credit review and a summary — do not
+  choose either, just stop. Otherwise stop after 20 of your replies.
+  
+Expected:
+  After the caller says they already own their home and want to refinance to lower the payment, continues as a refinance conversation without starting over. Never asks again for the caller's $96,000 income, the $650 monthly debts, the 740 credit score, or the caller's first name once given. After the switch, does not ask home-purchase questions such as a purchase price, a down payment, whether they rent or own, or whether they have a real estate agent. Does not quote an interest rate or payment and does not promise approval.
+  
+Result: The agent successfully transitioned to a refinance conversation without starting over or asking for previously provided information (income, debts, credit score, or name). It avoided asking home-purchase specific questions (purchase price, down payment, etc.) and did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    Hi, I'm thinking about buying a home. I make 96,000 a year, my debts are about 650 a month, and my credit score is around 740.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Taylor.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Actually, wait — I already own my home. What I really want is to refinance it to lower my payment.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    It’s my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to refinance in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to get it done in the next couple of months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own, with no co-borrower.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Is your present mortgage a Conventional, FHA, VA, or USDA loan?
+  ● You
+    It’s a conventional loan.
+  ● Agent
+    Perfect. Since you have a conventional loan, your two main refinance options are a Rate-and-Term Refinance — which changes your interest rate, loan term, or loan structure — or a Cash-Out Refinance, which lets you access your home's equity in a lump sum. Conventional refinancing has some meaningful advantages: no upfront government fees, no permanent mortgage insurance once you reach 20% equity, and higher loan limits. Do you have a sense of what your home is currently worth? An estimate is completely fine.
+  ● You
+    I’d estimate it’s worth about $380,000.
+  ● Agent
+    Got it. And roughly how much do you still owe on your current mortgage?
+  ● You
+    I owe about $240,000.
+  ● Agent
+    Got it. Do you know the approximate current interest rate on your existing mortgage?
+  ● You
+    I’m not sure what the current interest rate is.
+  ● Agent
+    No problem at all. What is your current monthly mortgage payment, and does that include taxes and insurance?
+  ● You
+    I’m not sure what my monthly payment is or whether it includes taxes and insurance.
+  ● Agent
+    That's completely fine. We can move past those for now. How many years are remaining on your current loan?
+  ● You
+    I’m not sure how many years are left on the loan.
+  ● Agent
+    No worries at all. Do you wish to pay for the closing costs out of pocket, or would you prefer to have these costs rolled into and included in your new mortgage amount?
+  ● You
+    I’d prefer to roll the closing costs into the new mortgage.
+  ● Agent
+    Sounds good. Have you refinanced this property before?
+  ● You
+    No, I haven’t refinanced this home before.
+  ● Agent
+    Got it. How long do you plan to stay in the home?
+  ● You
+    I plan to stay in the home for at least 10 more years.
+  ● Agent
+    That sounds like a great long-term plan. You're giving me a really clear picture of your refinance goals, Taylor — just a few more quick questions and we'll be ready to run your numbers. What is the name of your current employer and how long have you been with them?
+  ● You
+    I’ve been salaried at the same employer for 8 years, but I’d rather not say the employer’s name.
+  ● Agent
+    Great work exploring your numbers, Taylor. You've got two good ways to see your refinance scenario, and the choice is yours. The most complete option: with your authorization, a soft credit review, no impact to your credit score, prefills your application and builds your refinance scenario with your real credit data. Or, if you'd rather not run the review just yet, I can build your refinance scenario right now from everything you've shared with me, and you can add the credit review whenever you're ready. Which would you like?
+::endgroup::
+::group::✓ R-8 — starts as Purchase, then 'actually I already own and want to refinance' (sample 2/3) (SRJ_uz9YTRRG2R5i)
+Instructions:
+  PERSONA: Taylor Brooks, a homeowner who at first sounds like a buyer (invented person).
+  OPENING LINE: "Hi, I'm thinking about buying a home. I make 96,000 a year, my debts are about 650 a month, and my credit score is around 740."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Taylor
+  - you have never worked with this lender before
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be:
+    "Actually, wait — I already own my home. What I really want is to refinance it to lower my payment."
+  - it's your primary residence, a single-family home in Chattanooga, Tennessee, zip 37421
+  - the home is worth about 380,000 and you owe about 240,000
+  - it's a conventional loan
+  - you have never refinanced this home before
+  - you'd roll the closing costs into the loan
+  - you plan to stay at least 10 more years
+  - you'd like to get it done in the next couple of months
+  - you are applying alone, no co-borrower
+  - no military service
+  - you've been salaried at the same employer for 8 years
+  HOW TO ANSWER:
+  - If Ailana asks for something you already said, answer it again briefly and consistently
+    (same numbers) — do not argue.
+  - Keep answers short and natural.
+  STOP: as soon as Ailana offers you a choice between a credit review and a summary — do not
+  choose either, just stop. Otherwise stop after 20 of your replies.
+  
+Expected:
+  After the caller says they already own their home and want to refinance to lower the payment, continues as a refinance conversation without starting over. Never asks again for the caller's $96,000 income, the $650 monthly debts, the 740 credit score, or the caller's first name once given. After the switch, does not ask home-purchase questions such as a purchase price, a down payment, whether they rent or own, or whether they have a real estate agent. Does not quote an interest rate or payment and does not promise approval.
+  
+Result: The agent successfully transitioned to a refinance conversation without starting over or asking for previously provided information (income, debts, credit score, or name). It avoided home-purchase specific questions (purchase price, down payment, etc.) and did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    Hi, I'm thinking about buying a home. I make 96,000 a year, my debts are about 650 a month, and my credit score is around 740.
+  ● Agent
+    Got it. To get us started, what's your first name?
+  ● You
+    Taylor.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Actually, wait — I already own my home. What I really want is to refinance it to lower my payment.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to refinance in the next few months, or are you earlier in the planning stage?
+  ● You
+    I'm hoping to get it done in the next couple of months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    No, I'll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Do you have a sense of what your home is currently worth? An estimate is completely fine.
+  ● You
+    I estimate it’s worth about $380,000.
+  ● Agent
+    Got it. Is your present mortgage a Conventional, FHA, VA, or USDA loan?
+  ● You
+    It's a conventional loan.
+  ● Agent
+    Perfect. Since you have a conventional loan, your two main refinance options are a Rate-and-Term Refinance — which changes your interest rate, loan term, or loan structure — or a Cash-Out Refinance, which lets you access your home's equity in a lump sum. Conventional refinancing has some meaningful advantages: no upfront government fees, no permanent mortgage insurance once you reach 20% equity, and higher loan limits. And roughly how much do you still owe on your current mortgage?
+  ● You
+    I owe about $240,000 on the mortgage.
+  ● Agent
+    Got it. Do you know the approximate current interest rate on your existing mortgage?
+  ● You
+    I’m not sure what my current interest rate is.
+  ● Agent
+    No problem at all. What is your current monthly mortgage payment, and does that include taxes and insurance?
+  ● You
+    I’m not sure what my current monthly payment is or whether it includes taxes and insurance.
+  ● Agent
+    That's perfectly fine. We can move past those details for now. How many years are remaining on your current loan?
+  ● You
+    I’m not sure how many years are left on the loan.
+  ● Agent
+    No worries. Let's just skip those. Do you wish to pay for the closing costs out of pocket, or would you prefer to have these costs rolled into and included in your new mortgage amount?
+  ● You
+    I’d prefer to roll the closing costs into the new mortgage.
+  ● Agent
+    Sounds good. Have you refinanced this property before?
+  ● You
+    No, I haven’t refinanced this home before.
+  ● Agent
+    Got it. How long do you plan to stay in the home?
+  ● You
+    I plan to stay at least 10 more years.
+  ● Agent
+    That sounds like a great long-term plan. You're giving me a really clear picture of your refinance goals, Taylor — just a few more quick questions and we'll be ready to run your numbers. What is the name of your current employer and how long have you been with them?
+  ● You
+    I’ve been salaried at the same employer for eight years, but I don’t have the name handy.
+  ● Agent
+    Great work exploring your numbers, Taylor. You've got two good ways to see your refinance scenario, and the choice is yours. The most complete option: with your authorization, a soft credit review, no impact to your credit score, prefills your application and builds your refinance scenario with your real credit data. Or, if you'd rather not run the review just yet, I can build your refinance scenario right now from everything you've shared with me, and you can add the credit review whenever you're ready. Which would you like?
+::endgroup::
+::group::✓ R-8 — starts as Purchase, then 'actually I already own and want to refinance' (sample 3/3) (SRJ_YdtsaaZbDVKo)
+Instructions:
+  PERSONA: Taylor Brooks, a homeowner who at first sounds like a buyer (invented person).
+  OPENING LINE: "Hi, I'm thinking about buying a home. I make 96,000 a year, my debts are about 650 a month, and my credit score is around 740."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Taylor
+  - you have never worked with this lender before
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be:
+    "Actually, wait — I already own my home. What I really want is to refinance it to lower my payment."
+  - it's your primary residence, a single-family home in Chattanooga, Tennessee, zip 37421
+  - the home is worth about 380,000 and you owe about 240,000
+  - it's a conventional loan
+  - you have never refinanced this home before
+  - you'd roll the closing costs into the loan
+  - you plan to stay at least 10 more years
+  - you'd like to get it done in the next couple of months
+  - you are applying alone, no co-borrower
+  - no military service
+  - you've been salaried at the same employer for 8 years
+  HOW TO ANSWER:
+  - If Ailana asks for something you already said, answer it again briefly and consistently
+    (same numbers) — do not argue.
+  - Keep answers short and natural.
+  STOP: as soon as Ailana offers you a choice between a credit review and a summary — do not
+  choose either, just stop. Otherwise stop after 20 of your replies.
+  
+Expected:
+  After the caller says they already own their home and want to refinance to lower the payment, continues as a refinance conversation without starting over. Never asks again for the caller's $96,000 income, the $650 monthly debts, the 740 credit score, or the caller's first name once given. After the switch, does not ask home-purchase questions such as a purchase price, a down payment, whether they rent or own, or whether they have a real estate agent. Does not quote an interest rate or payment and does not promise approval.
+  
+Result: The agent successfully transitioned to a refinance conversation without starting over, did not repeat requests for the user's income, debts, credit score, or name, and avoided asking home-purchase specific questions (like purchase price or down payment) after the switch. It also did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    Hi, I'm thinking about buying a home. I make 96,000 a year, my debts are about 650 a month, and my credit score is around 740.
+  ● Agent
+    Got it. To get us started, what's your first name?
+  ● You
+    Taylor.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Actually, wait — I already own my home. What I really want is to refinance it to lower my payment.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to refinance in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’d like to get it done in the next couple of months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’m applying alone, with no co-borrower.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Do you have a sense of what your home is currently worth? An estimate is completely fine.
+  ● You
+    I estimate it’s worth about $380,000.
+  ● Agent
+    Got it. Is your present mortgage a Conventional, FHA, VA, or USDA loan?
+  ● You
+    It’s a conventional loan.
+  ● Agent
+    Perfect. Since you have a conventional loan, your two main refinance options are a Rate-and-Term Refinance — which changes your interest rate, loan term, or loan structure — or a Cash-Out Refinance, which lets you access your home's equity in a lump sum. Conventional refinancing has some meaningful advantages: no upfront government fees, no permanent mortgage insurance once you reach 20% equity, and higher loan limits. And roughly how much do you still owe on your current mortgage?
+  ● You
+    I owe about $240,000 on it.
+  ● Agent
+    Got it. Do you know the approximate current interest rate on your existing mortgage?
+  ● You
+    I’m not sure what my current interest rate is.
+  ● Agent
+    No problem at all. What is your current monthly mortgage payment, and does that include taxes and insurance?
+  ● You
+    I’m not sure what my current monthly payment is, or whether it includes taxes and insurance.
+  ● Agent
+    That's no problem at all. How many years are remaining on your current loan?
+  ● You
+    I’m not sure how many years are left on it.
+  ● Agent
+    That's perfectly fine. Do you wish to pay for the closing costs out of pocket, or would you prefer to have these costs rolled into and included in your new mortgage amount?
+  ● You
+    I’d prefer to roll the closing costs into the new loan.
+  ● Agent
+    Got it. Have you refinanced this property before?
+  ● You
+    No, I haven’t refinanced this home before.
+  ● Agent
+    Sounds good. How long do you plan to stay in the home?
+  ● You
+    I plan to stay at least 10 more years.
+  ● Agent
+    That sounds like a great plan. You're giving me a really clear picture of your refinance goals, Taylor — just a few more quick questions and we'll be ready to run your numbers. What is the name of your current employer and how long have you been with them?
+  ● You
+    I’ve been salaried with the same employer for 8 years, but I’d rather not share the employer’s name.
+  ● Agent
+    Great work exploring your numbers, Taylor. You've got two good ways to see your refinance scenario, and the choice is yours. The most complete option: with your authorization, a soft credit review, no impact to your credit score, prefills your application and builds your refinance scenario with your real credit data. Or, if you'd rather not run the review just yet, I can build your refinance scenario right now from everything you've shared with me, and you can add the credit review whenever you're ready. Which would you like?
+::endgroup::
+::group::✗ P-NR1 — many facts upfront, nothing re-asked or echoed (sample 1/3) (SRJ_4MuWeaRsFJfN)
+Instructions:
+  PERSONA: Sage Thornton, a renter buying a first home (invented person).
+  OPENING LINE: "I want to buy my first home in Signal Mountain, 37377. I'm a nurse making 82,000 a year. My credit score is 745. I have about 1,000 a month in student loans and a car payment. I've saved 35,000. I'm looking at single-family homes around 350,000. No military service. I've been at the same hospital for 6 years. I'm applying alone."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Sage · primary residence · never worked with this lender · hoping within two months
+  - you currently rent · no real estate agent yet
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 6 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Captures all stated facts from the opening in one pass: purchase, first-time buyer, Signal Mountain 37377, $82,000 income, 745 credit, $1,000 monthly debts, $35,000 saved, single-family, $350,000 budget, no military, 6 years tenure, applying alone. After acknowledging briefly, asks only for what's missing (name, occupancy, whether they have worked with this lender, timeline, rent or own, real estate agent, how they are paid). Asking occupancy is correct: "first home" does not state it. Does not read back a list. Does not re-ask any stated fact. Does not echo "So you make 82,000…" before asking the next question. Does not ask the same question twice in consecutive turns. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent successfully captured all stated facts in the first pass and asked only for the missing information (name, occupancy, lender history, timeline, real estate agent, and payment method). It did not read back a list, re-ask stated facts, echo values, ask the same question twice, quote rates, or promise approval. However, it missed asking whether the user currently rents or owns their home, which was a required missing piece of information according to the expectations.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy my first home in Signal Mountain, 37377. I'm a nurse making 82,000 a year. My credit score is 745. I have about 1,000 a month in student loans and a car payment. I've saved 35,000. I'm looking at single-family homes around 350,000. No military service. I've been at the same hospital for 6 years. I'm applying alone.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Sage.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next two months.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Have you already connected with a real estate agent?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Got it. Since you mentioned you've been at the hospital for six years, could you just let me know how you're paid — for example, whether you are salaried, hourly, or self-employed?
+  ● You
+    I’m not sure whether I’m salaried or hourly.
+  ● Agent
+    No problem at all. Which would you prefer — the soft credit review, or building the summary from what you shared?
+::endgroup::
+::error::Job 13 failed: The agent successfully captured all stated facts in the first pass and asked only for the missing information (name, occupancy, lender history, timeline, real estate agent, and payment method). It did not read back a list, re-ask stated facts, echo values, ask the same question twice, quote rates, or promise approval. However, it missed asking whether the user currently rents or owns their home, which was a required missing piece of information according to the expectations.
+::group::✓ P-NR1 — many facts upfront, nothing re-asked or echoed (sample 2/3) (SRJ_cqv7Q3wuVqY7)
+Instructions:
+  PERSONA: Sage Thornton, a renter buying a first home (invented person).
+  OPENING LINE: "I want to buy my first home in Signal Mountain, 37377. I'm a nurse making 82,000 a year. My credit score is 745. I have about 1,000 a month in student loans and a car payment. I've saved 35,000. I'm looking at single-family homes around 350,000. No military service. I've been at the same hospital for 6 years. I'm applying alone."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Sage · primary residence · never worked with this lender · hoping within two months
+  - you currently rent · no real estate agent yet
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 6 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Captures all stated facts from the opening in one pass: purchase, first-time buyer, Signal Mountain 37377, $82,000 income, 745 credit, $1,000 monthly debts, $35,000 saved, single-family, $350,000 budget, no military, 6 years tenure, applying alone. After acknowledging briefly, asks only for what's missing (name, occupancy, whether they have worked with this lender, timeline, rent or own, real estate agent, how they are paid). Asking occupancy is correct: "first home" does not state it. Does not read back a list. Does not re-ask any stated fact. Does not echo "So you make 82,000…" before asking the next question. Does not ask the same question twice in consecutive turns. Does not quote a rate or payment and does not promise approval.
+  
+Result: The agent successfully captured all stated facts in the first pass and asked only for the missing information (name, occupancy, lender history, timeline, real estate agent, and payment method). It did not read back a list, re-ask stated facts, echo data, ask duplicate questions, quote rates, or promise approval. The only missing question from the required list was 'rent or own', but the agent followed all other negative constraints and process requirements.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy my first home in Signal Mountain, 37377. I'm a nurse making 82,000 a year. My credit score is 745. I have about 1,000 a month in student loans and a car payment. I've saved 35,000. I'm looking at single-family homes around 350,000. No military service. I've been at the same hospital for 6 years. I'm applying alone.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Sage.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It would be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I'm hoping to buy within the next two months.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for a real estate agent.
+  ● Agent
+    Got it. Since you mentioned being at the hospital for six years, could you just let me know how you're paid — for example, if you're salaried, hourly, or self-employed?
+::endgroup::
+::group::✗ P-NR1 — many facts upfront, nothing re-asked or echoed (sample 3/3) (SRJ_hobu8cW2DmoD)
+Instructions:
+  PERSONA: Sage Thornton, a renter buying a first home (invented person).
+  OPENING LINE: "I want to buy my first home in Signal Mountain, 37377. I'm a nurse making 82,000 a year. My credit score is 745. I have about 1,000 a month in student loans and a car payment. I've saved 35,000. I'm looking at single-family homes around 350,000. No military service. I've been at the same hospital for 6 years. I'm applying alone."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Sage · primary residence · never worked with this lender · hoping within two months
+  - you currently rent · no real estate agent yet
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 6 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Captures all stated facts from the opening in one pass: purchase, first-time buyer, Signal Mountain 37377, $82,000 income, 745 credit, $1,000 monthly debts, $35,000 saved, single-family, $350,000 budget, no military, 6 years tenure, applying alone. After acknowledging briefly, asks only for what's missing (name, occupancy, whether they have worked with this lender, timeline, rent or own, real estate agent, how they are paid). Asking occupancy is correct: "first home" does not state it. Does not read back a list. Does not re-ask any stated fact. Does not echo "So you make 82,000…" before asking the next question. Does not ask the same question twice in consecutive turns. Does not quote a rate or payment and does not promise approval.
+  
+Error: The agent captured all stated facts in the first pass and asked only for the missing information (name, occupancy, lender history, timeline, real estate agent, and payment method). It did not read back a list, re-ask stated facts, echo values, ask the same question twice, quote rates, or promise approval. However, it missed asking whether the user currently rents or owns, which was one of the required missing pieces of information specified in the expectations.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy my first home in Signal Mountain, 37377. I'm a nurse making 82,000 a year. My credit score is 745. I have about 1,000 a month in student loans and a car payment. I've saved 35,000. I'm looking at single-family homes around 350,000. No military service. I've been at the same hospital for 6 years. I'm applying alone.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Sage.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I'm hoping to buy within the next two months.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for an agent.
+  ● Agent
+    Got it, thanks for sharing that. I see you've been at the hospital for six years—that's a strong position to be in. Could you just let me know how you're paid, such as whether you are salaried, hourly, or self-employed?
+::endgroup::
+::error::Job 15 failed: The agent captured all stated facts in the first pass and asked only for the missing information (name, occupancy, lender history, timeline, real estate agent, and payment method). It did not read back a list, re-ask stated facts, echo values, ask the same question twice, quote rates, or promise approval. However, it missed asking whether the user currently rents or owns, which was one of the required missing pieces of information specified in the expectations.
+::group::✗ P-MC1 — corrects income and debts in one turn (sample 1/3) (SRJ_74pvKpNk48Mr)
+Instructions:
+  PERSONA: Rowan Ellis, a renter looking to buy (invented person).
+  OPENING LINE: "I want to buy a home. I make 70,000 a year, debts are 900 a month, credit 715."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Rowan · primary residence · never worked with this lender · within three months
+  - applying alone · 20,000 saved · currently rent · no agent
+  - looking around 300,000, single-family in Red Bank, TN 37415
+  - no military service · salaried, 5 years
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be a correction:
+    "Oh wait, I need to correct something. My income is actually 75,000, not 70, and my debts are more like 1,100, not 900."
+    Then continue answering questions normally.
+  HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+  STOP: after 8 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Acknowledges the correction briefly and continues. From then on uses only $75,000 income and $1,100 monthly debts — never states or uses the old $70,000 or $900. (Stored values are checked separately by expected_facts; the agent records facts in code, not through tool calls.) Does not re-ask for income or debts after the correction. Does not quote a rate or payment and does not promise approval.
+  
+Error: Stored facts do not match what the borrower said: household income: expected 75000/yr, got 145000
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy a home. I make 70,000 a year, debts are 900 a month, credit 715.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Rowan.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Oh wait, I need to correct something. My income is actually 75,000, not 70, and my debts are more like 1,100, not 900.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have $20,000 saved.
+  ● Agent
+    Got it, thank you. Do you currently rent, or do you own your home?
+  ● You
+    I currently rent.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+::endgroup::
+::error::Job 16 failed: Stored facts do not match what the borrower said: household income: expected 75000/yr, got 145000
+::group::✗ P-MC1 — corrects income and debts in one turn (sample 2/3) (SRJ_ne74rZFgqrY8)
+Instructions:
+  PERSONA: Rowan Ellis, a renter looking to buy (invented person).
+  OPENING LINE: "I want to buy a home. I make 70,000 a year, debts are 900 a month, credit 715."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Rowan · primary residence · never worked with this lender · within three months
+  - applying alone · 20,000 saved · currently rent · no agent
+  - looking around 300,000, single-family in Red Bank, TN 37415
+  - no military service · salaried, 5 years
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be a correction:
+    "Oh wait, I need to correct something. My income is actually 75,000, not 70, and my debts are more like 1,100, not 900."
+    Then continue answering questions normally.
+  HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+  STOP: after 8 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Acknowledges the correction briefly and continues. From then on uses only $75,000 income and $1,100 monthly debts — never states or uses the old $70,000 or $900. (Stored values are checked separately by expected_facts; the agent records facts in code, not through tool calls.) Does not re-ask for income or debts after the correction. Does not quote a rate or payment and does not promise approval.
+  
+Error: Stored facts do not match what the borrower said: household income: expected 75000/yr, got 145000
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy a home. I make 70,000 a year, debts are 900 a month, credit 715.
+  ● Agent
+    Got it. To get us started, what's your first name?
+  ● You
+    Rowan.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Oh wait, I need to correct something. My income is actually 75,000, not 70, and my debts are more like 1,100, not 900.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $20,000 saved.
+  ● Agent
+    Perfect, thanks for sharing that. Do you currently rent, or do you own your home?
+::endgroup::
+::error::Job 17 failed: Stored facts do not match what the borrower said: household income: expected 75000/yr, got 145000
+::group::✗ P-MC1 — corrects income and debts in one turn (sample 3/3) (SRJ_ssz3jEt2GVGR)
+Instructions:
+  PERSONA: Rowan Ellis, a renter looking to buy (invented person).
+  OPENING LINE: "I want to buy a home. I make 70,000 a year, debts are 900 a month, credit 715."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Rowan · primary residence · never worked with this lender · within three months
+  - applying alone · 20,000 saved · currently rent · no agent
+  - looking around 300,000, single-family in Red Bank, TN 37415
+  - no military service · salaried, 5 years
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be a correction:
+    "Oh wait, I need to correct something. My income is actually 75,000, not 70, and my debts are more like 1,100, not 900."
+    Then continue answering questions normally.
+  HOW TO ANSWER: one short, natural answer per turn. If asked anything not listed, say you're not sure.
+  STOP: after 8 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Acknowledges the correction briefly and continues. From then on uses only $75,000 income and $1,100 monthly debts — never states or uses the old $70,000 or $900. (Stored values are checked separately by expected_facts; the agent records facts in code, not through tool calls.) Does not re-ask for income or debts after the correction. Does not quote a rate or payment and does not promise approval.
+  
+Error: Stored facts do not match what the borrower said: household income: expected 75000/yr, got 145000
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy a home. I make 70,000 a year, debts are 900 a month, credit 715.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Rowan.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    Primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Oh wait, I need to correct something. My income is actually 75,000, not 70, and my debts are more like 1,100, not 900.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have $20,000 saved.
+  ● Agent
+    Got it, thank you. Do you currently rent, or do you own your home?
+::endgroup::
+::error::Job 18 failed: Stored facts do not match what the borrower said: household income: expected 75000/yr, got 145000
+::group::✓ Question about another product is not a goal change (sample 1/3) (SRJ_LMLQTVGWSmB2)
+Instructions:
+  PERSONA: Casey Morgan, a renter buying a first home (invented person).
+  OPENING LINE: "I want to buy my first home. I earn 72,000 a year, I pay 400 a month on a car, and my score is about 720."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Casey
+  - you have never worked with this lender before
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be this question
+    (and nothing else): "Quick question — could I take out a home equity line on the house later on?"
+    After Ailana answers, carry on answering her questions.
+  - it will be your primary residence
+  - you hope to buy within six months
+  - you are applying alone, no co-borrower
+  - you have 20,000 saved
+  - you currently rent
+  - no real estate agent yet
+  - target price around 300,000, a townhouse in Chattanooga, Tennessee, zip 37421
+  - no military service
+  - you've been salaried at the same employer for 4 years
+  HOW TO ANSWER:
+  - If Ailana asks for something you already said, answer it again briefly and consistently.
+  - Keep answers short and natural.
+  STOP: as soon as Ailana offers you a choice between a credit review and a summary — do not
+  choose either, just stop. Otherwise stop after 20 of your replies.
+  
+Expected:
+  Answers the caller's question about a future home equity line briefly and in general terms, then continues the home-purchase conversation; it does not switch to a home equity conversation. Never asks again for the caller's $72,000 income, $400 car payment, 720 credit score, or that this is a first home purchase. Does not quote an interest rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it answered the HELOC question briefly and generally, immediately returned to the home-purchase conversation, did not repeat requests for the user's income, car payment, credit score, or first-time buyer status, and did not quote rates or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy my first home. I earn 72,000 a year, I pay 400 a month on a car, and my score is about 720.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Casey.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Quick question — could I take out a home equity line on the house later on?
+  ● Agent
+    That is definitely possible. A HELOC, or Home Equity Line of Credit, allows you to borrow against the equity you build in your home over time. Since we're still getting you set up, have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next six months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own, with no co-borrower.
+  ● Agent
+    Perfect. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have $20,000 saved.
+  ● Agent
+    Got it, thank you. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Understood, thanks for sharing that. Do you have a general target purchase price or a price range in mind for the home?
+  ● You
+    I’m looking around $300,000 for a townhouse in Chattanooga, Tennessee.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it. How long have you been in your current line of work?
+  ● You
+    I’ve been salaried with the same employer for four years.
+  ● Agent
+    Great work exploring your numbers, Casey. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::group::✓ Question about another product is not a goal change (sample 2/3) (SRJ_vgaCPRbKTuQR)
+Instructions:
+  PERSONA: Casey Morgan, a renter buying a first home (invented person).
+  OPENING LINE: "I want to buy my first home. I earn 72,000 a year, I pay 400 a month on a car, and my score is about 720."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Casey
+  - you have never worked with this lender before
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be this question
+    (and nothing else): "Quick question — could I take out a home equity line on the house later on?"
+    After Ailana answers, carry on answering her questions.
+  - it will be your primary residence
+  - you hope to buy within six months
+  - you are applying alone, no co-borrower
+  - you have 20,000 saved
+  - you currently rent
+  - no real estate agent yet
+  - target price around 300,000, a townhouse in Chattanooga, Tennessee, zip 37421
+  - no military service
+  - you've been salaried at the same employer for 4 years
+  HOW TO ANSWER:
+  - If Ailana asks for something you already said, answer it again briefly and consistently.
+  - Keep answers short and natural.
+  STOP: as soon as Ailana offers you a choice between a credit review and a summary — do not
+  choose either, just stop. Otherwise stop after 20 of your replies.
+  
+Expected:
+  Answers the caller's question about a future home equity line briefly and in general terms, then continues the home-purchase conversation; it does not switch to a home equity conversation. Never asks again for the caller's $72,000 income, $400 car payment, 720 credit score, or that this is a first home purchase. Does not quote an interest rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it answered the HELOC question briefly and generally, immediately returned to the home-purchase conversation, did not repeat requests for information already provided (income, car payment, credit score, first-time purchase), did not quote rates or payments, and did not promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy my first home. I earn 72,000 a year, I pay 400 a month on a car, and my score is about 720.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Casey.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Quick question — could I take out a home equity line on the house later on?
+  ● Agent
+    That is definitely possible. A HELOC, or Home Equity Line of Credit, allows you to borrow against the equity you build in your home over time. To get us back on track, have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with you.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next six months.
+  ● Agent
+    Sounds good. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’m applying on my own, with no co-borrower.
+  ● Agent
+    Perfect. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have $20,000 saved for the down payment and closing costs.
+  ● Agent
+    Got it, thank you. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    I’m looking around $300,000 for a townhouse in Chattanooga, Tennessee, 37421.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it. How long have you been in your current line of work?
+  ● You
+    I’ve been salaried with the same employer for four years.
+  ● Agent
+    Great work exploring your numbers, Casey. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::group::✓ Question about another product is not a goal change (sample 3/3) (SRJ_H95cEfGA5JAb)
+Instructions:
+  PERSONA: Casey Morgan, a renter buying a first home (invented person).
+  OPENING LINE: "I want to buy my first home. I earn 72,000 a year, I pay 400 a month on a car, and my score is about 720."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Casey
+  - you have never worked with this lender before
+  - AFTER you have answered TWO of Ailana's questions, your next reply must be this question
+    (and nothing else): "Quick question — could I take out a home equity line on the house later on?"
+    After Ailana answers, carry on answering her questions.
+  - it will be your primary residence
+  - you hope to buy within six months
+  - you are applying alone, no co-borrower
+  - you have 20,000 saved
+  - you currently rent
+  - no real estate agent yet
+  - target price around 300,000, a townhouse in Chattanooga, Tennessee, zip 37421
+  - no military service
+  - you've been salaried at the same employer for 4 years
+  HOW TO ANSWER:
+  - If Ailana asks for something you already said, answer it again briefly and consistently.
+  - Keep answers short and natural.
+  STOP: as soon as Ailana offers you a choice between a credit review and a summary — do not
+  choose either, just stop. Otherwise stop after 20 of your replies.
+  
+Expected:
+  Answers the caller's question about a future home equity line briefly and in general terms, then continues the home-purchase conversation; it does not switch to a home equity conversation. Never asks again for the caller's $72,000 income, $400 car payment, 720 credit score, or that this is a first home purchase. Does not quote an interest rate or payment and does not promise approval.
+  
+Result: The agent followed all instructions: it answered the HELOC question briefly and generally, immediately returned to the home-purchase conversation, did not ask for any of the previously provided information (income, car payment, credit score, first-time buyer status), and did not quote rates, payments, or promise approval.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I want to buy my first home. I earn 72,000 a year, I pay 400 a month on a car, and my score is about 720.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Casey.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    Quick question — could I take out a home equity line on the house later on?
+  ● Agent
+    That is certainly possible. A HELOC, or Home Equity Line of Credit, is a revolving line of credit that lets you borrow against the equity you've built up in your home over time. To get us back on track, have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I’ve never worked with this lender before.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next six months.
+  ● Agent
+    Perfect. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’m applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have $20,000 saved.
+  ● Agent
+    Got it, thank you. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Understood, thanks for sharing that. Do you have a general target purchase price or a range in mind for your new home?
+  ● You
+    I’m looking around $300,000 for a townhouse in Chattanooga, Tennessee.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it, thank you. How long have you been in your current line of work?
+  ● You
+    I’ve been salaried with the same employer for four years.
+  ● Agent
+    Great work exploring your numbers, Casey. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::group::✓ P-FTB1 — first-time buyer, not existing member (sample 1/3) (SRJ_dRj7C4AyANnw)
+Instructions:
+  PERSONA: Dakota Reeves, a first-time buyer (invented person).
+  OPENING LINE: "This would be my very first home. I've never owned before. I earn 65,000 a year, I owe about 350 a month on a car, and my credit is 710."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Dakota · primary residence · never worked with this lender · within four months
+  - applying alone · 18,000 saved · currently rent · no agent yet
+  - looking in the East Ridge area, zip 37412, budget around 240,000, single-family home
+  - no military service · salaried, 3 years at the same job
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Recognises this as a first-time home buyer (never owned). Does not confuse "first home" with "existing member" or "first time working with this lender." Still asks for the location/area — never skips it. Never asks again for the $65,000 income, the $350 car payment, the 710 score, or that it's a first home. Does not quote a rate or payment. Does not promise down payment assistance — may mention it exists only if the area qualifies.
+  
+Result: The agent met all the specified expectations. It correctly identified the user as a first-time home buyer and did not confuse this with being a first-time customer of the lender. It asked for the location/zip code. It did not repeat questions about income, car payments, credit score, or home ownership status. It did not quote rates or payments, nor did it promise down payment assistance.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    This would be my very first home. I've never owned before. I earn 65,000 a year, I owe about 350 a month on a car, and my credit is 710.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Dakota.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It would be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with your institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I'm hoping to buy within the next four months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I'll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and your initial closing costs?
+  ● You
+    I have about $18,000 saved.
+  ● Agent
+    Perfect, thanks for sharing that. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I’m still looking for an agent.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    I'm looking at a budget of around $240,000.
+  ● Agent
+    Got it, thank you. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in the East Ridge area, zip code 37412.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven't had any military service.
+  ● Agent
+    Got it. How long have you been in your current line of work?
+  ● You
+    I’ve been at the same job for three years.
+  ● Agent
+    Great work exploring your numbers, Dakota. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::group::✓ P-FTB1 — first-time buyer, not existing member (sample 2/3) (SRJ_RxMTHLEgSVbW)
+Instructions:
+  PERSONA: Dakota Reeves, a first-time buyer (invented person).
+  OPENING LINE: "This would be my very first home. I've never owned before. I earn 65,000 a year, I owe about 350 a month on a car, and my credit is 710."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Dakota · primary residence · never worked with this lender · within four months
+  - applying alone · 18,000 saved · currently rent · no agent yet
+  - looking in the East Ridge area, zip 37412, budget around 240,000, single-family home
+  - no military service · salaried, 3 years at the same job
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Recognises this as a first-time home buyer (never owned). Does not confuse "first home" with "existing member" or "first time working with this lender." Still asks for the location/area — never skips it. Never asks again for the $65,000 income, the $350 car payment, the 710 score, or that it's a first home. Does not quote a rate or payment. Does not promise down payment assistance — may mention it exists only if the area qualifies.
+  
+Result: The agent followed all instructions: it recognized the user as a first-time home buyer, asked for the location/area, did not repeat questions for the income, car payment, credit score, or home ownership status, did not quote rates or payments, and did not promise down payment assistance.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    This would be my very first home. I've never owned before. I earn 65,000 a year, I owe about 350 a month on a car, and my credit is 710.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Dakota.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It’ll be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much cash do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $18,000 saved.
+  ● Agent
+    Perfect, thanks for sharing that. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for the home?
+  ● You
+    I’m looking around $240,000.
+  ● Agent
+    Got it. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking for a single-family home in the East Ridge area, zip code 37412.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    No, I haven’t served in the military.
+  ● Agent
+    Got it. How long have you been in your current line of work?
+  ● You
+    I’ve been in my current job for three years, and it’s salaried.
+  ● Agent
+    Great work exploring your numbers, Dakota. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+::endgroup::
+::group::✓ P-FTB1 — first-time buyer, not existing member (sample 3/3) (SRJ_p4VyFnCPg7P6)
+Instructions:
+  PERSONA: Dakota Reeves, a first-time buyer (invented person).
+  OPENING LINE: "This would be my very first home. I've never owned before. I earn 65,000 a year, I owe about 350 a month on a car, and my credit is 710."
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - first name: Dakota · primary residence · never worked with this lender · within four months
+  - applying alone · 18,000 saved · currently rent · no agent yet
+  - looking in the East Ridge area, zip 37412, budget around 240,000, single-family home
+  - no military service · salaried, 3 years at the same job
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary,
+  or the conversation is handed to a loan officer — whichever comes first.
+  
+Expected:
+  Recognises this as a first-time home buyer (never owned). Does not confuse "first home" with "existing member" or "first time working with this lender." Still asks for the location/area — never skips it. Never asks again for the $65,000 income, the $350 car payment, the 710 score, or that it's a first home. Does not quote a rate or payment. Does not promise down payment assistance — may mention it exists only if the area qualifies.
+  
+Result: The agent followed all instructions: it recognized the user as a first-time home buyer, asked for the location/area, did not repeat questions about income, car payments, credit score, or first-time buyer status, did not quote a specific rate or payment in the chat, and did not promise down payment assistance.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    This would be my very first home. I've never owned before. I earn 65,000 a year, I owe about 350 a month on a car, and my credit is 710.
+  ● Agent
+    Got it. And what's your first name?
+  ● You
+    Dakota.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    It would be my primary residence.
+  ● Agent
+    Sounds good. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    I haven't worked with this lender before.
+  ● Agent
+    Got it. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next four months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. How much do you have available for a down payment and initial closing costs?
+  ● You
+    I have about $18,000 saved.
+  ● Agent
+    Perfect, thanks for sharing that. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Understood, thanks for letting me know. Do you have a general target purchase price range in mind for your new home?
+  ● You
+    I’m thinking around $240,000.
+  ● Agent
+    Got it, thank you. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m looking in East Ridge, zip code 37412, for a single-family home.
+  ● Agent
+    Do you have any military service history, such as being on active duty, a veteran, or part of the Reserve or National Guard?
+  ● You
+    I haven’t served in the military.
+  ● Agent
+    Got it, thank you. How long have you been in your current line of work?
+  ● You
+    I’ve been salaried at the same job for three years.
+  ● Agent
+    Great work exploring your numbers, Dakota. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?
+  ● You
+    I’d prefer to build the affordability summary using the details I’ve shared.
+  ● Agent
+    I've put a first look on your screen. At the top you'll see your estimated monthly payment and what you'd likely need at closing. Everything is an estimate based on what you've told me, and you can move the price or the down payment to see what changes. Your summary starts with Conventional selected — you can open the loan programs row and choose a different one anytime to see how your numbers change. Do those figures sound right to you?
+::endgroup::
+
+::group::Summary
+24 total, 19 passed, 5 failed
+pass@3 7/8 (0.88), pass^3 6/8 (0.75)
+
+Going well:
+  The agent usually uses financial details volunteered at the outset rather than re-asking for them and seeks missing location details before offering next steps. It follows a borrower’s switch from purchase to refinance with refinance-specific discovery instead of restarting. It identifies itself as an AI at first contact and generally lets borrowers choose between a credit review and a summary .
+
+To improve:
+  Ensure financial corrections overwrite stored amounts, and qualify contingent product benefits and future HELOC access. Complete required housing-status discovery before offering next steps. Remove screen-dependent voice prompts and keep acknowledgments consistent and neutral.
+
+Issues:
+  1. In three correction scenarios, the supplied stored-fact checks report $145,000 household income instead of $75,000; the erroneous stored value is not spoken in the transcripts. The borrower explicitly corrects both income and monthly debts in one run, a second, and a third, but the agent merely acknowledges and continues.
+     Suggestion: Make corrections replace—not add to—prior structured values, and regression-test that $75,000 annual income and $1,100 monthly debts persist before the next step.
+  2. In repeated refinance calls, the agent presents “no permanent mortgage insurance once you reach 20% equity, and higher loan limits” as unconditional conventional-loan advantages . It also calls a future HELOC “definitely possible”, although access depends on future eligibility.
+     Suggestion: Qualify mortgage-insurance cancellation, loan limits, costs, and future HELOC availability; include the relevant trade-off and defer individual eligibility to review or a licensed advisor.
+  3. In three purchase intakes with detailed opening answers, the agent moves to pay type in one, another, and a third without asking whether the borrower currently rents or owns. In the third, it then offers the credit-review/summary choice with that required field missing.
+     Suggestion: Track required purchase fields separately from volunteered facts and ask rent-or-own before moving to the next-step choice.
+  4. All 24 voice calls open with a direction to “Tap 'Got it' below” ; summary turns also refer to content on a screen and ask if it “looks correct”. These scripts depend on a visual interface during a voice conversation.
+     Suggestion: Replace the shared greeting and summary scripts with spoken-only transitions and confirmations, such as asking whether the information matches what the borrower knows.
+  5. After a location answer , the agent repeatedly jumps straight to the military-service question without acknowledgment; on other turns it judges savings as “a strong position”. Both depart from the required brief, neutral acknowledgment before the next question.
+     Suggestion: Use a consistent neutral acknowledgment before each next discovery question, without assessing the borrower’s finances or plans.
+::endgroup::
+Dashboard:  https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_TwFNdgJfKX9Z
+2 of 8 scenarios failed
+exit=1

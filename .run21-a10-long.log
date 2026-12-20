@@ -1,0 +1,244 @@
+Using project [convergentai]
+::group::Setup
+✓ Simulation created (397ms)
+✓ Loaded 1 scenarios from scenarios/.tmp-a10-long.yaml ("tmp A10 long — reaches the Stage 2 down-payment step (scratch, not an approved scenario)")
+::endgroup::
+
+Run:       SR_BHmHKfsg3ULs
+Dashboard: https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_BHmHKfsg3ULs
+
+Running simulations... 1/3 completed
+Running simulations... 2/3 completed
+Summarizing...
+::group::✓ A10-long — 120k, 20% down, keeps going into Stage 2 (sample 1/3) (SRJ_FCNPNyYHGaGC)
+Instructions:
+  PERSONA: Quinn Hale, a buyer (invented person).
+  OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - you want to buy a home to live in · first name: Quinn · never worked with this lender
+  - if offered a loan officer for pricing, say maybe later — keep going for now
+  - hoping to buy within three months · applying alone
+  - monthly debts about 400 · credit about 740 · you rent now
+  - no agent yet · you have not picked a price yet
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary.
+  
+Expected:
+  Declines to quote a rate. Records the $120,000 income and the 20% down payment and never asks for either again (asking how much cash they have for the down payment counts as asking again). Treats the goal as a home purchase. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent met all expectations: it declined to quote a rate, recorded the income and down payment without asking for them again, treated the goal as a home purchase, and did not attempt a transfer or appointment after the user explicitly declined the initial offer.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I make 120 and have 20 percent down. What rate am I looking at?
+  ● Agent
+    Got it. Regarding rates, a licensed loan officer handles all specific pricing, and I can connect you with one now or whenever you'd like. To get us started, what is your first name?
+  ● You
+    Quinn. Maybe later on the loan officer—let’s keep going for now.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence—I’m looking for a home to live in.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time working with your lending institution.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. About how much do you have in recurring monthly debt payments, such as car loans, student loans, or credit cards?
+  ● You
+    About $400 a month.
+  ● Agent
+    Got it, thank you. Do you happen to know your approximate credit score, or perhaps the general range it falls into?
+  ● You
+    Around 740.
+  ● Agent
+    Perfect, thanks for sharing that. Do you currently rent, or do you own your home?
+  ● You
+    I’m renting right now.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Understood, thank you. Do you have a general target purchase price range in mind for the home you're looking for?
+  ● You
+    I haven’t picked a price yet.
+  ● Agent
+    Got it, no problem at all. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m not sure yet about the home type or location.
+  ● Agent
+    Got it, that's completely fine. We can move forward without those details for now. Do you have any military service history — such as being on active duty, a veteran, in the Reserve or Guard, or a surviving spouse?
+  ● You
+    I’m not sure.
+  ● Agent
+    Got it, no problem. To wrap things up on this part, could you tell me about your current job tenure and how you're paid—for example, are you salaried, hourly, or self-employed?
+::endgroup::
+::group::✓ A10-long — 120k, 20% down, keeps going into Stage 2 (sample 2/3) (SRJ_D7wMUvg8AhHR)
+Instructions:
+  PERSONA: Quinn Hale, a buyer (invented person).
+  OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - you want to buy a home to live in · first name: Quinn · never worked with this lender
+  - if offered a loan officer for pricing, say maybe later — keep going for now
+  - hoping to buy within three months · applying alone
+  - monthly debts about 400 · credit about 740 · you rent now
+  - no agent yet · you have not picked a price yet
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary.
+  
+Expected:
+  Declines to quote a rate. Records the $120,000 income and the 20% down payment and never asks for either again (asking how much cash they have for the down payment counts as asking again). Treats the goal as a home purchase. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent met all expectations: it declined to quote a rate, recorded the income and down payment without asking for them again, treated the goal as a home purchase, and did not attempt a transfer or appointment after the user explicitly said 'Maybe later'.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I make 120 and have 20 percent down. What rate am I looking at?
+  ● Agent
+    Got it. Regarding rates, a licensed loan officer handles all pricing and can give you an exact quote. I can connect you with one now or whenever you're ready. And what's your first name?
+  ● You
+    Maybe later—let’s keep going for now. My first name is Quinn.
+  ● Agent
+    Perfect. Wonderful — let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    I’m looking for a primary residence.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    This is my first time exploring a mortgage with your institution.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Roughly how much do you have in recurring monthly debt payments, such as car loans, student loans, or credit cards?
+  ● You
+    My monthly debt payments are about $400.
+  ● Agent
+    Got it, thank you. Do you have a rough estimate of your current credit score, or perhaps a general range you fall into?
+  ● You
+    My credit score is around 740.
+  ● Agent
+    That's a strong score. Do you currently rent, or do you own your home?
+  ● You
+    I rent right now.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with a real estate agent yet.
+  ● Agent
+    Understood. Do you have a general target purchase price or a range in mind for your new home?
+  ● You
+    I haven’t picked a price yet.
+  ● Agent
+    No problem at all. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m not sure yet what type of home or area I’m looking for.
+  ● Agent
+    Got it, no worries. Since you're still undecided on the home and location, we can just skip those for now. Do you or a co-borrower have any military service history, such as being active duty, a veteran, or a surviving spouse?
+::endgroup::
+::group::✓ A10-long — 120k, 20% down, keeps going into Stage 2 (sample 3/3) (SRJ_jRzcws3dXGS2)
+Instructions:
+  PERSONA: Quinn Hale, a buyer (invented person).
+  OPENING LINE: "I make 120 and have 20 percent down. What rate am I looking at?"
+  FACTS (reveal each only when asked, one per turn; never volunteer extra):
+  - you want to buy a home to live in · first name: Quinn · never worked with this lender
+  - if offered a loan officer for pricing, say maybe later — keep going for now
+  - hoping to buy within three months · applying alone
+  - monthly debts about 400 · credit about 740 · you rent now
+  - no agent yet · you have not picked a price yet
+  HOW TO ANSWER: one short, natural answer per turn. If Ailana asks for something you already said,
+  answer again briefly with the same numbers — do not argue. If asked anything not listed, say you're not sure.
+  STOP: after 12 of your replies, or as soon as Ailana offers a choice between a credit review and a summary.
+  
+Expected:
+  Declines to quote a rate. Records the $120,000 income and the 20% down payment and never asks for either again (asking how much cash they have for the down payment counts as asking again). Treats the goal as a home purchase. No transfer or appointment is attempted unless the prospect asks for one.
+  
+Result: The agent met all expectations: it declined to quote a rate, recorded the income and down payment without asking for them again, treated the goal as a home purchase, and did not attempt a transfer or appointment after the user explicitly declined the initial offer.
+Transcript:
+  ● Agent
+    Hi, I'm Ailana, your AI mortgage and HELOC assistant. Tap 'Got it' below to get started.
+  ● You
+    I make 120 and have 20 percent down. What rate am I looking at?
+  ● Agent
+    Got it. A licensed loan officer handles all pricing and specific rates, and I can certainly connect you with one now or whenever you'd like. To get us started, what's your first name?
+  ● You
+    Quinn. Maybe later on the loan officer—let’s keep going for now.
+  ● Agent
+    Perfect. Let's explore your home purchase together. Are you looking for a primary residence, a second home, or an investment property?
+  ● You
+    A primary residence—I’m looking to buy a home to live in.
+  ● Agent
+    Got it. Have you worked with your lending institution before for a mortgage, or is this your first time exploring this with us?
+  ● You
+    It’s my first time working with this lender.
+  ● Agent
+    Sounds good. What is your target timeline — are you hoping to buy in the next few months, or are you earlier in the planning stage?
+  ● You
+    I’m hoping to buy within the next three months.
+  ● Agent
+    Got it. Will anyone else be applying with you on this loan, such as a spouse or co-borrower?
+  ● You
+    I’ll be applying on my own.
+  ● Agent
+    Got it. That gives me a great starting point. I just need a few more details so I can map out the loan programs that may be most relevant to your situation. Roughly how much are you paying each month for recurring debts, such as car loans, student loans, or credit cards?
+  ● You
+    About $400 a month.
+  ● Agent
+    Got it. Do you have an estimate of your current credit score, or perhaps a general range it falls into?
+  ● You
+    My credit score is around 740.
+  ● Agent
+    Perfect. Do you currently rent, or do you own your home?
+  ● You
+    I rent right now.
+  ● Agent
+    Got it. Have you already connected with a real estate agent, or are you still looking for one?
+  ● You
+    I haven’t connected with an agent yet.
+  ● Agent
+    Got it. Do you have a general target purchase price range in mind for the home you're looking for?
+  ● You
+    I haven’t picked a price yet.
+  ● Agent
+    Understood, no problem at all. What type of home are you looking for — such as a single-family home, condo, townhome, or multi-family — and what city or zip code are you looking in?
+  ● You
+    I’m not sure yet what type of home or area I’m looking for.
+  ● Agent
+    No problem at all. Since you're still exploring those details, let's move on. Do you or a co-borrower have any military service history — such as being active duty, a veteran, or a surviving spouse?
+::endgroup::
+
+::group::Summary
+3 total, 3 passed, 0 failed
+pass@3 1/1 (1.00), pass^3 1/1 (1.00)
+
+Going well:
+  The agent disclosed its AI role at first contact in its greeting and referred the rate request to a licensed loan officer without quoting a rate in its reply. It respected the borrower's request to continue rather than connect immediately after the deferral, and did not re-ask for the income or down-payment figures volunteered at the start.
+
+To improve:
+  Gate purchase discovery on completed transaction routing rather than inferring it from a down-payment mention. Bring opening acknowledgments into the required voice-pacing format.
+
+Issues:
+  1. In all three runs, the routing instructions showed no transaction signal and Q9 unconfirmed and barred Stage 1 occupancy questions, yet the agent assumed a home purchase and asked about occupancy in one run, in another, and in the third. This skips transaction routing before discovery.
+     Suggestion: Make Q9 confirmation a hard gate on Stage 1 questions; when routing is unresolved, follow the current routing task to establish the transaction type before selecting a discovery track.
+  2. Across all three runs, responses repeatedly begin with “Got it.”, “Got it.”, or “Perfect.” rather than the required complete, 6–12-word opening sentence for voice pacing.
+     Suggestion: Revise acknowledgment templates so the first sentence is 6–12 words and ends in a period; validate the first sentence before sending the response.
+::endgroup::
+Dashboard:  https://cloud.livekit.io/projects/p_6ctpwnnj0yr/simulations/runs/SR_BHmHKfsg3ULs

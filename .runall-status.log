@@ -1,0 +1,5 @@
+starting
+build ok
+worker winpid=7712
+run19-section0-C.log: exit=0 | 3 total, 3 passed, 0 failed
+ALL DONE

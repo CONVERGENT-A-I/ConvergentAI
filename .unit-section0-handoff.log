@@ -1,0 +1,6 @@
+🧪 Section 0 — loan officer transfer and callback
+
+  ✅ 1. T1: request → ask once to confirm
+  ✅ 2. T1: confirm question, no qualifying questions
+  ✅ 3. code blocks a transfer before the borrower confirmed
+  ❌ 4. FAILED: T1: next turn → model told to call the transfer tool if they said yes ""
