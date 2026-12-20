@@ -48,6 +48,7 @@ import {
   type Track,
 } from "../section0/router.js";
 import {
+  downPaymentFromPercent,
   syncLedgerToProfile,
   type SyncedMap,
 } from "../section0/ledger-sync.js";
@@ -6165,6 +6166,10 @@ export class SessionContextManager {
     } else if (field === "target_price") {
       this.profile.target_price = declined || !numVal ? 350000 : numVal;
       this.profile.target_price_confirmed = true;
+      const pct = this.ledger.value<{ amount?: number; percent?: number }>("purchase.down_payment")?.percent;
+      if (!declined && numVal && pct !== undefined && this.profile.down_payment == null) {
+        this.profile.down_payment = downPaymentFromPercent(numVal, pct);
+      }
     } else if (field === "property_value") {
       this.profile.property_value =
         declined || !numVal ? (this.profile.target_price ?? 450000) : numVal;

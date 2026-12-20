@@ -196,6 +196,34 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   assert(/hoping to buy/.test(pur), 'purchase timeline question still says "buy"');
 }
 
+// ── 5d. A10: a down payment stated as a percent answers the question before any price is known ──
+{
+  const L = new FactLedger({ log: () => {} });
+  const profile: any = {};
+  const synced = {};
+  ingestExtraction(ex({ facts: [{ key: 'purchase.down_payment', value: { percent: 20 }, raw: '20 percent down' }] }), L, 1, '0');
+  quietly(() => syncLedgerToProfile(L, profile, synced));
+  assert(profile.down_payment_confirmed === true && profile.down_payment == null, 'A10: "20 percent down" with no price answers the down-payment question');
+  ingestExtraction(ex({ facts: [{ key: 'purchase.price', value: 400, raw: '400' }] }), L, 2, '2');
+  quietly(() => syncLedgerToProfile(L, profile, synced));
+  assert(profile.down_payment === 80000, 'A10: once the price is known, 20% of $400,000 = $80,000', profile.down_payment);
+
+  const cm = newManager();
+  await turn(cm, ex({ goal: 'purchase', facts: [
+    { key: 'income.borrower', value: 120, raw: 'I make 120' },
+    { key: 'purchase.down_payment', value: { percent: 20 }, raw: '20 percent down' },
+  ] }));
+  assert(cm.getProfile().down_payment_confirmed === true, 'A10 (manager): down payment settled from the opening');
+  quietly(() => (cm as any).commitStage2Value('target_price', '$300,000', false));
+  assert(cm.getProfile().down_payment === 60000, 'A10: a price given at the Stage 2 price question fills in 20% = $60,000', cm.getProfile().down_payment);
+
+  const L2 = new FactLedger({ log: () => {} });
+  const p2: any = {};
+  ingestExtraction(ex({ facts: [{ key: 'purchase.down_payment', value: { amount: 30000 }, raw: '30,000 down' }] }), L2, 1, '0');
+  quietly(() => syncLedgerToProfile(L2, p2, {}));
+  assert(p2.down_payment === 30000 && p2.down_payment_confirmed === true, 'a dollar down payment is unchanged ($30,000)');
+}
+
 // ── 6. Declined → never asked again ──
 {
   const cm = newManager();
@@ -296,9 +324,10 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   assert(/How long have each of you been in your current line of work\?/.test(cm.getDynamicContext()), 'job tenure question asks ONLY how long (pay type already known)');
   assert(!/salaried, hourly, or self-employed/.test(cm.getDynamicContext()), 'does not re-ask how they are paid');
 
-  cm.getProfile().job_tenure_type = '6 years sales; 9 years nurse'; cm.getProfile().job_tenure_type_confirmed = true;
-  quietly(() => cm.advanceWorkflow());
-  assert(cm.getPendingField() === 'stage2_closing_offer', 'then the closing offer', cm.getPendingField());
+  // The tenure answer arrives as an extracted fact, as in the live runs (pay type comes from the stated salary).
+  await turn(cm, ex({ facts: [{ key: 'employment.tenure_years', value: 6, raw: 'six years' }] }));
+  assert(cm.getProfile().job_tenure_type_confirmed === true, '#30: tenure answer + stated salary/commission settle the job question', cm.getProfile().job_tenure_type);
+  assert(cm.getPendingField() === 'stage2_closing_offer', 'then the closing offer (no "how are you paid?")', cm.getPendingField());
 }
 
 // ── 11. Follow-up is never asked twice ("not sure" → move on) ──

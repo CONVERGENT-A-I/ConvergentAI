@@ -24,6 +24,20 @@ type Writer = (ledger: FactLedger, profile: BorrowerProfile) => Record<string, u
 
 const yesNo = (b: unknown) => (b === true ? 'yes' : b === false ? 'no' : null);
 
+export const downPaymentFromPercent = (price: number, percent: number) => Math.round((price * percent) / 100);
+
+const PAY_TYPE_BY_INCOME: Record<string, string> = {
+  salary: 'w2_salary', hourly: 'w2_hourly', commission: 'commission', self_employed_net: 'self_employed', gig_1099: 'gig_1099',
+};
+/** How the borrower is paid, from the job income they stated (borrower first, then co-borrower). */
+function payTypeFromIncome(l: FactLedger): string | undefined {
+  for (const key of ['income.borrower', 'income.co_borrower'] as const) {
+    const hit = (l.value<IncomeComponent[]>(key) ?? []).find((c) => PAY_TYPE_BY_INCOME[c.type]);
+    if (hit) return PAY_TYPE_BY_INCOME[hit.type];
+  }
+  return undefined;
+}
+
 /** Each writer returns the profile fields to set (including *_confirmed), or null if nothing usable. */
 const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
   {
@@ -82,9 +96,9 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
     },
   },
   {
-    keys: ['employment.type', 'employment.tenure_years', 'employment.occupation'],
+    keys: ['employment.type', 'employment.tenure_years', 'employment.occupation', 'income.borrower', 'income.co_borrower'],
     write: (l) => {
-      const type = l.value<string>('employment.type');
+      const type = l.value<string>('employment.type') ?? payTypeFromIncome(l);
       const years = l.value<number>('employment.tenure_years');
       if (!type || years === undefined) return null; // need both for the job tenure/type question
       const out: Record<string, unknown> = {
@@ -117,12 +131,19 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
     },
   },
   {
-    keys: ['purchase.down_payment', 'funds.total', 'purchase.zero_down_goal'],
-    write: (l) => {
-      const dp = l.value<{ amount?: number }>('purchase.down_payment');
+    keys: ['purchase.down_payment', 'funds.total', 'purchase.zero_down_goal', 'purchase.price'],
+    write: (l, profile) => {
+      const dp = l.value<{ amount?: number; percent?: number }>('purchase.down_payment');
       const funds = l.value<number>('funds.total');
       const v = dp?.amount ?? funds;
       if (v !== undefined) return { down_payment: v, down_payment_confirmed: true };
+      // "20 percent down" answers the question even before a price is known; the dollars follow the price.
+      if (dp?.percent !== undefined) {
+        const price = l.value<number>('purchase.price') ?? profile.target_price;
+        return price
+          ? { down_payment: downPaymentFromPercent(price, dp.percent), down_payment_confirmed: true }
+          : { down_payment_confirmed: true };
+      }
       // "Nothing down" answers the down-payment question — never ask it against a stated zero-down goal.
       return l.value('purchase.zero_down_goal') === true ? { down_payment: 0, down_payment_confirmed: true } : null;
     },
