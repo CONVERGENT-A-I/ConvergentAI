@@ -271,7 +271,7 @@ function sendPanelResources(ctx: JobContext, visitorType: VisitorType): void {
 // ── Main entry point ──────────────────────────────────────────────────────────
 
 export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
-  console.log(`[website-ailana]: ═══ Starting Website Ailana session — room: ${ctx.room.name} ═══`);
+  console.log(`[website-ailana]: ═══ Starting Website Ailana session — room: ${ctx.job.room?.name ?? ctx.room.name} ═══`);
 
   // ── STT / TTS ──────────────────────────────────────────────────────────────
   const sessionStt = new inference.STT({
