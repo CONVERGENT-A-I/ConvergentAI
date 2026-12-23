@@ -8,7 +8,7 @@ if (process.platform === 'win32') {
 import express, { type Request, type Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { AccessToken } from 'livekit-server-sdk';
+import { AccessToken, RoomAgentDispatch, RoomConfiguration } from 'livekit-server-sdk';
 import loanOfficerRoutes from './routes/loan-officer.js';
 import schedulingRoutes from './routes/scheduling.js';
 import { isEslConfigured } from './services/freeswitch-esl.js';
@@ -105,6 +105,13 @@ app.post('/api/get-token', async (req: Request, res: Response) => {
       room: roomName,
       canPublish: true,
       canSubscribe: true,
+    });
+
+    // Ask for this environment's own agent by name. The worker registers under the same name
+    // (agent.ts), so dev, staging, prod and local workers sharing one LiveKit project never
+    // join each other's rooms. Takes effect when the room is created (every session is a new room).
+    at.roomConfig = new RoomConfiguration({
+      agents: [new RoomAgentDispatch({ agentName: process.env.LIVEKIT_AGENT_NAME ?? 'ailana' })],
     });
 
     const token = await at.toJwt();
