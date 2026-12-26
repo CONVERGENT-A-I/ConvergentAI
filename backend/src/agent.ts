@@ -45,17 +45,45 @@ import { sendPrequalLetterEmail } from './utils/email-sender.js';
 import { applicationService } from './services/application-service.js';
 import { isDatabaseEnabled } from './services/database.js';
 import { callCrsSoftPull } from './services/crs-service.js';
-import { classifyAuthorization, classifyLoanOfficerTransferIntent, extractMultipleFields } from './context/llm-extractor.js';
+import { classifyAuthorization, classifyLoanOfficerTransferIntent, classifyPostCallRequest, extractMultipleFields } from './context/llm-extractor.js';
 import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
 import { logAffordabilityEvent } from './utils/affordability-audit.js';
 import { z } from 'zod';
-import { findConversationalSlots, bookConversationalAppointment } from './services/conversational-scheduling.js';
+import { findConversationalSlots, bookConversationalAppointment, resolveConversationalSchedulingRoute } from './services/conversational-scheduling.js';
+import { isGoogleCalendarConfigured } from './services/google-calendar.js';
 import { isLoanOfficerTransferIntent, isContextualLoanOfficerTransferConfirmation, normalizeSpokenZip } from './lib/mlo-transfer-intent.js';
 import { safeErrorMessage } from './utils/security.js';
 import type { SimulationContext } from '@livekit/agents';
 import { activateSimulation, getSimRecords, getSimUserdata, recordSimTransfer, recordSimBooking, updateSimBooking, simMloAvailable } from './section0/sim-mocks.js';
-import { buildHandoffTools } from './section0/handoff-tools.js';
+import { buildHandoffTools, ianaFromSpokenTimeZone, type BookOutcome, type CallbackRequest } from './section0/handoff-tools.js';
+import {
+  Stage6SegmentTracker,
+  WaitSegmentPlayer,
+  buildRecapPhrase,
+  buildWaitSequence,
+  cityFromLocation,
+  phoneLast4,
+  recapProductFor,
+  s1Text,
+  stateCodeFromLocation,
+  stateNameFor,
+  S6_TEXT,
+  S6_FOLLOW_UP,
+} from './stage6/wait-segments.js';
 import { checkExpectedFacts, type ExpectedFacts } from './section0/sim-checks.js';
+import {
+  POST_CALL_CALLBACK_UNAVAILABLE,
+  POST_CALL_OFFER,
+  POST_CALL_OPEN,
+  POST_CALL_RESUME_OPENING,
+  POST_CALL_RETURN,
+  isPostCallField,
+  postCallWelcomeStep,
+  resumeAfterCallLine,
+  shouldClassifyPostCallTurn,
+  type PostCallRequest,
+} from './stage6/post-call.js';
+import { timeZoneForState } from './utils/state-timezones.js';
 
 // Set only when this job runs under `lk agent simulate` — lets onSimulationEnd
 // inspect the final session state (Section 0 plan §7.3).
@@ -157,6 +185,15 @@ function createVerbatimStream(text: string): ReadableStream<string> {
   return stream;
 }
 
+/** Ailana's most recent message in this chat context, or null. */
+function lastAssistantText(chatCtx: any): string | null {
+  const msg = [...(chatCtx?.items || [])]
+    .reverse()
+    .find((item: any) => item.role === 'assistant' || item.type === 'assistant');
+  if (typeof msg?.content === 'string') return msg.content;
+  return Array.isArray(msg?.content) ? msg.content.join(' ') : null;
+}
+
 const CONTACT_STAGE3A_FIELDS = new Set([
   'contact_full_name',
   'contact_name',
@@ -237,6 +274,12 @@ class AilanaVoiceAgent extends voice.Agent {
    * which call session.run({ userInput }) directly — are processed in llmNode.
    */
   public turnPrepared = false;
+  /** Stage 6: a scripted transfer wait is running — the model must not speak over it. */
+  public isStage6TransferActive: () => boolean = () => false;
+  /** Stage 6: the transfer that is about to start will speak its own announcement (6-S1). */
+  public stage6WillAnnounce: () => boolean = () => false;
+  /** Stage 6 post-call: open the calendar flow for a requested callback. Returns what to say when it cannot open, else null. */
+  public startPostCallCallback: (() => Promise<string | null>) | null = null;
 
   constructor(
     options: voice.AgentOptions<any>,
@@ -249,6 +292,30 @@ class AilanaVoiceAgent extends voice.Agent {
     private getConversationalSchedulingInstructions: () => string = () => '',
   ) {
     super(options);
+  }
+
+  /** Put the conversational scheduling instructions at the head of this generation's context (no stage prompt). */
+  private useSchedulingInstructions(chatCtx: any): void {
+    const schedulingInstructions = this.getConversationalSchedulingInstructions();
+    const systemItem = (chatCtx.items.find(
+      (item: any) => item.type === 'message' && item.id === 'lk.agent_task.instructions'
+    ) || chatCtx.items.find(
+      (item: any) => item.type === 'message' && item.role === 'system'
+    )) as llm.ChatMessage | undefined;
+    if (systemItem) {
+      systemItem.content = [schedulingInstructions];
+      (systemItem as any).id = 'lk.agent_task.instructions';
+    } else {
+      chatCtx.items.unshift(new llm.ChatMessage({
+        id: 'lk.agent_task.instructions',
+        role: 'system',
+        content: schedulingInstructions,
+      }));
+    }
+    const dynamicMsgIndex = chatCtx.items.findIndex(
+      (item: any) => item.type === 'message' && item.id === 'lk.agent_dynamic_state'
+    );
+    if (dynamicMsgIndex !== -1) chatCtx.items.splice(dynamicMsgIndex, 1);
   }
 
   override async sttNode(audio: any, modelSettings: any) {
@@ -309,6 +376,12 @@ class AilanaVoiceAgent extends voice.Agent {
     if (this.suppressNextReply) {
       this.suppressNextReply = false;
       console.log('[agent-hook]: Suppressing mortgage LLM reply because a global voice action owns this turn.');
+      return createVerbatimStream('') as any;
+    }
+
+    // Stage 6: the transfer wait is scripted by code (e.g. the follow-up to transfer_to_loan_officer).
+    if (this.isStage6TransferActive()) {
+      console.log('[stage6]: model reply suppressed — the scripted transfer wait owns the audio.');
       return createVerbatimStream('') as any;
     }
 
@@ -390,9 +463,42 @@ class AilanaVoiceAgent extends voice.Agent {
     }
     this.turnPrepared = false;
 
+    // ── Stage 6: after a completed loan officer call — open questions ──
+    // Runs before every scripted fast path (Section 0 handoff, affordability submit/upgrade) so
+    // nothing earlier in the flow can take over this turn. Ailana made her one callback offer in
+    // the welcome-back. Code decides: a callback or live transfer happens only when the borrower
+    // asks for it (or says yes to that one offer); everything else is answered, nothing offered.
+    const postCallField = this.contextManager.getPendingField();
+    const postCall = ailanaConfig.stage6Enabled && isPostCallField(postCallField);
+    let postCallTransfer = false;
+    if (postCall) {
+      const lastAgentText = lastAssistantText(chatCtx);
+      let request: PostCallRequest = 'none';
+      if (shouldClassifyPostCallTurn(postCallField, lastUserText, lastAgentText)) {
+        request = await classifyPostCallRequest(lastUserText, lastAgentText, postCallField === POST_CALL_OFFER);
+      }
+      console.log(`[stage6]: post-call turn field=${postCallField} request=${request}`);
+      if (postCallField !== POST_CALL_OPEN) {
+        this.contextManager.setCurrentPendingField(POST_CALL_OPEN); // the one offer is spent
+        this.sendStageUpdate?.(this.contextManager.getActiveStage()).catch(err => console.warn(err));
+      }
+      if (request === 'callback' && this.startPostCallCallback) {
+        const unavailable = await this.startPostCallCallback();
+        if (unavailable) return createVerbatimStream(unavailable) as any;
+        // The calendar flow is open: the model takes it from the borrower's own words — straight to
+        // findMeetingTimes when they already gave a day and time, otherwise it asks for them.
+        this.useSchedulingInstructions(chatCtx);
+        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
+      }
+      if (request !== 'transfer') {
+        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
+      }
+      postCallTransfer = true; // → the normal transfer path below
+    }
+
     // Section 0 (S0-27/28): while a transfer or call back is being arranged, skip every scripted
     // fast path so the model can call the handoff tools (code decided the handoff state).
-    if (ailanaConfig.section0Enabled && (this.contextManager.isHandoffActive() || this.contextManager.hasPendingComplianceNotes() || this.contextManager.hasQuickCheckDue())) {
+    if (ailanaConfig.section0Enabled && !postCall && (this.contextManager.isHandoffActive() || this.contextManager.hasPendingComplianceNotes() || this.contextManager.hasQuickCheckDue())) {
       console.log(`[section0] ${this.contextManager.isHandoffActive() ? `handoff in progress (${this.contextManager.getHandoffMode()})` : 'compliance note pending'} — reply by the model`);
       return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
     }
@@ -402,7 +508,7 @@ class AilanaVoiceAgent extends voice.Agent {
     // We check this BEFORE the question/correction block so that phrases like "Can you submit this?"
     // trigger the submission rather than being delegated to the LLM for explanation.
     const ausAlreadyDone = !!(this.contextManager.getProfile() as any).aus_status;
-    const inAffordabilityStage = this.contextManager.getActiveStage() === '2.5' || this.contextManager.getPendingField() === 'affordability_panel_active' || !!this.contextManager.getProfile().affordability_panel_rendered;
+    const inAffordabilityStage = !postCall && (this.contextManager.getActiveStage() === '2.5' || this.contextManager.getPendingField() === 'affordability_panel_active' || !!this.contextManager.getProfile().affordability_panel_rendered);
     const isConditionalOrQuestion = /\b(what if|after (?:i|we) submit|if (?:i|we) submit|before (?:i|we) submit|will that affect|what will be the process|how does it work|can you explain|why does|tell me about)\b/i.test(lastUserText);
     const isUpgradeIntent = /\b(upgrade|verified\s*(?:mode|numbers|score|credit)|soft\s*(?:credit\s*)?(?:pull|review)|check\s*my\s*credit|run\s*(?:my\s*)?credit)\b/i.test(lastUserText);
     const verbalSubmitPattern = /\b(?:submit\s*(?:for\s*me|it|review|my\s*review|this|now)?|can\s+you\s+submit|please\s+submit|go\s+ahead\s+(?:and\s+)?submit|run\s+the\s+review|proceed\s+with\s+review|send\s+my\s+scenario|do\s+it\s+for\s+me|send\s+it|yes\s+submit|let'?s\s+submit|go\s+ahead|let'?s\s+go|proceed|ready\s+to\s+submit|i'?m\s+ready|yes\s+please|sounds\s+good|looks\s+good(?:.*?)\bsubmit\b)\b/i;
@@ -479,7 +585,9 @@ class AilanaVoiceAgent extends voice.Agent {
 
     let loIntent: 'yes' | 'no' | 'uncertain' = 'uncertain';
 
-    if (loEligibleStage) {
+    if (postCallTransfer) {
+      loIntent = 'yes'; // Stage 6 post-call: the borrower asked to be connected again
+    } else if (loEligibleStage) {
       if (isHypotheticalOrExploratoryQuestion) {
         loIntent = 'no';
         console.log(`[agent-hook]: LO transfer classifier SKIPPED (hypothetical/exploratory question detected) — 0ms.`);
@@ -530,17 +638,21 @@ class AilanaVoiceAgent extends voice.Agent {
       (profile as any).escalation_preference_confirmed = true;
       (profile as any).affordability_panel_closed = true;
       profile.affordability_panel_rendered = false;
+      this.contextManager.rememberFlowPosition(); // Stage 6: resume here after the call
       this.contextManager.setActiveStage('5');
-      this.contextManager.setCurrentPendingField(null);
+      // Stage 6: a second transfer after a completed call stays in open questions if it does not connect.
+      this.contextManager.setCurrentPendingField(postCall ? POST_CALL_OPEN : null);
       if (this.sendStageUpdate) {
         this.sendStageUpdate('5').catch(err => console.warn(err));
       }
 
+      // Stage 6: the transfer speaks its own announcement (6-S1) — stay silent here so it is not doubled.
+      const stage6Announces = this.stage6WillAnnounce();
       if (this.triggerMloTransfer) {
         this.triggerMloTransfer().catch(err => console.error('[agent-error]: Failed to send MLO trigger:', err));
       }
 
-      const scriptText = `Connecting you with a licensed loan officer now — one moment please.`;
+      const scriptText = stage6Announces ? '' : `Connecting you with a licensed loan officer now — one moment please.`;
       return createVerbatimStream(scriptText) as any;
     }
 
@@ -1446,26 +1558,7 @@ class AilanaVoiceAgent extends voice.Agent {
         void this.contextManager.saveVoiceConversationTurn('user', safeUserText ?? userMessage.textContent);
         void this.contextManager.rememberOnly(userMessage.textContent); // Section 0 memory (no decisions)
       }
-      const schedulingInstructions = this.getConversationalSchedulingInstructions();
-      const systemItem = (chatCtx.items.find(
-        (item: any) => item.type === 'message' && item.id === 'lk.agent_task.instructions'
-      ) || chatCtx.items.find(
-        (item: any) => item.type === 'message' && item.role === 'system'
-      )) as llm.ChatMessage | undefined;
-      if (systemItem) {
-        systemItem.content = [schedulingInstructions];
-        (systemItem as any).id = 'lk.agent_task.instructions';
-      } else {
-        chatCtx.items.unshift(new llm.ChatMessage({
-          id: 'lk.agent_task.instructions',
-          role: 'system',
-          content: schedulingInstructions,
-        }));
-      }
-      const dynamicMsgIndex = chatCtx.items.findIndex(
-        (item: any) => item.type === 'message' && item.id === 'lk.agent_dynamic_state'
-      );
-      if (dynamicMsgIndex !== -1) chatCtx.items.splice(dynamicMsgIndex, 1);
+      this.useSchedulingInstructions(chatCtx);
       console.log(`[voice-scheduling]: scheduling prompt retained; mortgage stage extraction bypassed for "${safeUserText || ''}".`);
       return;
     }
@@ -1825,6 +1918,49 @@ export default defineAgent({
     let requestMloTransferHandler: (text: string) => Promise<boolean> = async () => false;
     let activeAvatarSession: any = null;
 
+    // ── Loan officer call state (all builds) ──
+    let mloConnected = false;   // a human loan officer answered in this session
+    let mloSipLegEnded = false; // the SIP leg hung up while we were still waiting for an answer
+
+    // ── Stage 6 Phase 1: scripted wait-time segments (STAGE_6_ENABLED; voice only; never in simulations) ──
+    const stage6Tracker = new Stage6SegmentTracker();
+    let stage6Running = false;
+    let stage6Player: WaitSegmentPlayer | null = null;
+    const profileZip = () => String(contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
+    const stage6Applies = () => ailanaConfig.stage6Enabled && !voiceMuted && !simCtx;
+    const stage6Say = (text: string) => {
+      contextManager.onAgentTurn(text).catch(err => console.error('[stage6]: failed to persist segment:', err));
+      return session.say(text, { addToChatCtx: true });
+    };
+    const stage6Recap = (): string | null => {
+      const p: any = contextManager.getProfile();
+      const ledgerArea = ailanaConfig.section0Enabled
+        ? contextManager.getFactLedger().value<{ city?: string }>('location.area')
+        : undefined;
+      return buildRecapPhrase({
+        product: recapProductFor(p.transaction_type, p.mortgage_goal),
+        city: ledgerArea?.city || cityFromLocation(p.pre_stated_location) || cityFromLocation(p.zip_code),
+        price: typeof p.target_price === 'number' ? p.target_price : null,
+        downPayment: typeof p.down_payment === 'number' ? p.down_payment : null,
+        cashOut: p.refinance_type === 'cash_out',
+      });
+    };
+    /** The ZIP a Stage 6 transfer would route on right now, or null (then the browser supplies one). */
+    const stage6TransferZip = (): string | null => {
+      const fromTransfer = voiceMloTransfer.zip;
+      if (fromTransfer && /^\d{5}$/.test(fromTransfer)) return fromTransfer;
+      const fromLastCall = String((contextManager.getProfile() as any).mlo_call_zip || '');
+      if (/^\d{5}$/.test(fromLastCall)) return fromLastCall; // a second call after a completed one
+      const fromProfile = profileZip();
+      return /^\d{5}$/.test(fromProfile) ? fromProfile : null;
+    };
+    /** Stop the wait segments after the current sentence (no-op when none are playing). */
+    const stopStage6Segments = async () => {
+      const player = stage6Player;
+      stage6Player = null;
+      if (player) await player.stop();
+    };
+
     const schedulingTools = {
       findMeetingTimes: llm.tool({
         description: 'Check real Google Calendar availability for the active conversational scheduling flow. Call this only after the customer gives a preferred date and time zone. Never invent availability.',
@@ -1905,6 +2041,10 @@ export default defineAgent({
             voiceMloTransfer.active = false;
             voiceMloTransfer.phase = 'idle';
             voiceMloTransfer.zip = null;
+            // Section 0: a call back handed over from schedule_callback is now really booked.
+            // (Only when that flow is what started the booking — a failed transfer that restored the
+            // application must not end the conversation as "booked, close gracefully".)
+            if (ailanaConfig.section0Enabled && contextManager.getHandoffMode() === 'callback') contextManager.onHandoffResult('booked');
             console.log(`[voice-scheduling]: completed confirmation=${result.confirmationNumber || 'unknown'}; short acknowledgements can no longer reopen transfer.`);
             return {
               ok: true,
@@ -1929,6 +2069,8 @@ export default defineAgent({
         execute: async () => {
           voiceScheduling.active = false;
           voiceScheduling.slots = [];
+          // Section 0: leaving the calendar flow also ends a pending call-back request (no re-booking loop).
+          if (ailanaConfig.section0Enabled && contextManager.getHandoffMode() === 'callback') contextManager.clearHandoff();
           return { ok: true, instruction: 'Acknowledge the choice and ask what else Ailana can help with.' };
         },
       }),
@@ -1988,6 +2130,8 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       queueName?: string | null;
       queueNumber?: string | null;
       reason: 'no_agent_available' | 'queue_timeout' | 'transfer_failed';
+      /** Stage 6: say 6-S6 and go straight into scheduling (no "would you like a callback?"). */
+      stage6?: boolean;
     }) => {
       voiceMloTransfer.active = false;
       voiceMloTransfer.phase = 'idle';
@@ -2007,28 +2151,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       // is off by one day for sessions that run after the customer's local midnight.
       const schedulingStateCode = input.queueName?.match(/_mlo_([a-z]{2})$/i)?.[1]?.toUpperCase();
       if (schedulingStateCode && !voiceScheduling.customerTimeZone) {
-        const STATE_TZ: Record<string, string> = {
-          CT: 'America/New_York', DE: 'America/New_York', FL: 'America/New_York',
-          GA: 'America/New_York', IN: 'America/New_York', KY: 'America/New_York',
-          ME: 'America/New_York', MD: 'America/New_York', MA: 'America/New_York',
-          MI: 'America/New_York', NH: 'America/New_York', NJ: 'America/New_York',
-          NY: 'America/New_York', NC: 'America/New_York', OH: 'America/New_York',
-          PA: 'America/New_York', RI: 'America/New_York', SC: 'America/New_York',
-          TN: 'America/New_York', VT: 'America/New_York', VA: 'America/New_York',
-          WV: 'America/New_York', DC: 'America/New_York',
-          AL: 'America/Chicago', AR: 'America/Chicago', IL: 'America/Chicago',
-          IA: 'America/Chicago', KS: 'America/Chicago', LA: 'America/Chicago',
-          MN: 'America/Chicago', MS: 'America/Chicago', MO: 'America/Chicago',
-          NE: 'America/Chicago', ND: 'America/Chicago', OK: 'America/Chicago',
-          SD: 'America/Chicago', TX: 'America/Chicago', WI: 'America/Chicago',
-          AZ: 'America/Phoenix', CO: 'America/Denver', ID: 'America/Denver',
-          MT: 'America/Denver', NM: 'America/Denver', UT: 'America/Denver',
-          WY: 'America/Denver',
-          CA: 'America/Los_Angeles', NV: 'America/Los_Angeles', OR: 'America/Los_Angeles',
-          WA: 'America/Los_Angeles',
-          AK: 'America/Anchorage', HI: 'Pacific/Honolulu',
-        };
-        const tz = STATE_TZ[schedulingStateCode];
+        const tz = timeZoneForState(schedulingStateCode);
         if (tz) {
           voiceScheduling.customerTimeZone = tz;
           console.log(`[voice-scheduling]: seeded customerTimeZone=${tz} from state=${schedulingStateCode}`);
@@ -2051,11 +2174,16 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
 
       // Deterministic notice: No Loan Officers are currently available in the ${queueLabel}.
       // Would you like me to schedule a callback with a licensed Loan Officer?
-      const offerScript = input.reason === 'no_agent_available'
+      const legacyOfferScript = input.reason === 'no_agent_available'
         ? `No Loan Officers are currently available in the ${queueLabel}. Would you like me to schedule a callback with a licensed Loan Officer?`
         : input.reason === 'queue_timeout'
           ? `No Loan Officer answered the ${queueLabel}. Would you like me to schedule a callback with a licensed Loan Officer?`
           : `I couldn't complete the connection to the ${queueLabel}. Would you like me to schedule a callback with a licensed Loan Officer?`;
+      const offerScript = input.stage6 ? `${S6_TEXT} ${S6_FOLLOW_UP}` : legacyOfferScript;
+      if (input.stage6) {
+        stage6Tracker.markUsed('6-S6');
+        console.log(`[stage6]: segment 6-S6 (callback handoff) reason=${input.reason}`);
+      }
       console.log(`[voice-scheduling]: started reason=${input.reason} zip=${input.zipCode} queue=${input.queueNumber || 'unknown'}`);
       metrics.startTurn();
       await session.say(offerScript, { addToChatCtx: true });
@@ -2071,6 +2199,11 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         return;
       }
       mloTransferPending = true;
+      contextManager.rememberFlowPosition(); // Stage 6: button / spoken-ZIP paths keep the stage until here
+      mloSipLegEnded = false;
+      // Stage 6: Ailana speaks scripted segments while the loan officers ring.
+      const stage6 = stage6Applies();
+      if (stage6) stage6Running = true;
         // Freeze the AI pipeline immediately. Queue availability and SIP setup
         // are asynchronous; leaving the session active during that window lets
         // ring/noise trigger STT and causes Ailana to speak over the officer.
@@ -2090,9 +2223,10 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         console.warn('[agent]: Failed to send SYSTEM_TRIGGER_MLO_TRANSFER:', err);
       }
 
-      // 2. Interrupt any in-progress LLM/TTS generation immediately
+      // 2. Interrupt any in-progress LLM/TTS generation immediately.
+      // Stage 6: let the current sentence finish — the wait segments queue behind it.
       try {
-        if ((session as any)._started) {
+        if ((session as any)._started && !stage6) {
           session.interrupt();
         }
       } catch (e) {
@@ -2118,9 +2252,33 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         const { getStableQueueAvailability, waitForQueueAgentAnswer } = await import('./services/freeswitch-esl.js');
         const requestedZip = String(opts?.zip || voiceMloTransfer.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
         console.log(`[agent-mlo]: Step 1 — resolving queue for zip="${requestedZip || '(empty)'}"`);
+        // Stage 6: 6-S1 plays at once ("always") — before the database lookup, so the borrower never
+        // waits in silence. The state comes from what is already known; without it 6-S1 names none.
+        if (stage6 && /^\d{5}$/.test(requestedZip)) {
+          const known = contextManager.getProfile();
+          const knownState = stateNameFor(stateCodeFromLocation(known.pre_stated_location)) ?? stateNameFor(stateCodeFromLocation(known.zip_code));
+          stage6Player = new WaitSegmentPlayer(stage6Say, (id) => console.log(`[stage6]: segment ${id} (queue lookup running)`));
+          stage6Player.start([{ id: '6-S1', text: s1Text(knownState) }], stage6Tracker);
+        }
         const queue = await resolveQueueForZip(requestedZip);
         if (!queue) throw new Error(`UNSUPPORTED_AREA: no queue for zip ${requestedZip}`);
         console.log(`[agent-mlo]: Step 1 OK — queue resolved: name="${queue.queueName}" ext="${queue.queueExtension}"`);
+
+        // Stage 6: the rest of the wait segments follow 6-S1 while the loan officers ring.
+        if (stage6) {
+          const segments = buildWaitSequence({
+            stateName: stateNameFor(queue.stateCode) ?? stateNameFor(stateCodeFromLocation(contextManager.getProfile().zip_code)),
+            recapPhrase: stage6Recap(),
+            phoneLast4: phoneLast4(contextManager.getProfile().contact_mobile),
+            includeDisconnectLine: process.env.STAGE_6_DISCONNECT_CALLBACK_LINE === 'true',
+          });
+          if (stage6Player) {
+            stage6Player.append(segments.filter((seg) => seg.id !== '6-S1'), stage6Tracker); // 6-S1 already playing
+          } else {
+            stage6Player = new WaitSegmentPlayer(stage6Say, (id) => console.log(`[stage6]: segment ${id} queue=${queue.queueExtension}`));
+            stage6Player.start(segments, stage6Tracker);
+          }
+        }
 
         // Step 5.3: Pre-flight availability check
         console.log(`[agent-mlo]: Step 2 — checking ESL queue availability for ext="${queue.queueExtension}"`);
@@ -2148,6 +2306,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           roomName: ctx.room.name || '',
           ...(opts?.userIdentity ? { userIdentity: opts.userIdentity } : {}),
           zip: requestedZip,
+          ringback: !stage6,
         });
         console.log(`[agent-mlo]: Step 3 OK — SIP dial dispatched; participantIdentity="${(res as any)?.participantIdentity ?? '(none)'}"`);
 
@@ -2157,7 +2316,10 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
 
         // Step 5.5: ESL human answer polling
         console.log(`[agent-mlo]: Step 4 — waiting for agent answer on queue ext="${queue.queueExtension}"...`);
-        const answeredAgent = await waitForQueueAgentAnswer(queue.queueExtension);
+        const answeredAgent = await waitForQueueAgentAnswer(queue.queueExtension, undefined, {
+          // The queue hung up the SIP leg (e.g. its own max wait) — stop waiting; the catch below owns the fallback.
+          shouldStop: () => mloSipLegEnded,
+        });
         if (!answeredAgent) {
           const sipIdentity = activeSipIdentity;
           activeSipIdentity = null;
@@ -2169,9 +2331,44 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         }
 
         mloTransferPending = false;
+        mloConnected = true;
         voiceMloTransfer.active = false;
         voiceMloTransfer.phase = 'idle';
         voiceMloTransfer.zip = null;
+
+        const publishAgentConnected = async () => {
+          try {
+            const connectedPayload = new TextEncoder().encode(JSON.stringify({
+              message: 'SYSTEM_MLO_AGENT_CONNECTED',
+              extension: answeredAgent.extension,
+              queueName: queue.queueName,
+              queueNumber: queue.queueExtension,
+            }));
+            await ctx.room.localParticipant?.publishData(connectedPayload, { topic: 'lk-chat', reliable: true });
+          } catch (publishError) {
+            console.error('[agent]: failed to publish human MLO answer:', publishError);
+          }
+        };
+
+        if (stage6) {
+          // The call happened: whenever the borrower comes back (Return to Ailana / Continue Session)
+          // Ailana welcomes them back instead of re-asking the connect-or-callback question. Saved in
+          // the frontend snapshot through the stage update — first, before anything that can wait,
+          // so even a very short call keeps it.
+          const callProfile: any = contextManager.getProfile();
+          callProfile.mlo_call_zip = requestedZip;
+          callProfile.affordability_panel_rendered = false; // the panel is gone; a resume reopens it
+          if (ailanaConfig.section0Enabled) contextManager.clearHandoff(); // the transfer is done
+          contextManager.setActiveStage('5');
+          contextManager.setCurrentPendingField(POST_CALL_RETURN);
+          await sendStageUpdate('5').catch(err => console.warn('[stage6]: failed to save the post-call state:', err));
+          // Switch the customer's screen and microphone to the loan officer now, then let
+          // Ailana finish her current sentence before the avatar closes (6-S7 is Phase 2).
+          await publishAgentConnected();
+          await stopStage6Segments();
+          stage6Running = false;
+          console.log(`[stage6]: outcome=connected extension=${answeredAgent.extension} segments=${stage6Tracker.usedIds().join(',')}`);
+        }
 
         if (activeAvatarSession) {
           try {
@@ -2184,17 +2381,8 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           }
         }
 
-        try {
-          const connectedPayload = new TextEncoder().encode(JSON.stringify({
-            message: 'SYSTEM_MLO_AGENT_CONNECTED',
-            extension: answeredAgent.extension,
-            queueName: queue.queueName,
-            queueNumber: queue.queueExtension,
-          }));
-          await ctx.room.localParticipant?.publishData(connectedPayload, { topic: 'lk-chat', reliable: true });
-        } catch (publishError) {
-          console.error('[agent]: failed to publish human MLO answer:', publishError);
-        }
+        if (!stage6) await publishAgentConnected();
+        if (!stage6) contextManager.takeFlowPosition(); // no post-call resume without Stage 6 (e.g. text mode)
 
         for (const p of ctx.room.remoteParticipants.values()) {
           for (const pub of p.trackPublications.values()) {
@@ -2203,6 +2391,11 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         }
         console.log(`[agent]: ✅ Human MLO ${answeredAgent.extension} answered; Ailana remains stopped.`);
       } catch (err: any) {
+        // Stage 6: finish the sentence being spoken, drop the remaining segments.
+        if (stage6) {
+          await stopStage6Segments();
+          stage6Running = false;
+        }
         mloTransferPending = false;
         const noAgentAvailable = String(err?.message || '').includes('NO_AGENT_AVAILABLE');
         const unsupportedAreaEarly = String(err?.message || '').includes('UNSUPPORTED_AREA');
@@ -2238,6 +2431,23 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         }
 
         const schedulingReason = noAgentAvailable ? 'no_agent_available' : 'queue_timeout';
+        // Stage 6: no call took place. If the application never left its stage (e.g. the Loan Officer
+        // button), the borrower simply carries on — drop the saved position so a later call cannot
+        // "resume" them back at an old question.
+        if (contextManager.getActiveStage() !== '5') {
+          contextManager.takeFlowPosition();
+        } else if (!unsupportedArea) {
+          // A spoken request jumped the session to Stage 5. Put the application back now, so after
+          // the callback booking (or declining it) the borrower continues where they were.
+          const pos = contextManager.takeFlowPosition();
+          if (pos) {
+            // Section 0: the transfer tool left the handoff at "transferred" ("already connecting — do not
+            // restart intake"); nobody answered, so the application continues instead.
+            if (ailanaConfig.section0Enabled) contextManager.clearHandoff();
+            const field = restoreFlowPosition(pos);
+            console.log(`[stage6]: transfer not answered — application position restored stage=${contextManager.getActiveStage()} field=${field}`);
+          }
+        }
         if (!unsupportedArea && /^\d{5}$/.test(requestedZip)) {
           voiceScheduling.active = true;
           voiceScheduling.completedAt = 0;
@@ -2276,10 +2486,18 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
             queueName,
             queueNumber,
             reason: noAgentAvailable ? 'no_agent_available' : 'queue_timeout',
+            stage6,
           });
+          if (stage6) console.log(`[stage6]: outcome=callback reason=${schedulingReason} segments=${stage6Tracker.usedIds().join(',')}`);
         } else if (unsupportedArea) {
           const unsupportedScript = 'I could not find a licensed Loan Officer queue for that property ZIP code. Please provide another five-digit property ZIP code.';
           await deliverAgentScript(unsupportedScript);
+        }
+      } finally {
+        // Safety net: a Stage 6 wait never outlives its transfer attempt.
+        if (stage6) {
+          stage6Running = false;
+          if (stage6Player) void stopStage6Segments();
         }
       }
     };
@@ -2290,6 +2508,15 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
     // The actual SIP transfer fires when the user clicks "Continue" (SYSTEM_TRANSFER_MLO),
     // OR after a 5 s timeout if no confirmation arrives — the popup is a UX hint, not a hard gate.
     const sendMloPopupTrigger = async () => {
+      // Stage 6: with a usable ZIP, start the transfer now — no browser round trip and no 5 s
+      // fallback before ringing. performMloTransfer still tells the frontend to switch modes.
+      // Without a ZIP, keep the existing path (the browser supplies the detected ZIP).
+      const zip = stage6Applies() ? stage6TransferZip() : null;
+      if (zip) {
+        console.log(`[stage6]: transfer requested — starting immediately zip=${zip}`);
+        void performMloTransfer({ zip }).catch((err: unknown) => console.error('[stage6]: transfer failed to start:', err));
+        return;
+      }
       try {
         // Capture numeric ZIP now — voiceMloTransfer.zip may be cleared before the fallback fires
         // (profile.zip_code stores a city string like "Chattanooga, TN", so strip non-digits to get the
@@ -2319,6 +2546,148 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       }
     };
 
+    /** Start the Google Calendar booking flow (findMeetingTimes → confirmMeeting) for this route. */
+    const openCalendarScheduling = (
+      zip: string,
+      route: { queueName: string | null; queueExtension: string },
+      tz: string | null,
+    ) => {
+      voiceScheduling.active = true;
+      voiceScheduling.completedAt = 0;
+      voiceScheduling.confirmationNumber = null;
+      voiceScheduling.zipCode = zip;
+      voiceScheduling.queueName = route.queueName;
+      voiceScheduling.queueNumber = route.queueExtension;
+      voiceScheduling.slots = [];
+      if (tz) voiceScheduling.customerTimeZone = tz;
+      applyConversationalSchedulingInstructions();
+    };
+
+    /**
+     * Stage 6: put the application back where it was when a loan officer transfer started
+     * (after the call, or after a transfer nobody answered). Returns the open question.
+     */
+    const restoreFlowPosition = (pos: { stage: string; field: string }): string | null => {
+      const p: any = contextManager.getProfile();
+      contextManager.setActiveStage(pos.stage);
+      contextManager.setCurrentPendingField(pos.field);
+      // The transfer recorded "live transfer" as the Stage 5 choice; the application is not finished yet.
+      delete p.escalation_preference;
+      delete p.escalation_preference_confirmed;
+      // The transfer closed the affordability panel; let it open again when the borrower reaches it.
+      p.affordability_panel_closed = false;
+      if (pos.stage === '2.5') p.affordability_panel_rendered = true;
+      p._stage6ResumedAfterCall = true;
+      // The turn that asked for the transfer may have answered this question too ("my credit is 720,
+      // connect me") — then move on to the next missing one instead of asking it again.
+      const value = p[pos.field];
+      if (value !== undefined && value !== null && value !== '' && value !== '__pending__') contextManager.advanceWorkflow();
+      updateSessionInstructions();
+      sendStageUpdate(contextManager.getActiveStage()).catch(err => console.warn(err));
+      return contextManager.getPendingField();
+    };
+
+    /**
+     * Stage 6 post-call: the borrower is back from a loan officer call. Returns what to say (and
+     * moves the state on so it is said once), or null when no call took place — then the normal
+     * resume greeting is used. A call made mid-application resumes the saved question; a call
+     * made after the application gets the one callback offer, then open questions.
+     */
+    const takePostCallWelcome = (): { say: string } | { generate: string } | null => {
+      if (!ailanaConfig.stage6Enabled) return null;
+      const field = contextManager.getPendingField();
+      if (field === POST_CALL_RETURN) {
+        const pos = contextManager.takeFlowPosition();
+        if (pos) {
+          const field = restoreFlowPosition(pos);
+          const stage = contextManager.getActiveStage();
+          console.log(`[stage6]: back from a mid-application call — resuming stage=${stage} field=${field}`);
+          const line = field ? resumeAfterCallLine(PENDING_FIELD_REPROMPT[field]) : null;
+          return line
+            ? { say: line }
+            : { generate: `The borrower has returned from a call with a licensed loan officer. Say "${POST_CALL_RESUME_OPENING}" and then resume the application at Stage ${stage} by asking the next question from their profile context. Be concise and do NOT apologize.` };
+        }
+      }
+      const callProfile: any = contextManager.getProfile();
+      const step = postCallWelcomeStep(field, !!callProfile.mlo_call_offer_made);
+      if (!step) return null;
+      if (step.first) callProfile.mlo_call_offer_made = true; // the one callback offer — never again this session
+      contextManager.takeFlowPosition(); // nothing to resume once the call happened after the application
+      contextManager.setCurrentPendingField(step.next);
+      sendStageUpdate(contextManager.getActiveStage()).catch(err => console.warn(err));
+      console.log(`[stage6]: post-call welcome-back (${step.first ? 'first return, one callback offer' : 'later return, no offer'})`);
+      return { say: step.text };
+    };
+
+    /** Stage 6 post-call: the borrower asked for a callback — open the real calendar flow (null = opened). */
+    const startPostCallCallback = async (): Promise<string | null> => {
+      const p: any = contextManager.getProfile();
+      const zip = [p.mlo_call_zip, profileZip()].map(z => String(z || '')).find(z => /^\d{5}$/.test(z));
+      if (!zip || !isGoogleCalendarConfigured()) {
+        console.warn(`[stage6]: post-call callback — ${zip ? 'Google Calendar is not configured' : 'no ZIP on file'}; nothing booked`);
+        return POST_CALL_CALLBACK_UNAVAILABLE;
+      }
+      let route: Awaited<ReturnType<typeof resolveConversationalSchedulingRoute>> = null;
+      try {
+        route = await resolveConversationalSchedulingRoute(zip);
+      } catch (err) {
+        console.error(`[stage6]: post-call callback routing lookup failed: ${safeErrorMessage(err)}`);
+      }
+      if (!route || !route.calendars.length) {
+        console.warn(`[stage6]: post-call callback — no calendar route for zip=${zip}; nothing booked`);
+        return POST_CALL_CALLBACK_UNAVAILABLE;
+      }
+      openCalendarScheduling(zip, route, voiceScheduling.customerTimeZone ? null : timeZoneForState(route.stateCode));
+      console.log(`[stage6]: post-call callback handed to Google Calendar scheduling zip=${zip} queue=${route.queueExtension}`);
+      return null;
+    };
+
+    /**
+     * Section 0 call back in production: the schedule_callback tool used to only log the request
+     * (decision D1) while the borrower heard it was booked. Now it starts the existing Google
+     * Calendar scheduling flow, seeded with the day and time zone they gave; the booking exists
+     * only when confirmMeeting succeeds.
+     */
+    const handOverCallbackToCalendar = async (req: CallbackRequest): Promise<BookOutcome> => {
+      const when = `${req.day}${req.date ? ` (${req.date})` : ''} at ${req.time} ${req.timeZone} time`;
+      const noted: BookOutcome = {
+        done: true,
+        status: 'request_noted',
+        say: `Nothing could be booked in the calendar right now. Tell them you have passed on their preferred time (${when}) and a licensed loan officer will reach out to confirm it. Do not say it is booked.`,
+      };
+      const zip = profileZip();
+      if (!/^\d{5}$/.test(zip)) {
+        console.log('[section0] callback: no property ZIP yet — asking for it before checking the calendar');
+        return {
+          done: false,
+          status: 'need_zip',
+          say: "Nothing is booked yet. Ask only for the five-digit ZIP code of the property, so you can check the licensed loan officers' calendar for that area. Do not say it is booked.",
+        };
+      }
+      if (!isGoogleCalendarConfigured()) {
+        console.warn('[section0] callback: Google Calendar is not configured — request noted for the loan officer only');
+        return noted;
+      }
+      let route: Awaited<ReturnType<typeof resolveConversationalSchedulingRoute>> = null;
+      try {
+        route = await resolveConversationalSchedulingRoute(zip);
+      } catch (err) {
+        console.error(`[section0] callback: routing lookup failed: ${safeErrorMessage(err)}`);
+      }
+      if (!route || !route.calendars.length) {
+        console.warn(`[section0] callback: no calendar route for zip=${zip} — request noted for the loan officer only`);
+        return noted;
+      }
+      const tz = ianaFromSpokenTimeZone(req.timeZone);
+      openCalendarScheduling(zip, route, tz);
+      console.log(`[section0] callback handed to Google Calendar scheduling zip=${zip} queue=${route.queueExtension} tz=${tz || 'unknown'}`);
+      return {
+        done: false,
+        status: 'checking_calendar',
+        say: `Nothing is booked yet. Call findMeetingTimes now with requestedDate ${req.date ?? `set to the calendar date for "${req.day}" (YYYY-MM-DD)`} and customerTimeZone ${tz ?? `set to the IANA time zone for "${req.timeZone}"`}, then offer up to three of the returned times closest to ${req.time}. Book only with confirmMeeting after they choose one and give explicit consent.`,
+      };
+    };
+
     // Section 0 (S0-27/28): transfer and callback are real tool calls. Code performs the action —
     // production: the existing popup → SIP transfer path; simulation: mock records only.
     contextManager.setMloAvailability(() => (simCtx ? simMloAvailable() : true));
@@ -2328,8 +2697,10 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
             const p = contextManager.getProfile();
             p.escalation_preference = 'live_transfer';
             (p as any).escalation_preference_confirmed = true;
+            contextManager.rememberFlowPosition(); // Stage 6: resume here after the call
+            const wasPostCall = ailanaConfig.stage6Enabled && isPostCallField(contextManager.getPendingField());
             contextManager.setActiveStage('5');
-            contextManager.setCurrentPendingField(null);
+            contextManager.setCurrentPendingField(wasPostCall ? POST_CALL_OPEN : null); // a failed second transfer stays in open questions
             sendStageUpdate('5').catch((err) => console.warn(err));
             if (simCtx) {
               recordSimTransfer(ctx.room.name || '', { summary, profile: p, statedFacts: contextManager.getFactLedger().serialize() });
@@ -2341,8 +2712,10 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           book: async (req) => {
             (contextManager.getProfile() as any).callback_request = req;
             if (simCtx) { recordSimBooking({ day: req.date ?? req.day, time: req.time, timeZone: req.timeZone }); return; }
-            // Google Calendar booking is decision D1 — until then the request travels with the profile to the loan officer.
+            // Production: never report a booking that does not exist — hand the request to the real
+            // Google Calendar scheduling flow (findMeetingTimes → confirmMeeting).
             console.log(`[section0] callback requested: ${JSON.stringify(req)}`);
+            return handOverCallbackToCalendar(req);
           },
           reschedule: async (req) => {
             (contextManager.getProfile() as any).callback_request = req;
@@ -2465,6 +2838,9 @@ PAUSE CONSTRAINTS:
     // Wire session.say() callback into vadAgent so onUserTurnCompleted can
     // deliver verbatim scripts (e.g. stage2_closing_offer) directly, bypassing the LLM.
     const wireAgentCallbacks = (agent: AilanaVoiceAgent) => {
+      agent.isStage6TransferActive = () => stage6Running;
+      agent.stage6WillAnnounce = () => stage6Applies() && stage6TransferZip() !== null;
+      agent.startPostCallCallback = startPostCallCallback;
       agent.sayCallback = async (text: string) => {
         await session.say(text, { addToChatCtx: true });
       };
@@ -2512,6 +2888,9 @@ PAUSE CONSTRAINTS:
           await session.say("It sounds like you're ready to wrap up — is that right? Just want to make sure I haven't missed anything for you.", { addToChatCtx: true });
           return true;
         }
+        // Stage 6 post-call: "my call with the loan officer went great" must not re-dial the queue.
+        // The reply hook's classifier decides callback / transfer / neither for these turns.
+        if (ailanaConfig.stage6Enabled && isPostCallField(contextManager.getPendingField())) return false;
         return requestMloTransferHandler(text);
       };
     };
@@ -3069,10 +3448,18 @@ PAUSE CONSTRAINTS:
             otp_sent: !!(prof as any)._otpReadyToShow,
             // ── Flow state ──────────────────────────────────────────
             current_pending_field: contextManager.getPendingField(),
+            // Stage 6 post-call: the ZIP the completed loan officer call was routed on (callback after the call).
+            ...((prof as any).mlo_call_zip ? { mlo_call_zip: (prof as any).mlo_call_zip } : {}),
+            ...((prof as any).mlo_call_offer_made ? { mlo_call_offer_made: true } : {}),
+            // Stage 6: where the application was when a loan officer transfer started (resumed after the call).
+            ...((prof as any).resume_stage ? { resume_stage: (prof as any).resume_stage, resume_field: (prof as any).resume_field } : {}),
+            // Stage 6: resumed mid-application after a loan officer call — the browser may open the affordability panel again.
+            ...((prof as any)._stage6ResumedAfterCall ? { stage6_resumed_after_call: true } : {}),
             // ── Section 0 memory (SECTION_0_ENABLED) — saved in the frontend snapshot, restored on reconnect ──
             ...(contextManager.getSection0Snapshot() ? { statedFacts: contextManager.getSection0Snapshot() } : {}),
           }
         }));
+        delete (prof as any)._stage6ResumedAfterCall; // one-time signal
         await ctx.room.localParticipant?.publishData(payload, { reliable: true, topic: 'lk-chat' });
         console.log(`[agent-debug]: Sent stage update to frontend: ${stage} with profile data.`);
       } catch (e: any) {
@@ -3197,13 +3584,18 @@ PAUSE CONSTRAINTS:
           (prof as any).escalation_preference_confirmed = true;
           (prof as any).affordability_panel_closed = true;
           prof.affordability_panel_rendered = false;
+          contextManager.rememberFlowPosition(); // Stage 6: resume here after the call
           contextManager.setActiveStage('5');
           contextManager.setCurrentPendingField(null);
           sendStageUpdate('5').catch(err => console.warn(err));
 
-          const scriptText = "Connecting you with a licensed loan officer now — one moment please.";
-          await deliverAgentScript(scriptText);
-          await performMloTransfer();
+          // Stage 6 speaks its own announcement (6-S1) once the queue is resolved.
+          const stage6Zip = stage6Applies() ? stage6TransferZip() : null;
+          if (!stage6Zip) {
+            const scriptText = "Connecting you with a licensed loan officer now — one moment please.";
+            await deliverAgentScript(scriptText);
+          }
+          await performMloTransfer(stage6Zip ? { zip: stage6Zip } : undefined);
           return;
         }
 
@@ -3686,6 +4078,19 @@ PAUSE CONSTRAINTS:
           return;
         }
 
+        // Stage 6: back from a completed loan officer call — fixed welcome-back, said once.
+        const postCallWelcome = takePostCallWelcome();
+        if (postCallWelcome) {
+          metrics.startTurn();
+          if ('say' in postCallWelcome) {
+            await stage6Say(postCallWelcome.say);
+          } else {
+            metrics.markGenerateReply();
+            session.generateReply({ userInput: postCallWelcome.generate });
+          }
+          return;
+        }
+
         metrics.startTurn();
         metrics.markGenerateReply();
         session.generateReply({ userInput: RESUME_USER_INPUT });
@@ -3962,7 +4367,10 @@ PAUSE CONSTRAINTS:
       const text = rawText.trim();
       const explicitTransferIntent = isLoanOfficerTransferIntent(text);
       const postBookingAcknowledgement = /^(?:oh\s+)?(?:yes|yeah|yep|sure|okay|ok|no|nope|thanks|thank\s+you|all\s+set|please)(?:[\s.,!]+(?:yes|yeah|yep|sure|okay|ok|no|nope|thanks|thank\s+you|all\s+set|please))*[\s.,!]*$/i.test(text);
-      if (voiceScheduling.completedAt > 0 && !explicitTransferIntent && postBookingAcknowledgement) {
+      // Stage 6: once the application was restored after an unanswered transfer, a short "no" / "yes"
+      // answers the application's question — only suppress it at the end of the flow (Stage 5).
+      const applicationResumed = ailanaConfig.stage6Enabled && contextManager.getActiveStage() !== '5';
+      if (voiceScheduling.completedAt > 0 && !explicitTransferIntent && postBookingAcknowledgement && !applicationResumed) {
         // Deliver a brief wrap-up on the FIRST post-booking acknowledgement so Ailana doesn't
         // go silent.  After that, every subsequent short "okay" / "thanks" is suppressed so
         // the user can't accidentally re-trigger the scheduling flow.
@@ -4077,6 +4485,19 @@ PAUSE CONSTRAINTS:
 
       if (activeSipIdentity && identity === activeSipIdentity) {
         activeSipIdentity = null;
+        // Still waiting for a human answer: the queue hung up the SIP leg (e.g. its max wait).
+        // performMloTransfer owns the fallback — starting scheduling here too offered a callback twice.
+        if (mloTransferPending) {
+          mloSipLegEnded = true;
+          console.log('[agent-mlo]: SIP leg ended before a loan officer answered — the transfer handler will offer the callback.');
+          return;
+        }
+        // A loan officer answered and the call has now ended normally. This is not a failed
+        // connection, so do not say "I couldn't complete the connection" (the frontend closes the session).
+        if (mloConnected) {
+          console.log('[agent-mlo]: loan officer call ended after a successful connection — no failure fallback.');
+          return;
+        }
         // If guest is still in the room, MLO hung up — wake Ailana and offer scheduling
         const guestStillPresent = [...ctx.room.remoteParticipants.values()].some(
           p => p.identity?.startsWith('guest_')
@@ -4348,6 +4769,20 @@ PAUSE CONSTRAINTS:
                   }
                   const readyPayload = new TextEncoder().encode(JSON.stringify({ message: "SYSTEM_AGENT_READY" }));
                   await ctx.room.localParticipant?.publishData(readyPayload, { reliable: true, topic: "lk-chat" });
+
+                  // Stage 6: back from a completed loan officer call — fixed welcome-back, said once.
+                  const postCallWelcome = takePostCallWelcome();
+                  if (postCallWelcome) {
+                    metrics.startTurn();
+                    if ('say' in postCallWelcome) {
+                      await stage6Say(postCallWelcome.say);
+                    } else {
+                      metrics.markGenerateReply();
+                      session.generateReply({ userInput: postCallWelcome.generate });
+                    }
+                    console.log('[agent]: Resume greeting fired (back from a loan officer call)');
+                    return;
+                  }
 
                   const stageName = contextManager.getActiveStage();
                   const pendingField = contextManager.getPendingField() || (contextManager.getProfile() as any)?.current_pending_field || '';

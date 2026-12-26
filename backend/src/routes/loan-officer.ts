@@ -12,6 +12,7 @@ import pkg from 'pg';
 import { RoomServiceClient } from 'livekit-server-sdk';
 import { allowRequest, requestKey, safeErrorMessage } from '../utils/security.js';
 import { getQueueMembers } from '../services/freeswitch-esl.js';
+import { pbxConnectTimeoutMillis } from '../utils/pbx-db.js';
 
 const { Pool } = pkg;
 
@@ -19,6 +20,7 @@ const router = Router();
 
 const pbxDb = new Pool({
   host: process.env.FSPBX_DB_HOST,
+  connectionTimeoutMillis: pbxConnectTimeoutMillis(),
   user: process.env.FSPBX_DB_USER || 'fusionpbx',
   password: process.env.FSPBX_DB_PASSWORD,
   database: process.env.FSPBX_DB_NAME || 'fusionpbx',

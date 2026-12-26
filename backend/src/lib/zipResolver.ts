@@ -5,6 +5,7 @@
  */
 
 import pkg from 'pg';
+import { pbxConnectTimeoutMillis } from '../utils/pbx-db.js';
 
 const { Pool } = pkg;
 
@@ -14,6 +15,7 @@ function getPool(): InstanceType<typeof Pool> {
   if (!pool) {
     pool = new Pool({
       host: process.env.FSPBX_DB_HOST,
+      connectionTimeoutMillis: pbxConnectTimeoutMillis(),
       user: process.env.FSPBX_DB_USER || 'fusionpbx',
       password: process.env.FSPBX_DB_PASSWORD,
       database: process.env.FSPBX_DB_NAME || 'fusionpbx',

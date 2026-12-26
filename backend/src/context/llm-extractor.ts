@@ -555,3 +555,37 @@ User's response: "${userInput}"`;
 
   return 'uncertain';
 }
+
+/**
+ * Stage 6 post-call: after the borrower already spoke with a loan officer, does this turn ask for
+ * a callback, a live transfer, or neither? `offerOpen` = Ailana just made her one callback offer,
+ * so a plain "yes" means a callback. Anything unclear is "none" — Ailana then just answers.
+ */
+export async function classifyPostCallRequest(
+  userInput: string,
+  lastAssistantUtterance: string | null,
+  offerOpen: boolean,
+): Promise<'callback' | 'transfer' | 'none'> {
+  const systemPrompt = `You classify one message from a borrower talking to Ailana, a mortgage AI assistant. The borrower has ALREADY finished a call with a licensed loan officer.
+Decide what the borrower is asking for right now:
+- "callback": they want a callback, a call later, or an appointment scheduled with the loan officer${offerOpen ? ', or they say yes to the callback Ailana just offered' : ''}.
+- "transfer": they want to be connected to a loan officer live, right now.
+- "none": anything else — a question (including questions about how callbacks or transfers work), small talk, feedback about the call, declining, or unclear.
+Reply with JSON only: {"request": "callback" | "transfer" | "none"}`;
+
+  const userPrompt = `Ailana's last message: ${lastAssistantUtterance ?? '(not available)'}
+Borrower: "${userInput}"`;
+
+  try {
+    const chatCtx = new llm.ChatContext();
+    chatCtx.addMessage({ role: 'system', content: systemPrompt });
+    chatCtx.addMessage({ role: 'user', content: userPrompt });
+    const collected = await getExtractorLlm().chat({ chatCtx }).collect();
+    const content = collected.text || '';
+    const parsed = JSON.parse(content.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+    if (parsed.request === 'callback' || parsed.request === 'transfer') return parsed.request;
+  } catch (err: any) {
+    console.error('[classifyPostCallRequest] LLM call failed:', err?.message ?? err);
+  }
+  return 'none';
+}

@@ -135,6 +135,8 @@ app.post('/api/get-token', async (req: Request, res: Response) => {
             },
           }
         : {}),
+      // Stage 6 Phase 1: only sent with STAGE_6_ENABLED, so the flag-off app is unchanged.
+      ...(process.env.STAGE_6_ENABLED === 'true' ? { stage6: { enabled: true } } : {}),
     });
   } catch (error) {
     console.error('Error generating LiveKit token:', safeErrorMessage(error));

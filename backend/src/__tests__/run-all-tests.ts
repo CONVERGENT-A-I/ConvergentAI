@@ -41,6 +41,9 @@ const testFiles = [
   'section0-handoff.test.ts',
   'section0-first-screen.test.ts',
   'section0-flag-off.test.ts',
+  // Stage 6 Phase 1 — scripted transfer wait, answer detection, honest call-back booking
+  'stage6-transfer.test.ts',
+  'stage6-post-call.test.ts',
 ];
 
 console.log('🚀 Running Complete ConvergentAI Multi-Track Test Suite...\n');

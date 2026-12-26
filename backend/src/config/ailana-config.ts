@@ -20,6 +20,12 @@ export const ailanaConfig = {
    */
   get section0Enabled() { return process.env.SECTION_0_ENABLED === 'true'; },
 
+  /**
+   * Stage 6 Phase 1 (human transfer wait-time segments). OFF unless STAGE_6_ENABLED=true.
+   * Off = today's transfer behaviour exactly. See backend/src/stage6/wait-segments.ts.
+   */
+  get stage6Enabled() { return process.env.STAGE_6_ENABLED === 'true'; },
+
   /** Compaction triggers — tuned for latency, not just 32k limit */
   compactEveryNTurns: envInt('AILANA_COMPACT_EVERY_N_TURNS', 6),
   compactEveryMs: envInt('AILANA_COMPACT_EVERY_MS', 3 * 60 * 1000),

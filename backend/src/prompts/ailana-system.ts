@@ -91,6 +91,7 @@ import { buildStage3Instructions, buildStage3AInstructions } from './stage3-guid
 import { buildStage3BInstructions } from './stage3b-completion.js';
 import { buildStage4Instructions } from './stage4-underwriting.js';
 import { buildStage5Instructions } from './stage5-escalation.js';
+import { buildPostCallInstructions, isPostCallField } from '../stage6/post-call.js';
 import { SECTION_0_PROMPT } from './stage0-routing.js';
 
 /**
@@ -163,6 +164,10 @@ export function buildLayer2(stageOrProfile: string | BorrowerProfile = '1', prof
     return buildStage4Instructions(profile);
   }
   if (stage === '5') {
+    // Stage 6: after a completed loan officer call, open questions — not the escalation prompt.
+    if (ailanaConfig.stage6Enabled && isPostCallField((profile as any).current_pending_field)) {
+      return buildPostCallInstructions();
+    }
     return buildStage5Instructions();
   }
   // Future stages — fallback to Stage 1 until implemented (guarded by Q9_confirmed when section 0 enabled)

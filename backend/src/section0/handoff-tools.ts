@@ -16,15 +16,31 @@ export interface CallbackRequest {
   date: string | null;
 }
 
+/**
+ * What production did with a call-back request, when it is not a finished booking.
+ * `done: false` → nothing is booked yet (e.g. handed to the Google Calendar scheduling flow, or a
+ * ZIP is still needed): the tool must not report a booking and may be called again later.
+ * `done: true` → the request is final but NOT a booking (e.g. calendar unavailable: passed on to the
+ * loan officer). The handoff closes as "noted", never "booked", and `say` stays honest.
+ */
+export interface BookOutcome {
+  done: boolean;
+  status: string;
+  say: string;
+}
+
 export interface HandoffDeps {
   /** Start the real transfer (production: existing popup → SIP path; simulation: mock record). */
   transfer: (summary: string) => Promise<void>;
-  /** Book the call back (production: stored for the loan officer until the calendar is wired — D1; simulation: mock record). */
-  book: (req: CallbackRequest) => Promise<void>;
+  /**
+   * Book the call back. Simulation: mock record (returns nothing → booked). Production: hands the
+   * request to the real Google Calendar scheduling flow and returns a BookOutcome describing it.
+   */
+  book: (req: CallbackRequest) => Promise<void | BookOutcome>;
   /** Change the one existing booking (still exactly one booking). */
   reschedule: (req: CallbackRequest) => Promise<void>;
   /** Tell the session state what happened. */
-  onResult: (result: 'transferred' | 'booked') => void;
+  onResult: (result: 'transferred' | 'booked' | 'noted') => void;
   /** Code decides: is a transfer allowed right now (the borrower just confirmed)? */
   canTransfer: () => boolean;
   /** Code decides: is a call back being arranged right now? */
@@ -57,6 +73,7 @@ export function resolveDay(day: string, now: Date = new Date()): string | null {
 export function buildHandoffTools(deps: HandoffDeps) {
   let transferred = false;
   let booked: CallbackRequest | null = null;
+  let noted: { status: string; say: string } | null = null; // a request passed on without a booking
 
   const transfer_to_loan_officer = llm.tool({
     name: 'transfer_to_loan_officer',
@@ -93,10 +110,17 @@ export function buildHandoffTools(deps: HandoffDeps) {
         await deps.reschedule(updated);
         return { status: 'rescheduled', booking: updated, say: `The existing call back was moved. Read it back: ${day}${updated.date ? ` (${updated.date})` : ''} at ${time} ${time_zone} time.` };
       }
+      if (noted) return noted; // already passed on — calling again books nothing
       if (!deps.canBook()) return { status: 'not_now', say: 'Only book a call back when the borrower has asked for one.' };
       const req: CallbackRequest = { day, time, timeZone: time_zone, date: resolveDay(day, deps.now?.() ?? new Date()) };
+      const outcome = await deps.book(req);
+      if (outcome && !outcome.done) return { status: outcome.status, say: outcome.say };
+      if (outcome) {
+        noted = { status: outcome.status, say: outcome.say };
+        deps.onResult('noted');
+        return noted;
+      }
       booked = req;
-      await deps.book(req);
       deps.onResult('booked');
       return {
         status: 'booked',
@@ -107,4 +131,25 @@ export function buildHandoffTools(deps: HandoffDeps) {
   });
 
   return [transfer_to_loan_officer, schedule_callback];
+}
+
+const SPOKEN_TIME_ZONES: Array<[RegExp, string]> = [
+  [/\b(eastern|est|edt|et)\b/i, 'America/New_York'],
+  [/\b(central|cst|cdt|ct)\b/i, 'America/Chicago'],
+  [/\barizona\b/i, 'America/Phoenix'],
+  [/\b(mountain|mst|mdt|mt)\b/i, 'America/Denver'],
+  [/\b(pacific|pst|pdt|pt)\b/i, 'America/Los_Angeles'],
+  [/\b(alaska|akst|akdt)\b/i, 'America/Anchorage'],
+  [/\b(hawaii|hst)\b/i, 'Pacific/Honolulu'],
+];
+
+/** A spoken US time zone ("Central", "eastern time", "PST") or an IANA name → IANA name; else null. */
+export function ianaFromSpokenTimeZone(value: string | null | undefined): string | null {
+  const v = String(value || '').trim();
+  if (!v) return null;
+  if (v.includes('/')) {
+    try { new Intl.DateTimeFormat('en-US', { timeZone: v }); return v; } catch { return null; }
+  }
+  for (const [re, tz] of SPOKEN_TIME_ZONES) if (re.test(v)) return tz;
+  return null;
 }

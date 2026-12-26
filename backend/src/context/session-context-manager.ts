@@ -59,6 +59,7 @@ import {
   nextSituationalFollowup,
   section0TaskText,
 } from "../section0/turn-context.js";
+import { flowPositionToSave, isPostCallField } from "../stage6/post-call.js";
 import { applySafetyNet } from "../section0/safety-net.js";
 import { checkStateSaid } from "../section0/local-place.js";
 import {
@@ -1719,6 +1720,29 @@ export class SessionContextManager {
   }
 
   /**
+   * Stage 6: a loan officer transfer is starting — remember where the application is, so Ailana
+   * resumes there after the call. Call BEFORE the transfer moves the session to Stage 5.
+   * Keeps an earlier saved position when the session is already past the application.
+   */
+  rememberFlowPosition(): void {
+    if (!ailanaConfig.stage6Enabled) return;
+    const pos = flowPositionToSave(this.activeStage, this.currentPendingField, !!this.profile.affordability_submitted);
+    if (!pos) return;
+    (this.profile as any).resume_stage = pos.stage;
+    (this.profile as any).resume_field = pos.field;
+    console.log(`[stage6]: saved the application position before the transfer stage=${pos.stage} field=${pos.field}`);
+  }
+
+  /** Stage 6: the saved application position (read once — cleared here), or null. */
+  takeFlowPosition(): { stage: string; field: string } | null {
+    const p = this.profile as any;
+    const pos = flowPositionToSave(p.resume_stage, p.resume_field);
+    delete p.resume_stage;
+    delete p.resume_field;
+    return pos;
+  }
+
+  /**
    * Returns true if the specified field (or current pending field) is a stage boundary
    * field whose completion triggers a workflow stage transition.
    */
@@ -2507,13 +2531,25 @@ export class SessionContextManager {
   }
 
   /** Called by the handoff tools after the action really happened. */
-  onHandoffResult(result: "transferred" | "booked"): void {
+  onHandoffResult(result: "transferred" | "booked" | "noted"): void {
+    if (result === "noted") {
+      // Nothing was booked (calendar unavailable): the request was passed on — close the handoff, never call it booked.
+      console.log("[section0] handoff done: call back request noted (not booked)");
+      this.handoff = null;
+      return;
+    }
     this.handoff = {
       mode: result,
       turn: this.turnCount,
       afterUnavailable: false,
     };
     console.log(`[section0] handoff done: ${result}`);
+  }
+
+  /** The borrower left the call-back flow (e.g. declined in the calendar scheduling flow) → resume normally. */
+  clearHandoff(): void {
+    if (this.handoff) console.log(`[section0] handoff cleared (was ${this.handoff.mode})`);
+    this.handoff = null;
   }
 
   private handoffTaskText(): string | null {
@@ -6800,7 +6836,9 @@ export class SessionContextManager {
         );
       }
     } else if (this.activeStage === "5") {
-      if (!this.profile.escalation_preference) {
+      if (isPostCallField(this.currentPendingField)) {
+        // Stage 6: after a completed loan officer call, code owns this state (stage6/post-call.ts).
+      } else if (!this.profile.escalation_preference) {
         this.currentPendingField = "escalation_preference";
       } else if (
         this.profile.escalation_preference === "scheduled_call" &&

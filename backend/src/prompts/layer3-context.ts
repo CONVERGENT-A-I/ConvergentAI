@@ -1,4 +1,5 @@
 import { ailanaConfig } from '../config/ailana-config.js';
+import { isPostCallField, POST_CALL_TASK } from '../stage6/post-call.js';
 export interface BorrowerProfile {
   current_pending_field?: string | null;
 
@@ -503,6 +504,8 @@ export function buildLayer3TurnContext(
       taskLine = `CURRENT TASK:\nDeliver the Automated Underwriting System (AUS) findings. The system has applied a current representative rate from our rate sheet and generated a conditional eligibility result along with an estimated payment range. Tell the borrower their formal eligibility review is complete.`;
     } else if (pendingField === 'escalation_preference') {
       taskLine = `CURRENT TASK:\nIf the borrower asks general questions about the review findings, loan programs, documents, or the mortgage process, answer them thoroughly and helpfully, then gently offer live transfer or scheduling a callback. If they choose to schedule or connect, handle their preference accordingly.`;
+    } else if (ailanaConfig.stage6Enabled && isPostCallField(pendingField)) {
+      taskLine = POST_CALL_TASK;
     } else if (pendingField === 'scheduled_call_time') {
       taskLine = `CURRENT TASK:\nCollect the borrower's preferred date and time for the scheduled callback. Once they provide it, confirm it warmly.`;
 
@@ -756,7 +759,9 @@ You asked for "${pendingField}" in a previous turn. The borrower is likely respo
       // In Section 0 the router (code) chooses the task; the field-based task line doesn't apply.
       taskLine = section0.section0Task ?? '';
       circleBackInstruction = '';
-    } else if (section0.taskOverride) {
+    } else if (section0.taskOverride && !(ailanaConfig.stage6Enabled && isPostCallField(pendingField))) {
+      // (Stage 6: after a completed loan officer call the post-call task stands — no quick checks,
+      // follow-ups or handoff re-asks.)
       taskLine = section0.taskOverride;
     }
     if (section0.knownFacts) blocks.push(section0.knownFacts);

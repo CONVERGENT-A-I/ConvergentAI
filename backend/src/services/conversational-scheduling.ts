@@ -11,6 +11,7 @@ import {
 } from './google-calendar.js';
 import { sendBookingNotification, sendCustomerBookingConfirmation } from './booking-notification.js';
 import { safeErrorMessage } from '../utils/security.js';
+import { pbxConnectTimeoutMillis } from '../utils/pbx-db.js';
 
 const { Pool } = pkg;
 const applicationDb = new Pool({
@@ -25,6 +26,7 @@ const applicationDb = new Pool({
 });
 const pbxDb = new Pool({
   host: process.env.FSPBX_DB_HOST,
+  connectionTimeoutMillis: pbxConnectTimeoutMillis(),
   user: process.env.FSPBX_DB_USER || 'fusionpbx',
   password: process.env.FSPBX_DB_PASSWORD,
   database: process.env.FSPBX_DB_NAME || 'fusionpbx',

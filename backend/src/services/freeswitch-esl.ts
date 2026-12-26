@@ -1,6 +1,7 @@
 import net from 'node:net';
 import pkg from 'pg';
 import { safeErrorMessage } from '../utils/security.js';
+import { pbxConnectTimeoutMillis } from '../utils/pbx-db.js';
 
 const { Pool } = pkg;
 
@@ -10,6 +11,7 @@ function getPbxPool(): InstanceType<typeof Pool> {
   if (!pbxPool) {
     pbxPool = new Pool({
       host: process.env.FSPBX_DB_HOST,
+      connectionTimeoutMillis: pbxConnectTimeoutMillis(),
       user: process.env.FSPBX_DB_USER || 'fusionpbx',
       password: process.env.FSPBX_DB_PASSWORD,
       database: process.env.FSPBX_DB_NAME || 'fusionpbx',
@@ -341,15 +343,66 @@ export async function getStableQueueAvailability(
   return result;
 }
 
+const ANSWERED_AGENT_STATES = new Set(['in a queue call', 'in queue call', 'in a call', 'busy']);
+
+/** True when a mod_callcenter agent state means the agent is on a call. */
+export function isAgentOnCallState(state: string): boolean {
+  return ANSWERED_AGENT_STATES.has(String(state || '').trim().toLowerCase());
+}
+
+/**
+ * Per-transfer answer tracker. An agent counts as having answered THIS customer
+ * only after being seen OFF a call during this transfer's watch and then ON one.
+ * Without this, an officer who was already on another customer's queue call
+ * when this transfer started (state "In a queue call") was reported as the
+ * answering officer on the very first poll.
+ *
+ * Remaining limitation: if two customers wait in the same state queue at the
+ * same moment, an officer who goes from idle to another customer's call is
+ * indistinguishable here. Correlating by call UUID over ESL events (Stage 6
+ * Phase 2) removes that.
+ */
+export class AgentAnswerTracker {
+  private readonly seenOffCall = new Set<string>();
+  private readonly onCallAtStart = new Set<string>();
+
+  /**
+   * Record one poll; returns true when this agent should be treated as having answered.
+   * @param firstRound true during the first poll round of the watch — an officer found ON a call
+   *   then was busy before this transfer (their phone only starts ringing as the watch begins).
+   */
+  observe(agent: string, state: string, firstRound = true): boolean {
+    if (!isAgentOnCallState(state)) {
+      this.seenOffCall.add(agent);
+      return false;
+    }
+    if (this.seenOffCall.has(agent)) return true;
+    if (this.onCallAtStart.has(agent)) return false;
+    if (firstRound) {
+      this.onCallAtStart.add(agent);
+      return false;
+    }
+    // The first successful look at this officer came after round 1 (their round-1 check failed) and
+    // they are on a call: most likely they just answered this customer. Accept — otherwise the
+    // timeout would hang up a live loan officer. (Busy on someone else's call AND their round-1
+    // check failed is the rarer case; ESL call correlation in Phase 2 removes it.)
+    return true;
+  }
+}
+
 /**
  * A FreeSWITCH call-center queue answers the SIP INVITE before a human agent
  * does. LiveKit's sip.callStatus=active therefore means "queue answered", not
  * "Loan Officer answered". Poll the authoritative mod_callcenter agent state
  * and commit the handoff only when a mapped agent enters a queue call.
+ *
+ * `shouldStop` lets the caller end the wait early (for example when the SIP leg
+ * to the queue has already hung up); the function then returns null.
  */
 export async function waitForQueueAgentAnswer(
   queueExtension: string,
   timeoutSeconds = Number(process.env.MLO_AGENT_ANSWER_TIMEOUT_SECONDS || 15),
+  options: { shouldStop?: () => boolean } = {},
 ): Promise<QueueAgentState | null> {
   if (!/^\d{2,7}$/.test(queueExtension)) throw new Error('Invalid queue extension');
   const host = process.env.FS_ESL_HOST;
@@ -362,13 +415,17 @@ export async function waitForQueueAgentAnswer(
     Math.max(500, Math.min(Number(process.env.FS_ESL_TIMEOUT_MS || 3000), 10_000)),
   );
   const deadline = Date.now() + Math.max(5, Math.min(timeoutSeconds, 120)) * 1000;
-  const answeredStates = new Set(['in a queue call', 'in queue call', 'in a call', 'busy']);
+  const tracker = new AgentAnswerTracker();
   try {
     await client.connect();
     const members = await getQueueMembers(queueExtension);
     console.log(`[esl-agent-answer]: START queue=${queueExtension} timeout=${timeoutSeconds}s members=${members.map(m => `${m.extension}:${m.agent}`).join(',') || 'none'}`);
     let pollNumber = 0;
     while (Date.now() < deadline) {
+      if (options.shouldStop?.()) {
+        console.log(`[esl-agent-answer]: STOPPED queue=${queueExtension} (caller ended the wait)`);
+        return null;
+      }
       pollNumber += 1;
       for (const member of members) {
         try {
@@ -377,7 +434,10 @@ export async function waitForQueueAgentAnswer(
           if (pollNumber === 1 || pollNumber % 7 === 0) {
             console.log(`[esl-agent-answer]: POLL queue=${queueExtension} extension=${member.extension} agent=${member.agent} status=${status.trim()} state=${state.trim()}`);
           }
-          if (answeredStates.has(state.trim().toLowerCase())) {
+          if (pollNumber === 1 && isAgentOnCallState(state)) {
+            console.log(`[esl-agent-answer]: IGNORE queue=${queueExtension} extension=${member.extension} — already on a call when this transfer started`);
+          }
+          if (tracker.observe(member.agent, state, pollNumber === 1)) {
             const result: QueueAgentState = {
               agent: member.agent,
               extension: member.extension,

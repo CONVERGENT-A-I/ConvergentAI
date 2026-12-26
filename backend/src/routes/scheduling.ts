@@ -15,6 +15,7 @@ import {
   type SchedulingRoute,
 } from '../services/google-calendar.js';
 import { sendBookingNotification } from '../services/booking-notification.js';
+import { pbxConnectTimeoutMillis } from '../utils/pbx-db.js';
 
 const { Pool } = pkg;
 const router = Router();
@@ -30,6 +31,7 @@ const applicationDb = new Pool({
 });
 const pbxDb = new Pool({
   host: process.env.FSPBX_DB_HOST,
+  connectionTimeoutMillis: pbxConnectTimeoutMillis(),
   user: process.env.FSPBX_DB_USER || 'fusionpbx',
   password: process.env.FSPBX_DB_PASSWORD,
   database: process.env.FSPBX_DB_NAME || 'fusionpbx',

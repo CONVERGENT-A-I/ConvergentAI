@@ -86,6 +86,8 @@ export default function FloatingCTA() {
   const [pendingMode, setPendingMode] = useState<PendingMode>("video");
   // Section 0 first screen (S0-24/25/26) — set only when the backend runs with SECTION_0_ENABLED (from /api/get-token).
   const [section0Ui, setSection0Ui] = useState<{ lender: Section0Lender | null } | null>(null);
+  // Stage 6 Phase 1 — set only when the backend runs with STAGE_6_ENABLED (from /api/get-token).
+  const [stage6Ui, setStage6Ui] = useState(false);
   const [awaitingChannel, setAwaitingChannel] = useState(false); // channel cards showing, mic off
   const [micOnAfterCard, setMicOnAfterCard] = useState(false); // Voice / Video card tapped → mic on
   const freshStartRef = useRef(false); // a brand-new conversation (Ailana button / Start fresh), not a restore
@@ -589,6 +591,7 @@ export default function FloatingCTA() {
       }
 
       tokenFetchedAtRef.current = Date.now();
+      setStage6Ui(Boolean(data.stage6?.enabled));
       // Section 0: only a brand-new conversation shows the channel cards (never a restore or a retry).
       if (data.section0?.enabled) {
         setSection0Ui({ lender: data.section0.lender ?? null });
@@ -1702,6 +1705,10 @@ export default function FloatingCTA() {
                                   console.log("[ui-stage]: Stage updated to", stage, profile);
                                   setActiveStage(stage);
                                   if (profile) setBorrowerProfile(profile);
+                                  // Stage 6: back from a loan officer call mid-application — the transfer closed the
+                                  // affordability panel, but the borrower has not reached it yet, so let it open again.
+                                  const resumedAfterCall = Boolean((profile as any)?.stage6_resumed_after_call);
+                                  if (resumedAfterCall) setPanelClosedByUser(false);
 
                                   // Auto-OPEN the panel at Stage 2.5 — only if not already submitted and not closed by user
                                   const isAusSubmitted = Boolean(
@@ -1716,7 +1723,7 @@ export default function FloatingCTA() {
                                     pendingMode !== "loan-officer" &&
                                     profile?.affordability_panel_rendered &&
                                     !(profile as any)?.affordability_panel_closed &&
-                                    !panelClosedByUser &&
+                                    (resumedAfterCall || !panelClosedByUser) &&
                                     !isAusSubmitted
                                   ) {
                                     setIsAffordabilityPanelOpen(true);
@@ -1988,7 +1995,7 @@ export default function FloatingCTA() {
                                             callSeconds={mloCallSeconds}
                                           />
                                         ) : (
-                                          <LoanOfficerQueueUI />
+                                          <LoanOfficerQueueUI stage6={stage6Ui} />
                                         )
                                       ) : (
                                         <VideoStage

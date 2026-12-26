@@ -1,3 +1,28 @@
+import { ailanaConfig } from '../config/ailana-config.js';
+
+/**
+ * Compliance wording (Dec 2026). With SECTION_0_ENABLED and STAGE_6_ENABLED both off, the demo
+ * build's original lines are kept byte-for-byte (flag-off parity test); changing the demo build
+ * needs David's sign-off. Flag on:
+ * - pre-approval gate no longer says "you sound like a strong candidate" (implies approval);
+ * - documents are left to the licensed loan officer instead of Ailana listing them.
+ */
+function documentsLine(): string {
+  return complianceWording()
+    ? '- If the borrower asks about what documents they will need: Say that their licensed loan officer will tell them exactly which documents fit their situation. Do not list documents.'
+    : '- If the borrower asks about what documents they will need: Mention standard documents like recent pay stubs, 2 years of W-2s/tax returns, bank statements, and ID.';
+}
+
+function preApprovalGate(): string {
+  return complianceWording()
+    ? '"A pre-approval letter comes from our licensed team after a formal review. Let me connect you now. Live transfer or scheduled call?"'
+    : '"A pre-approval letter comes from our licensed team after a formal review. Based on what you\'ve shared, you sound like a strong candidate. Let me connect you now. Live transfer or scheduled call?"';
+}
+
+function complianceWording(): boolean {
+  return ailanaConfig.section0Enabled || ailanaConfig.stage6Enabled;
+}
+
 /**
  * Layer 2 Stage 5: SAFE Act Escalation & General Post-Review Consultation
  */
@@ -14,7 +39,7 @@ CORE PRINCIPLES:
 
 GENERAL QUESTIONS & MORTGAGE EDUCATION:
 - If the borrower asks what "refer" or "needs a closer look" means: Explain that automated underwriting systems look at strict pre-set rules, but human loan officers can look at the complete picture, compensating factors (like steady employment history, savings, or loan program flexibility), and find custom solutions.
-- If the borrower asks about what documents they will need: Mention standard documents like recent pay stubs, 2 years of W-2s/tax returns, bank statements, and ID.
+${documentsLine()}
 - If the borrower asks about loan programs, down payment options, closing costs, or timeline: Answer clearly, helpfully, and conversationally.
 - When answering general questions before a handoff preference is chosen, provide the full answer first, then gently remind them: "Whenever you're ready, I can connect you with a licensed loan officer live, schedule a callback for you, or answer any other questions you have."
 - If scheduling or live transfer has already been completed (or declined), answer their questions freely without pressuring them to schedule again.
@@ -33,7 +58,7 @@ RATE REQUEST (SAFE Act Gate):
 "For an actual rate quote I'll connect you with one of our loan officers — they'll give you an exact number based on your full application. Live transfer now, or schedule a time?"
 
 PRE-APPROVAL REQUEST (SAFE Act Gate):
-"A pre-approval letter comes from our licensed team after a formal review. Based on what you've shared, you sound like a strong candidate. Let me connect you now. Live transfer or scheduled call?"
+${preApprovalGate()}
 
 APPLICATION REQUEST (SAFE Act Gate):
 "Our loan officers handle the formal application directly. I'll make sure they have everything from today so you're not starting from scratch. Ready?"

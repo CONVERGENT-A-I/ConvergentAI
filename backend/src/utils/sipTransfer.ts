@@ -202,10 +202,16 @@ export async function transferRoomToMloQueue({
   roomName,
   zip,
   userIdentity,
+  ringback = true,
 }: {
   roomName: string;
   zip?: string;
   userIdentity?: string;
+  /**
+   * Play ringback to the room while the SIP leg is set up. Stage 6 turns this off:
+   * Ailana speaks during the wait, and a ring tone under her voice is noise.
+   */
+  ringback?: boolean;
 }) {
   if (!roomName) {
     throw new Error('roomName is required');
@@ -295,8 +301,9 @@ export async function transferRoomToMloQueue({
         // This covers SIP/trunk setup only. FusionPBX answers on behalf of the
         // queue, so the human answer timeout is enforced separately over ESL.
         ringingTimeout: effectiveRingingTimeout,
-        // Play ringback to the caller while we wait for the agent to pick up.
-        playDialtone: true,
+        // Play ringback to the caller while we wait for the agent to pick up
+        // (off under Stage 6, where Ailana speaks during the wait).
+        playDialtone: ringback,
       }
     );
 

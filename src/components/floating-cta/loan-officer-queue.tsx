@@ -33,7 +33,15 @@ export function parseLoanOfficerQueueDisplay(
   };
 }
 
-export function LoanOfficerQueueUI() {
+interface LoanOfficerQueueUIProps {
+  /**
+   * Stage 6 Phase 1: Ailana keeps talking while the loan officers ring, so the screen shows a
+   * plain connection status ("Connecting you with a loan officer") instead of a hold-queue look.
+   */
+  stage6?: boolean;
+}
+
+export function LoanOfficerQueueUI({ stage6 = false }: LoanOfficerQueueUIProps = {}) {
   const beams = useMemo(() => {
     return Array.from({ length: 5 }, (_, i) => ({
       id: i,
@@ -52,14 +60,17 @@ export function LoanOfficerQueueUI() {
         </div>
       </div>
       <h3 className="text-xl font-bold text-white mb-2 tracking-tight">
-        Connecting to Loan Officer
+        {stage6 ? "Connecting you with a loan officer" : "Connecting to Loan Officer"}
       </h3>
       <div className="flex items-center gap-2 mb-8">
         <Loader2 className="w-4 h-4 text-[#00b4d8]/70 animate-spin" />
-        <p className="text-[#00b4d8]/70 text-sm max-w-xs text-center font-medium">
-          You're in the queue...
-        </p>
+        {!stage6 && (
+          <p className="text-[#00b4d8]/70 text-sm max-w-xs text-center font-medium">
+            You're in the queue...
+          </p>
+        )}
       </div>
+      {!stage6 && (<>
 
       {/* Decorative equalizer for hold music */}
       <div className="flex items-center justify-center gap-1.5 opacity-80 mb-12">
@@ -84,6 +95,7 @@ export function LoanOfficerQueueUI() {
           Your call is important to us
         </p>
       </div>
+      </>)}
     </div>
   );
 }
