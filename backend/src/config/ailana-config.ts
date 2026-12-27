@@ -45,7 +45,11 @@ export const ailanaConfig = {
   get groqApiKey() { return process.env.GROQ_API_KEY ?? ''; },
   get openaiApiKey() { return process.env.OPENAI_API_KEY ?? ''; },
   get cartesiaKey() { return process.env.CARTESIA_KEY ?? ''; },
-  get cartesiaVoiceId() { return process.env.AILANA_VOICE_ID ?? 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4'; },
+  // Kira (Cartesia stock, US female, described as emotive) — trial from Dec 27, 2026 for the
+  // "such" → "sooch" pronunciation issue. Previous default: Skylar 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4'.
+  // get cartesiaVoiceId() { return process.env.AILANA_VOICE_ID || '57dcab65-68ac-45a6-8480-6c4c52ec1cd1'; },
+  // Kira only, for testing: AILANA_VOICE_ID is ignored while this line is active.
+  get cartesiaVoiceId() { return '57dcab65-68ac-45a6-8480-6c4c52ec1cd1'; },
   cartesiaModel: process.env.CARTESIA_MODEL ?? 'cartesia/sonic-3.5',
   get elevenlabsApiKey() { return process.env.ELEVENLABS_API_KEY ?? ''; },
   get elevenlabsVoiceId() { return process.env.ELEVENLABS_VOICE_ID ?? 'EST9Ui6982FZPSi7gCHi'; },

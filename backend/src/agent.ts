@@ -1904,7 +1904,7 @@ export default defineAgent({
     console.log(`[agent]: flags SECTION_0_ENABLED=${ailanaConfig.section0Enabled} STAGE_6_ENABLED=${ailanaConfig.stage6Enabled} EXPRESSIVE_MODE=${ailanaConfig.expressiveMode} tts=${ttsModel}`);
     const sessionTts = new inference.TTS({
       model: ttsModel as any,
-      voice: ailanaConfig.cartesiaVoiceId || 'a167e0f3-df7e-4d52-a9c3-f949145efdab',
+      voice: ailanaConfig.cartesiaVoiceId,
       sampleRate: 24000,
       language: (isSonic36 ? 'en-US' : 'en') as any,
       modelOptions: {
