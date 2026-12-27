@@ -15,9 +15,10 @@ if (!process.env.DATABASE_URL) {
 
 // Log DATABASE_URL status for debugging
 console.log('[agent] DATABASE_URL status:', process.env.DATABASE_URL ? '✅ PRESENT' : '❌ MISSING');
-import { type JobContext, ServerOptions, cli, voice, llm, inference, defineAgent } from '@livekit/agents';
+import { type JobContext, ServerOptions, cli, voice, llm, inference, stt, defineAgent } from '@livekit/agents';
 import { RoomEvent, TrackKind } from '@livekit/rtc-node';
 import { fileURLToPath } from 'url';
+import { TransformStream as NodeTransformStream } from 'node:stream/web'; // the SDK's STT stream type
 import { applyContactUpdates } from './utils/profile-sync.js';
 import * as openai from '@livekit/agents-plugin-openai';
 import * as silero from '@livekit/agents-plugin-silero';
@@ -70,6 +71,23 @@ import {
   S6_TEXT,
   S6_FOLLOW_UP,
 } from './stage6/wait-segments.js';
+import {
+  ZIP_ASK,
+  ZIP_ASK_AFTER_NO,
+  ZIP_ASK_TYPED,
+  ZIP_NO_QUEUE_GIVE_UP,
+  classifyZipConfirmReply,
+  isLiveConnectRequest,
+  lowestDigitConfidence,
+  stateCodeForZip,
+  zipConfirmPrompt,
+  zipConfirmRepeat,
+  zipCorrectionIn,
+  zipNoQueuePrompt,
+  zipPlace,
+  zipReadBackPrompt,
+  zipReadBackReason,
+} from './stage6/transfer-zip.js';
 import { checkExpectedFacts, type ExpectedFacts } from './section0/sim-checks.js';
 import {
   POST_CALL_CALLBACK_UNAVAILABLE,
@@ -280,6 +298,15 @@ class AilanaVoiceAgent extends voice.Agent {
   public stage6WillAnnounce: () => boolean = () => false;
   /** Stage 6 post-call: open the calendar flow for a requested callback. Returns what to say when it cannot open, else null. */
   public startPostCallCallback: (() => Promise<string | null>) | null = null;
+  /** Stage 6: lowest speech-recognition confidence of the digits heard since it was last taken. */
+  private digitConfidence: number | null = null;
+
+  /** Stage 6: read (and clear) the digit confidence for the turn that just ended. */
+  takeDigitConfidence(): number | null {
+    const c = this.digitConfidence;
+    this.digitConfidence = null;
+    return c;
+  }
 
   constructor(
     options: voice.AgentOptions<any>,
@@ -320,7 +347,20 @@ class AilanaVoiceAgent extends voice.Agent {
 
   override async sttNode(audio: any, modelSettings: any) {
     this.metrics.markSttStart();
-    return super.sttNode(audio, modelSettings);
+    const events = await super.sttNode(audio, modelSettings);
+    if (!events || !ailanaConfig.stage6Enabled) return events;
+    // Stage 6: note how sure the recogniser was of any digits (a ZIP is dialled on them). Pass-through only.
+    const note = (ev: any) => {
+      if (typeof ev === 'string' || ev?.type !== stt.SpeechEventType.FINAL_TRANSCRIPT) return;
+      const c = lowestDigitConfidence(ev.alternatives?.[0]);
+      if (c !== null) this.digitConfidence = this.digitConfidence === null ? c : Math.min(this.digitConfidence, c);
+    };
+    return events.pipeThrough(new NodeTransformStream<any, any>({
+      transform(ev, controller) {
+        try { note(ev); } catch { /* never block the transcript */ }
+        controller.enqueue(ev);
+      },
+    }));
   }
 
   override async llmNode(chatCtx: any, toolCtx: any, modelSettings: any): ReturnType<typeof voice.Agent.prototype.llmNode> {
@@ -1043,7 +1083,8 @@ class AilanaVoiceAgent extends voice.Agent {
 
         profile.property_type = detectedType;
         profile.property_type_confirmed = true;
-        if (zipMatch && !profile.zip_code) {
+        // Stage 6: a ZIP in this answer replaces an earlier location (self-correction / more specific).
+        if (zipMatch && (!profile.zip_code || ailanaConfig.stage6Enabled)) {
           profile.zip_code = zipMatch[0];
         }
 
@@ -1895,8 +1936,10 @@ export default defineAgent({
 
     const voiceMloTransfer = {
       active: false,
-      phase: 'idle' as 'idle' | 'awaiting_zip' | 'dispatching' | 'ringing',
+      phase: 'idle' as 'idle' | 'awaiting_zip' | 'awaiting_zip_confirmation' | 'checking_zip' | 'dispatching' | 'ringing',
       zip: null as string | null,
+      /** Stage 6: the one extra check of a ZIP given in reply has been asked for this request. */
+      readBackAsked: false,
       zipAttempts: 0,
       lastZipPromptAt: 0,
       requestedAt: 0,
@@ -1915,7 +1958,7 @@ export default defineAgent({
       const parsed = Number(process.env[name]);
       return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
     };
-    let requestMloTransferHandler: (text: string) => Promise<boolean> = async () => false;
+    let requestMloTransferHandler: (text: string, typed?: boolean) => Promise<boolean> = async () => false;
     let activeAvatarSession: any = null;
 
     // ── Loan officer call state (all builds) ──
@@ -1932,6 +1975,8 @@ export default defineAgent({
       contextManager.onAgentTurn(text).catch(err => console.error('[stage6]: failed to persist segment:', err));
       return session.say(text, { addToChatCtx: true });
     };
+    // Stage 6 ZIP confirmation runs in voice and in text-only chat (the wait segments are voice only).
+    const zipConfirmApplies = () => ailanaConfig.stage6Enabled && !simCtx;
     const stage6Recap = (): string | null => {
       const p: any = contextManager.getProfile();
       const ledgerArea = ailanaConfig.section0Enabled
@@ -1945,14 +1990,20 @@ export default defineAgent({
         cashOut: p.refinance_type === 'cash_out',
       });
     };
-    /** The ZIP a Stage 6 transfer would route on right now, or null (then the browser supplies one). */
+    /** Stage 6: the browser's IP-detected ZIP, kept apart from the ZIP the borrower states. */
+    const detectedZip = (): string | null => {
+      const z = String((contextManager.getProfile() as any).detected_zip || '');
+      return /^\d{5}$/.test(z) ? z : null;
+    };
+    /** The ZIP a Stage 6 transfer would route on right now, or null (then the borrower is asked). */
     const stage6TransferZip = (): string | null => {
       const fromTransfer = voiceMloTransfer.zip;
       if (fromTransfer && /^\d{5}$/.test(fromTransfer)) return fromTransfer;
       const fromLastCall = String((contextManager.getProfile() as any).mlo_call_zip || '');
       if (/^\d{5}$/.test(fromLastCall)) return fromLastCall; // a second call after a completed one
       const fromProfile = profileZip();
-      return /^\d{5}$/.test(fromProfile) ? fromProfile : null;
+      if (/^\d{5}$/.test(fromProfile)) return fromProfile;
+      return detectedZip(); // last resort — the borrower confirms it before anything rings
     };
     /** Stop the wait segments after the current sentence (no-op when none are playing). */
     const stopStage6Segments = async () => {
@@ -2164,9 +2215,9 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         }
       }
       const stateCode = input.queueName?.match(/_mlo_([a-z]{2})$/i)?.[1]?.toUpperCase();
-      const stateNames = new Intl.DisplayNames(['en'], { type: 'region' });
+      // US state names — Intl's region list reads these codes as countries ("TN" → Tunisia).
       const queueDisplayName = stateCode
-        ? `${stateNames.of(stateCode) || stateCode} Loan Officer queue`
+        ? `${(stateNameFor(stateCode) || stateCode).replace(/^the /, '')} Loan Officer queue`
         : 'assigned Loan Officer queue';
       const queueLabel = input.queueNumber
         ? `${queueDisplayName} (${input.queueNumber})`
@@ -2209,7 +2260,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         // ring/noise trigger STT and causes Ailana to speak over the officer.
       voiceMloTransfer.active = true;
       voiceMloTransfer.phase = 'ringing';
-      voiceMloTransfer.zip = String(opts?.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5) || null;
+      voiceMloTransfer.zip = String(opts?.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5) || detectedZip();
       isHibernating = true;
       const mloZipSource = opts?.zip ? 'opts.zip' : contextManager.getProfile().zip_code ? 'profile.zip_code' : '(empty)';
       console.log(`[agent]: 📞 MLO transfer START — zip=${voiceMloTransfer.zip || '(empty)'} source=${mloZipSource} room=${ctx.room.name}`);
@@ -2250,13 +2301,15 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       try {
         const { resolveQueueForZip } = await import('./lib/zipResolver.js');
         const { getStableQueueAvailability, waitForQueueAgentAnswer } = await import('./services/freeswitch-esl.js');
-        const requestedZip = String(opts?.zip || voiceMloTransfer.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
+        const requestedZip = String(opts?.zip || voiceMloTransfer.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5) || detectedZip() || '';
         console.log(`[agent-mlo]: Step 1 — resolving queue for zip="${requestedZip || '(empty)'}"`);
         // Stage 6: 6-S1 plays at once ("always") — before the database lookup, so the borrower never
         // waits in silence. The state comes from what is already known; without it 6-S1 names none.
         if (stage6 && /^\d{5}$/.test(requestedZip)) {
           const known = contextManager.getProfile();
-          const knownState = stateNameFor(stateCodeFromLocation(known.pre_stated_location)) ?? stateNameFor(stateCodeFromLocation(known.zip_code));
+          // The ZIP being dialled names the state; not for an IP-detected one (it may be outside the US).
+          const zipState = requestedZip !== detectedZip() ? stateNameFor(stateCodeOfZip(requestedZip, cachedZipRoute(requestedZip))) : null;
+          const knownState = zipState ?? stateNameFor(stateCodeFromLocation(known.pre_stated_location)) ?? stateNameFor(stateCodeFromLocation(known.zip_code));
           stage6Player = new WaitSegmentPlayer(stage6Say, (id) => console.log(`[stage6]: segment ${id} (queue lookup running)`));
           stage6Player.start([{ id: '6-S1', text: s1Text(knownState) }], stage6Tracker);
         }
@@ -2413,7 +2466,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           console.warn(`[agent-mlo]: Unexpected SIP/ESL error — check FreeSWITCH ESL connectivity and SIP trunk config. error="${safeErrorMessage(err)}"`);
         }
 
-        const requestedZip = String(opts?.zip || voiceMloTransfer.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5);
+        const requestedZip = String(opts?.zip || voiceMloTransfer.zip || contextManager.getProfile().zip_code || '').replace(/\D/g, '').slice(0, 5) || detectedZip() || '';
         let queueName: string | null = null;
         let queueNumber: string | null = null;
         try {
@@ -2507,7 +2560,13 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
     // sees the confirmation popup before anything is connected.
     // The actual SIP transfer fires when the user clicks "Continue" (SYSTEM_TRANSFER_MLO),
     // OR after a 5 s timeout if no confirmation arrives — the popup is a UX hint, not a hard gate.
-    const sendMloPopupTrigger = async () => {
+    const sendMloPopupTrigger = async (opts?: { confirmZip?: boolean }) => {
+      // Stage 6: the borrower first confirms the ZIP (and its area); the transfer rings once they do.
+      // (The Section 0 transfer tool says "connecting you" itself, so it skips the question.)
+      if (zipConfirmApplies() && opts?.confirmZip !== false) {
+        void startZipConfirmation(stage6TransferZip());
+        return;
+      }
       // Stage 6: with a usable ZIP, start the transfer now — no browser round trip and no 5 s
       // fallback before ringing. performMloTransfer still tells the frontend to switch modes.
       // Without a ZIP, keep the existing path (the browser supplies the detected ZIP).
@@ -2585,6 +2644,225 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       updateSessionInstructions();
       sendStageUpdate(contextManager.getActiveStage()).catch(err => console.warn(err));
       return contextManager.getPendingField();
+    };
+
+    // ── Stage 6: the borrower confirms the ZIP (and its area) before a transfer rings ──
+    // Each known ZIP is looked up in the routing database in the background (the same lookup the
+    // transfer uses), so the area named matches the queue that will ring and a ZIP with no licensed
+    // team is caught before "yes". Slow or unreachable database → the ZIP prefix table is used.
+    type ZipRoute = { ok: true; stateCode: string | null; hasQueue: boolean } | { ok: false };
+    const zipRoutes = new Map<string, { at: number; promise: Promise<ZipRoute>; value?: ZipRoute }>();
+    const lookupZipRoute = (zip: string): Promise<ZipRoute> => {
+      const hit = zipRoutes.get(zip);
+      if (hit && (!hit.value || hit.value.ok || Date.now() - hit.at < 60_000)) return hit.promise;
+      const entry: { at: number; promise: Promise<ZipRoute>; value?: ZipRoute } = { at: Date.now(), promise: Promise.resolve({ ok: false }) };
+      entry.promise = (async (): Promise<ZipRoute> => {
+        try {
+          const { resolveQueueForZip } = await import('./lib/zipResolver.js');
+          const queue = await resolveQueueForZip(zip);
+          return queue ? { ok: true, stateCode: queue.stateCode, hasQueue: true } : { ok: true, stateCode: null, hasQueue: false };
+        } catch (error) {
+          console.warn(`[stage6]: routing lookup for ZIP ${zip} failed — using the ZIP prefix table: ${safeErrorMessage(error)}`);
+          return { ok: false };
+        }
+      })().then((value) => { entry.value = value; return value; });
+      zipRoutes.set(zip, entry);
+      return entry.promise;
+    };
+    const zipRouteWithin = (zip: string, ms: number): Promise<ZipRoute> =>
+      Promise.race([lookupZipRoute(zip), new Promise<ZipRoute>((resolve) => setTimeout(() => resolve({ ok: false }), ms))]);
+    const cachedZipRoute = (zip: string): ZipRoute | null => zipRoutes.get(zip)?.value ?? null;
+    /** Start the lookups for every ZIP already known, so they are ready before anyone asks to transfer. */
+    const prefetchKnownZips = () => {
+      if (!zipConfirmApplies()) return;
+      for (const z of [profileZip(), detectedZip(), voiceScheduling.zipCode]) {
+        if (z && /^\d{5}$/.test(z)) void lookupZipRoute(z);
+      }
+    };
+    /** The routing database's state when known, else the ZIP prefix table's. */
+    const stateCodeOfZip = (zip: string, route: ZipRoute | null): string | null =>
+      route && route.ok && route.stateCode ? route.stateCode : stateCodeForZip(zip);
+    const placeForZip = (zip: string, route: ZipRoute | null = cachedZipRoute(zip)) => {
+      const detected = { zip: detectedZip(), place: (contextManager.getProfile() as any).detected_zip_place };
+      if (detected.zip === zip) return zipPlace(zip, detected);
+      return stateNameFor(stateCodeOfZip(zip, route));
+    };
+    /** The state the borrower named for the home ("Chattanooga, TN"), if any — never a ZIP's. */
+    const statedStateCode = (): string | null => {
+      const p: any = contextManager.getProfile();
+      const zipField = String(p.zip_code || '');
+      return stateCodeFromLocation(p.pre_stated_location)
+        ?? (/^\d{5}$/.test(zipField) ? null : stateCodeFromLocation(zipField));
+    };
+    const zipMinConfidence = () => readBoundedNumber('STAGE_6_ZIP_MIN_CONFIDENCE', 0.7, 0, 1);
+    /** Digit confidence of the last spoken turn (null when typed or not reported). */
+    let lastTurnDigitConfidence: number | null = null;
+
+    const sayTransferLine = (text: string) => {
+      setTimeout(() => {
+        if (shuttingDown || isHibernating) return;
+        if (voiceMuted) {
+          // Text-only chat: send it as a chat message, like every other text-only reply.
+          contextManager.onAgentTurn(text).catch(err => console.error('[stage6]: failed to persist transfer prompt:', err));
+          void (async () => {
+            try { await ctx.room.localParticipant?.sendText(text, { topic: 'lk.chat' }); }
+            catch { await ctx.room.localParticipant?.sendChatMessage(text).catch(() => undefined); }
+          })();
+          return;
+        }
+        try { void stage6Say(text); } catch (error) { console.warn(`[stage6]: transfer prompt failed: ${safeErrorMessage(error)}`); }
+      }, 0);
+    };
+    const resetTransferRequest = () => {
+      voiceMloTransfer.active = false;
+      voiceMloTransfer.phase = 'idle';
+      voiceMloTransfer.zip = null;
+      voiceMloTransfer.readBackAsked = false;
+      voiceMloTransfer.zipAttempts = 0;
+      voiceMloTransfer.lastZipPromptAt = 0;
+    };
+    /** Nothing rang: put the application back where the transfer request found it. */
+    const putApplicationBack = () => {
+      const pos = contextManager.takeFlowPosition();
+      if (!pos) return;
+      if (ailanaConfig.section0Enabled) contextManager.clearHandoff();
+      const field = restoreFlowPosition(pos);
+      console.log(`[stage6]: transfer not started — application position restored stage=${contextManager.getActiveStage()} field=${field}`);
+    };
+    /** A ZIP with no licensed team: ask for another, or after two give up and carry on. */
+    const zipHasNoQueue = (zip: string) => {
+      voiceMloTransfer.zipAttempts += 1;
+      console.log(`[stage6]: ZIP ${zip} has no licensed loan officer queue (attempt ${voiceMloTransfer.zipAttempts})`);
+      if (voiceMloTransfer.zipAttempts >= 2) {
+        resetTransferRequest();
+        putApplicationBack();
+        sayTransferLine(ZIP_NO_QUEUE_GIVE_UP);
+        return;
+      }
+      voiceMloTransfer.phase = 'awaiting_zip';
+      voiceMloTransfer.zip = null;
+      sayTransferLine(zipNoQueuePrompt(zip));
+    };
+    /** Ask the borrower to confirm the ZIP the transfer would ring on (or for one, when none is known). */
+    const startZipConfirmation = async (zip: string | null) => {
+      voiceMloTransfer.active = true;
+      voiceMloTransfer.requestedAt = Date.now();
+      voiceMloTransfer.zipAttempts = 0;
+      voiceMloTransfer.readBackAsked = false;
+      voiceMloTransfer.lastZipPromptAt = Date.now();
+      if (!zip) {
+        voiceMloTransfer.phase = 'awaiting_zip';
+        voiceMloTransfer.zip = null;
+        console.log('[stage6]: no ZIP known — asking for it before the transfer');
+        sayTransferLine(ZIP_ASK);
+        return;
+      }
+      voiceMloTransfer.phase = 'checking_zip';
+      voiceMloTransfer.zip = zip;
+      const route = await zipRouteWithin(zip, 1500);
+      if (voiceMloTransfer.phase !== 'checking_zip' || voiceMloTransfer.zip !== zip) return; // superseded
+      if (route.ok && !route.hasQueue) { zipHasNoQueue(zip); return; }
+      voiceMloTransfer.phase = 'awaiting_zip_confirmation';
+      const place = placeForZip(zip, route);
+      const source = zip === detectedZip() && zip !== profileZip() ? 'ip_detected' : 'stated';
+      console.log(`[stage6]: confirming the transfer ZIP zip=${zip} place=${place || '(none)'} source=${source} routing=${route.ok ? 'database' : 'prefix table'}`);
+      sayTransferLine(zipConfirmPrompt(zip, place));
+    };
+    const dispatchConfirmedTransfer = (zip: string): boolean => {
+      voiceMloTransfer.phase = 'dispatching';
+      voiceMloTransfer.zip = zip;
+      voiceMloTransfer.readBackAsked = false;
+      voiceMloTransfer.zipAttempts = 0;
+      voiceMloTransfer.lastZipPromptAt = 0;
+      contextManager.getProfile().zip_code = zip; // the borrower confirmed or gave it
+      voiceScheduling.active = false;
+      voiceScheduling.slots = [];
+      console.log(`[stage6]: transfer ZIP confirmed zip=${zip} — dialling`);
+      setTimeout(() => {
+        handleSystemMessages('SYSTEM_TRANSFER_MLO', undefined, { zip })
+          .catch(error => console.error(`[stage6]: transfer handler failed: ${safeErrorMessage(error)}`));
+      }, 0);
+      return true;
+    };
+    /**
+     * A ZIP the borrower gave in reply: dial at once, unless it has no licensed team, or it looks
+     * misheard / conflicts with the state they named — then one short read-back first (once per request).
+     */
+    const takeGivenZip = async (zip: string, typed: boolean) => {
+      const confidence = typed ? null : lastTurnDigitConfidence;
+      voiceMloTransfer.phase = 'checking_zip';
+      voiceMloTransfer.zip = zip;
+      const route = await zipRouteWithin(zip, 1500);
+      if (voiceMloTransfer.phase !== 'checking_zip' || voiceMloTransfer.zip !== zip) return; // superseded
+      if (route.ok && !route.hasQueue) { zipHasNoQueue(zip); return; }
+      const zipState = stateCodeOfZip(zip, route);
+      const statedState = statedStateCode();
+      const reason = voiceMloTransfer.readBackAsked
+        ? null
+        : zipReadBackReason({ typed, confidence, minConfidence: zipMinConfidence(), zipState, statedState });
+      console.log(`[stage6]: ZIP given in reply zip=${zip} typed=${typed} confidence=${confidence ?? 'n/a'} state=${zipState || '?'} stated=${statedState || '-'} check=${reason || 'none'}`);
+      if (!reason) { dispatchConfirmedTransfer(zip); return; }
+      voiceMloTransfer.readBackAsked = true;
+      voiceMloTransfer.phase = 'awaiting_zip_confirmation';
+      sayTransferLine(zipReadBackPrompt({
+        zip,
+        spoken: !voiceMuted,
+        reason,
+        place: placeForZip(zip, route),
+        zipStateName: stateNameFor(zipState),
+        statedStateName: stateNameFor(statedState),
+      }));
+    };
+    /** One borrower turn of a Stage 6 transfer request. true = handled here; false = normal reply. */
+    const stage6TransferTurn = (text: string, spokenZip: string, wantsTransfer: boolean, typed: boolean): boolean => {
+      const phase = voiceMloTransfer.phase;
+      if (phase === 'dispatching' || phase === 'ringing' || phase === 'checking_zip' || mloTransferPending) {
+        console.log('[stage6]: duplicate utterance suppressed while the transfer is starting.');
+        return true;
+      }
+      const asked = voiceMloTransfer.active && (phase === 'awaiting_zip' || phase === 'awaiting_zip_confirmation');
+      if (!asked) {
+        void startZipConfirmation(spokenZip || stage6TransferZip());
+        return true;
+      }
+      // A ZIP given in reply is the one the borrower wants (same ZIP = "yes").
+      if (spokenZip && spokenZip === voiceMloTransfer.zip && phase === 'awaiting_zip_confirmation') return dispatchConfirmedTransfer(spokenZip);
+      if (spokenZip) { void takeGivenZip(spokenZip, typed); return true; }
+      if (phase === 'awaiting_zip_confirmation' && voiceMloTransfer.zip) {
+        const reply = classifyZipConfirmReply(text);
+        if (reply === 'yes' || (reply === 'unclear' && wantsTransfer)) return dispatchConfirmedTransfer(voiceMloTransfer.zip);
+        if (reply === 'no') {
+          voiceMloTransfer.phase = 'awaiting_zip';
+          voiceMloTransfer.zip = null;
+          voiceMloTransfer.zipAttempts = 0;
+          sayTransferLine(ZIP_ASK_AFTER_NO);
+          return true;
+        }
+      }
+      // Unclear, or still no ZIP: ask once more, then let the conversation carry on.
+      voiceMloTransfer.zipAttempts += 1;
+      if (voiceMloTransfer.zipAttempts >= 2) {
+        console.log('[stage6]: transfer ZIP not settled after two tries — dropping the request.');
+        resetTransferRequest();
+        putApplicationBack();
+        return false;
+      }
+      sayTransferLine(phase === 'awaiting_zip_confirmation' && voiceMloTransfer.zip
+        ? zipConfirmRepeat(voiceMloTransfer.zip, placeForZip(voiceMloTransfer.zip))
+        : ZIP_ASK_TYPED);
+      return true;
+    };
+    /** A ZIP correction during callback scheduling: later slot searches and the booking use it. */
+    const noteSchedulingZipCorrection = (text: string) => {
+      const zip = zipCorrectionIn(text, normalizeSpokenZip(text));
+      if (!zip || zip === voiceScheduling.zipCode) return;
+      console.log(`[stage6]: ZIP corrected during callback scheduling ${voiceScheduling.zipCode || '(none)'} → ${zip}`);
+      voiceScheduling.zipCode = zip;
+      voiceScheduling.slots = []; // times found for the old ZIP's queue no longer apply
+      voiceScheduling.queueName = null;
+      voiceScheduling.queueNumber = null;
+      contextManager.getProfile().zip_code = zip;
+      void lookupZipRoute(zip);
     };
 
     /**
@@ -2707,7 +2985,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
               return;
             }
             (p as any).mlo_handoff_summary = summary; // travels with the profile to the loan officer
-            await sendMloPopupTrigger();
+            await sendMloPopupTrigger({ confirmZip: false });
           },
           book: async (req) => {
             (contextManager.getProfile() as any).callback_request = req;
@@ -2839,7 +3117,8 @@ PAUSE CONSTRAINTS:
     // deliver verbatim scripts (e.g. stage2_closing_offer) directly, bypassing the LLM.
     const wireAgentCallbacks = (agent: AilanaVoiceAgent) => {
       agent.isStage6TransferActive = () => stage6Running;
-      agent.stage6WillAnnounce = () => stage6Applies() && stage6TransferZip() !== null;
+      // Stage 6 speaks its own line: the ZIP confirmation (or the ZIP question when none is known).
+      agent.stage6WillAnnounce = () => zipConfirmApplies();
       agent.startPostCallCallback = startPostCallCallback;
       agent.sayCallback = async (text: string) => {
         await session.say(text, { addToChatCtx: true });
@@ -2849,9 +3128,16 @@ PAUSE CONSTRAINTS:
       };
       agent.contactCardReady = contactCardReady;
       agent.globalTurnInterceptor = async (text: string) => {
+        if (zipConfirmApplies()) {
+          lastTurnDigitConfidence = agent.takeDigitConfidence(); // this spoken turn's digits only
+          prefetchKnownZips();
+        }
         if (voiceScheduling.active) {
-          console.log('[voice-scheduling]: transfer interceptor bypassed because scheduling owns the turn.');
-          return false;
+          if (zipConfirmApplies()) noteSchedulingZipCorrection(text);
+          if (!(zipConfirmApplies() && isLiveConnectRequest(text))) {
+            console.log('[voice-scheduling]: transfer interceptor bypassed because scheduling owns the turn.');
+            return false;
+          }
         }
         if (ausInFlight) {
           const isTransfer = await requestMloTransferHandler(text);
@@ -2890,7 +3176,8 @@ PAUSE CONSTRAINTS:
         }
         // Stage 6 post-call: "my call with the loan officer went great" must not re-dial the queue.
         // The reply hook's classifier decides callback / transfer / neither for these turns.
-        if (ailanaConfig.stage6Enabled && isPostCallField(contextManager.getPendingField())) return false;
+        // (A ZIP question for a second transfer is still answered here.)
+        if (ailanaConfig.stage6Enabled && isPostCallField(contextManager.getPendingField()) && !voiceMloTransfer.active) return false;
         return requestMloTransferHandler(text);
       };
     };
@@ -3361,6 +3648,7 @@ PAUSE CONSTRAINTS:
 
     let lastSentStage = contextManager.getActiveStage();
     const sendStageUpdate = async (stage: string) => {
+      prefetchKnownZips(); // Stage 6: a ZIP learned this turn is looked up before anyone asks to transfer
       try {
         const prof = contextManager.getProfile();
         const parsedRangeScore = (() => {
@@ -3588,6 +3876,12 @@ PAUSE CONSTRAINTS:
           contextManager.setActiveStage('5');
           contextManager.setCurrentPendingField(null);
           sendStageUpdate('5').catch(err => console.warn(err));
+
+          // Stage 6: confirm the ZIP first (sent as a chat message); the transfer starts on "yes".
+          if (zipConfirmApplies()) {
+            void startZipConfirmation(stage6TransferZip());
+            return;
+          }
 
           // Stage 6 speaks its own announcement (6-S1) once the queue is resolved.
           const stage6Zip = stage6Applies() ? stage6TransferZip() : null;
@@ -3929,7 +4223,7 @@ PAUSE CONSTRAINTS:
       }
     };
 
-    const handleSystemMessages = async (messageText: string, participantIdentity: string | undefined, opts?: { zip?: string }) => {
+    const handleSystemMessages = async (messageText: string, participantIdentity: string | undefined, opts?: { zip?: string; place?: unknown }) => {
       if (isHibernating && messageText !== 'SYSTEM_RESUME_AGENT') {
         console.log(`[agent]: Ignoring message while hibernating: ${messageText}`);
         return;
@@ -3943,7 +4237,16 @@ PAUSE CONSTRAINTS:
 
       if (messageText === 'SYSTEM_LOCATION_ZIP') {
         const zip = String(opts?.zip || '').replace(/\D/g, '').slice(0, 5);
-        if (/^\d{5}$/.test(zip)) {
+        if (/^\d{5}$/.test(zip) && ailanaConfig.stage6Enabled) {
+          // Stage 6: an IP lookup is only a fallback — it never replaces a ZIP the borrower stated
+          // (the stated-ZIP answer handlers skip a ZIP that is already filled in).
+          const p: any = contextManager.getProfile();
+          p.detected_zip = zip;
+          p.detected_zip_place = typeof opts?.place === 'string' ? opts.place.trim().slice(0, 80) : null;
+          if (voiceMloTransfer.active && !voiceMloTransfer.zip) voiceMloTransfer.zip = zip;
+          console.log(`[stage6]: IP-detected ZIP=${zip} place=${p.detected_zip_place || '(none)'} kept as fallback.`);
+          prefetchKnownZips();
+        } else if (/^\d{5}$/.test(zip)) {
           contextManager.getProfile().zip_code = zip;
           if (voiceMloTransfer.active) voiceMloTransfer.zip = zip;
           console.log(`[voice-mlo-transfer]: synchronized detected/customer ZIP=${zip}.`);
@@ -4038,6 +4341,27 @@ PAUSE CONSTRAINTS:
           }, delayMs);
         };
         scheduleAusProgress();
+        return;
+      }
+
+      // Stage 6: the in-session Loan Officer button. Ailana confirms the ZIP first; the screen switches to
+      // the loan officer view only when the transfer really starts (SYSTEM_TRIGGER_MLO_TRANSFER).
+      if (messageText === 'SYSTEM_REQUEST_MLO_TRANSFER') {
+        if (mloTransferPending || ['checking_zip', 'dispatching', 'ringing'].includes(voiceMloTransfer.phase)) {
+          console.log('[stage6]: Loan Officer button pressed while a transfer is already starting — ignored.');
+          return;
+        }
+        if (!zipConfirmApplies()) {
+          await performMloTransfer();
+          return;
+        }
+        if (voiceScheduling.active) {
+          voiceScheduling.active = false;
+          voiceScheduling.slots = [];
+          console.log('[stage6]: Loan Officer button pressed during callback scheduling — trying the queue again.');
+        }
+        console.log('[stage6]: Loan Officer button pressed — confirming the ZIP before the transfer.');
+        void startZipConfirmation(stage6TransferZip());
         return;
       }
 
@@ -4282,7 +4606,12 @@ PAUSE CONSTRAINTS:
       // mortgage pending field and hides findMeetingTimes/confirmMeeting from
       // the active task. Generate the reply with the scheduling prompt and the
       // same registered tools used by spoken turns.
-      if (voiceScheduling.active) {
+      if (zipConfirmApplies()) {
+        lastTurnDigitConfidence = null; // typed — nothing was misheard
+        prefetchKnownZips();
+      }
+      if (voiceScheduling.active && zipConfirmApplies()) noteSchedulingZipCorrection(messageText);
+      if (voiceScheduling.active && !(zipConfirmApplies() && isLiveConnectRequest(messageText))) {
         try {
           if (!(session as any)._started) {
             sessionStarted = true;
@@ -4309,9 +4638,10 @@ PAUSE CONSTRAINTS:
 
       // Typed chat and spoken turns must use the same deterministic ZIP and
       // transfer state. Scheduling is checked first because it owns all turns
-      // after a no-agent callback offer has started.
-      if (requestMloTransferHandler && voiceMloTransfer.active) {
-        const handled = await requestMloTransferHandler(messageText);
+      // after a no-agent callback offer has started. Stage 6: a typed "connect me" also goes
+      // through the handler, so it gets the same ZIP confirmation as a spoken one.
+      if (requestMloTransferHandler && (voiceMloTransfer.active || (zipConfirmApplies() && isLoanOfficerTransferIntent(messageText)))) {
+        const handled = await requestMloTransferHandler(messageText, true);
         if (handled) {
           void contextManager.rememberOnly(messageText); // Section 0 memory (no decisions)
           return;
@@ -4359,18 +4689,27 @@ PAUSE CONSTRAINTS:
     // Voice and UI handoffs share the exact same authoritative transfer path.
     // This prevents spoken requests from bypassing ZIP routing, ESL availability,
     // or the database-backed queue mapping used by SYSTEM_TRANSFER_MLO.
-    requestMloTransferHandler = async (rawText: string): Promise<boolean> => {
-      if (voiceScheduling.active) {
-        console.log('[voice-mlo-transfer]: ignored because conversational scheduling is active.');
-        return false;
-      }
+    requestMloTransferHandler = async (rawText: string, typed = false): Promise<boolean> => {
       const text = rawText.trim();
       const explicitTransferIntent = isLoanOfficerTransferIntent(text);
+      if (voiceScheduling.active) {
+        if (!(zipConfirmApplies() && isLiveConnectRequest(text))) {
+          console.log('[voice-mlo-transfer]: ignored because conversational scheduling is active.');
+          return false;
+        }
+        // Stage 6: asking to be connected during callback scheduling tries the queue again —
+        // the scheduling assistant cannot dial, and must not answer "nobody is available" itself.
+        voiceScheduling.active = false;
+        voiceScheduling.slots = [];
+        console.log('[stage6]: live connection requested during callback scheduling — leaving scheduling to try the queue again.');
+      }
       const postBookingAcknowledgement = /^(?:oh\s+)?(?:yes|yeah|yep|sure|okay|ok|no|nope|thanks|thank\s+you|all\s+set|please)(?:[\s.,!]+(?:yes|yeah|yep|sure|okay|ok|no|nope|thanks|thank\s+you|all\s+set|please))*[\s.,!]*$/i.test(text);
       // Stage 6: once the application was restored after an unanswered transfer, a short "no" / "yes"
       // answers the application's question — only suppress it at the end of the flow (Stage 5).
       const applicationResumed = ailanaConfig.stage6Enabled && contextManager.getActiveStage() !== '5';
-      if (voiceScheduling.completedAt > 0 && !explicitTransferIntent && postBookingAcknowledgement && !applicationResumed) {
+      // Stage 6: a "yes" / "no" while the transfer ZIP is being confirmed answers that question.
+      const zipQuestionOpen = zipConfirmApplies() && voiceMloTransfer.active;
+      if (voiceScheduling.completedAt > 0 && !explicitTransferIntent && postBookingAcknowledgement && !applicationResumed && !zipQuestionOpen) {
         // Deliver a brief wrap-up on the FIRST post-booking acknowledgement so Ailana doesn't
         // go silent.  After that, every subsequent short "okay" / "thanks" is suppressed so
         // the user can't accidentally re-trigger the scheduling flow.
@@ -4396,14 +4735,22 @@ PAUSE CONSTRAINTS:
       );
       const transferIntent = explicitTransferIntent || contextualConfirmation;
       const cancelIntent = /\b(?:never mind|nevermind|cancel|stop|do not|don't)\b[\s\S]{0,30}\b(?:transfer|connect|call|loan officer|representative)?\b/i.test(text);
+      // Stage 6: "no, don't use that one — 37403" is a ZIP correction, not a cancel.
+      const zipGivenWhileAsked = zipConfirmApplies() && !!spokenZip
+        && (voiceMloTransfer.phase === 'awaiting_zip' || voiceMloTransfer.phase === 'awaiting_zip_confirmation');
 
-      if (voiceMloTransfer.active && cancelIntent) {
+      if (voiceMloTransfer.active && cancelIntent && !zipGivenWhileAsked) {
         voiceMloTransfer.active = false;
         voiceMloTransfer.phase = 'idle';
         voiceMloTransfer.zip = null;
         voiceMloTransfer.zipAttempts = 0;
         voiceMloTransfer.lastZipPromptAt = 0;
         console.log('[voice-mlo-transfer]: customer cancelled pending transfer.');
+        if (zipConfirmApplies()) {
+          putApplicationBack(); // nothing rang — continue the application where it was
+          sayTransferLine('No problem. We can continue here with Ailana.');
+          return true;
+        }
         setTimeout(() => {
           if (!shuttingDown && !isHibernating) void session.say('No problem. We can continue here with Ailana.', { addToChatCtx: true });
         }, 0);
@@ -4411,6 +4758,7 @@ PAUSE CONSTRAINTS:
       }
 
       if (!transferIntent && !voiceMloTransfer.active) return false;
+      if (zipConfirmApplies()) return stage6TransferTurn(text, spokenZip, transferIntent, typed || voiceMuted);
 
       const profile = contextManager.getProfile();
       if (transferIntent && !voiceMloTransfer.active) {
@@ -4566,7 +4914,7 @@ PAUSE CONSTRAINTS:
         try {
           const parsed = JSON.parse(msg.message);
           if (parsed && typeof parsed === 'object') {
-            await handleSystemMessages(parsed.message ?? msg.message, identity, { zip: parsed.zip });
+            await handleSystemMessages(parsed.message ?? msg.message, identity, { zip: parsed.zip, place: parsed.place });
             return;
           }
         } catch {}
@@ -4836,7 +5184,7 @@ PAUSE CONSTRAINTS:
               );
               return;
             }
-            await handleSystemMessages(parsed.message ?? str, identity, { zip: parsed.zip });
+            await handleSystemMessages(parsed.message ?? str, identity, { zip: parsed.zip, place: parsed.place });
           } catch {
             await handleSystemMessages(str, identity);
           }
@@ -4898,7 +5246,7 @@ PAUSE CONSTRAINTS:
                 );
                 return;
               }
-              await handleSystemMessages(parsed.message ?? fullText, participant?.identity, { zip: parsed.zip });
+              await handleSystemMessages(parsed.message ?? fullText, participant?.identity, { zip: parsed.zip, place: parsed.place });
             } catch {
               await handleSystemMessages(fullText, participant?.identity);
             }

@@ -31,6 +31,8 @@ import { conversationService } from "../services/conversation-service.js";
 import { isDatabaseEnabled } from "../services/database.js";
 import { callCrsSoftPull } from "../services/crs-service.js";
 import { lookupZipData } from "../utils/zip-lookup.js";
+import { normalizeSpokenZip } from "../lib/mlo-transfer-intent.js";
+import { statedZipIn } from "../stage6/transfer-zip.js";
 import { logAffordabilityEvent } from "../utils/affordability-audit.js";
 import { FactLedger, type SerializedLedger } from "../section0/fact-ledger.js";
 import type { FactKey, GoalClass } from "../section0/fact-schema.js";
@@ -1733,6 +1735,20 @@ export class SessionContextManager {
     console.log(`[stage6]: saved the application position before the transfer stage=${pos.stage} field=${pos.field}`);
   }
 
+  /** Stage 6: a ZIP the borrower states outright ("my zip is actually 37403") replaces an earlier one. */
+  noteStatedZip(text: string): void {
+    if (!ailanaConfig.stage6Enabled) return;
+    // The soft-pull address check is about where they live, not the home they want.
+    if (/^prefill_|address/.test(this.currentPendingField || "")) return;
+    const t = this.profile.transaction_type;
+    const g = this.profile.mortgage_goal;
+    const isPurchase = !(t === "TT-REF" || t === "TT-HEL" || t === "TT-HEQ" || g === "refinance" || g === "heloc");
+    const zip = statedZipIn(text, normalizeSpokenZip(text), isPurchase);
+    if (!zip || zip === String(this.profile.zip_code || "")) return;
+    console.log(`[stage6]: borrower stated ZIP ${zip} (was ${this.profile.zip_code || "none"})`);
+    this.profile.zip_code = zip;
+  }
+
   /** Stage 6: the saved application position (read once — cleared here), or null. */
   takeFlowPosition(): { stage: string; field: string } | null {
     const p = this.profile as any;
@@ -1999,6 +2015,7 @@ export class SessionContextManager {
       return;
     }
     this.lastProcessedInput = trimmed;
+    this.noteStatedZip(trimmed);
     this.turnLog.push({ role: "user", text: trimmed, timestamp: Date.now() });
     this.turnCount += 1;
 
@@ -5658,6 +5675,22 @@ export class SessionContextManager {
       });
     }
 
+    // Stage 6: a corrected search location ("actually it's 37403") replaces the earlier one. Only
+    // added to an extraction that runs anyway, so it costs no extra call.
+    if (
+      ailanaConfig.stage6Enabled && !isRef && !isHel && this.profile.zip_code &&
+      allFields.length > 0 && !allFields.some((f) => f.name === "zip_code")
+    ) {
+      allFields.push({
+        name: "zip_code",
+        description:
+          "A new or corrected zip code or city/state for the home the borrower is looking for, stated in this message",
+        expectedType: "string",
+        additionalInstructions:
+          'Only when this message states the location of the home they are looking for, including a correction of an earlier one (e.g. "actually it\'s 37403"). Not where they live now. A 5-digit zip code (e.g. "37403") or "city, state" (e.g. "Chattanooga, TN"). Return null if this message states no such location.',
+      });
+    }
+
     return { allFields, pendingIsNumeric };
   }
 
@@ -5972,7 +6005,16 @@ export class SessionContextManager {
 
     // Also apply LLM-extracted zip_code from Q42 combined question
     const extractedZip = results.zip_code?.value;
-    if (extractedZip && !this.profile.zip_code) {
+    // Stage 6: a different location stated now is a self-correction — it replaces the earlier one.
+    // A five-digit ZIP is only replaced by another ZIP (a city named in passing must not erase it;
+    // the ZIP question before a transfer still catches a move to another city).
+    const storedZip = String(this.profile.zip_code || "").trim();
+    const newZip = String(extractedZip || "").trim();
+    const zipCorrected = ailanaConfig.stage6Enabled && !!newZip && !!storedZip &&
+      newZip.toLowerCase() !== storedZip.toLowerCase() &&
+      (!/^\d{5}$/.test(storedZip) || /^\d{5}$/.test(newZip));
+    if (zipCorrected) console.log(`[stage6]: search location corrected ${this.profile.zip_code} → ${extractedZip}`);
+    if (extractedZip && (!this.profile.zip_code || zipCorrected)) {
       this.profile.zip_code = String(extractedZip);
       console.log(
         `[context-manager] Stage2: LLM-extracted zip_code=${this.profile.zip_code}`,

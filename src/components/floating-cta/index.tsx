@@ -43,6 +43,7 @@ import { GoogleCalendarScheduler } from "./google-calendar-scheduler";
 import { AgentReadinessCheck } from "./agent-readiness-check";
 import { AvatarStatusListener, type AvatarStatus } from "./avatar-status-listener";
 import { ChannelStartTrigger } from "./channel-start-trigger";
+import { MloRequestBridge } from "./mlo-request-bridge";
 import { ChatTranscriptRecorder } from "./chat-transcript-recorder";
 import { MediaGuard } from "./media-guard";
 import { LoanOfficerLiveUI, LoanOfficerQueueUI, parseLoanOfficerQueueDisplay } from "./loan-officer-queue";
@@ -209,6 +210,8 @@ export default function FloatingCTA() {
   const [conversationalScheduling, setConversationalScheduling] = useState(false);
 
   const autoDetectedZipRef = useRef<string>("");
+  // Stage 6: set by MloRequestBridge (inside the room) — asks Ailana to confirm the ZIP before a transfer.
+  const mloRequestRef = useRef<(() => Promise<boolean>) | null>(null);
   const lastManualZipAlertRef = useRef<string>("");
   const zipWasManuallyEditedRef = useRef<boolean>(false);
   const introVideoRef = useRef<HTMLVideoElement>(null);
@@ -1892,11 +1895,13 @@ export default function FloatingCTA() {
                               />
                               <ActivityTracker />
                               <NetworkQualityBanner />
+                              {stage6Ui && <MloRequestBridge requestRef={mloRequestRef} />}
                               <ChannelStartTrigger
                                 isLivePhase={flowPhase === "live"}
                                 mode={pendingMode}
                                 awaitingChannel={awaitingChannel}
                                 zip={loanOfficerZip}
+                                zipPlace={loanOfficerCity}
                                 restoreSnapshot={activeRestoreSnapshot}
                                 onRestoreSent={() => {
                                   console.log("[session-restore]: ✅ SYSTEM_RESTORE_STATE sent. Clearing active snapshot.");
@@ -2072,7 +2077,15 @@ export default function FloatingCTA() {
                                             key={m}
                                             type="button"
                                             disabled={isDisabled}
-                                            onClick={() => handleAIAction(m)}
+                                            onClick={() => {
+                                              // Stage 6: mid-session, Ailana confirms the ZIP before the transfer rings.
+                                              const askAilana = isLoanOfficer && stage6Ui && flowPhase === "live" && pendingMode !== "loan-officer" && mloRequestRef.current;
+                                              if (askAilana) {
+                                                void askAilana().then((sent) => { if (!sent) handleAIAction(m); });
+                                                return;
+                                              }
+                                              handleAIAction(m);
+                                            }}
                                             className={`flex items-center gap-1 sm:gap-1.5 rounded-full border font-semibold transition-colors
                                               px-2 py-1.5 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs
                                               ${isDisabled

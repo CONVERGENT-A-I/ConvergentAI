@@ -13,6 +13,8 @@ interface ChannelStartTriggerProps {
   isLivePhase: boolean;
   mode: string;
   zip?: string | null;
+  /** "City, Region" the IP lookup returned with the ZIP (empty when unknown). */
+  zipPlace?: string | null;
   restoreSnapshot?: AilanaSessionSnapshot | null;
   onRestoreSent?: () => void;
   /**
@@ -26,6 +28,7 @@ export function ChannelStartTrigger({
   isLivePhase,
   mode,
   zip,
+  zipPlace,
   restoreSnapshot,
   onRestoreSent,
   awaitingChannel = false,
@@ -46,14 +49,14 @@ export function ChannelStartTrigger({
     if (!/^\d{5}$/.test(normalizedZip) || lastSyncedZip.current === normalizedZip) return;
     lastSyncedZip.current = normalizedZip;
     const payload = new TextEncoder().encode(
-      JSON.stringify({ message: "SYSTEM_LOCATION_ZIP", zip: normalizedZip })
+      JSON.stringify({ message: "SYSTEM_LOCATION_ZIP", zip: normalizedZip, place: zipPlace || undefined })
     );
     room.localParticipant.publishData(payload, { topic: "lk-chat", reliable: true })
       .catch((error) => {
         lastSyncedZip.current = null;
         console.warn("[ui-location]: Failed to synchronize ZIP with Ailana.", error);
       });
-  }, [isLivePhase, room.state, room.localParticipant, agentReady, zip]);
+  }, [isLivePhase, room.state, room.localParticipant, agentReady, zip, zipPlace]);
 
   useEffect(() => {
     if (isLivePhase && room.state === "connected" && agentReady && awaitingChannel && !restoreSnapshot) {
