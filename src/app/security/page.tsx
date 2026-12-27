@@ -186,7 +186,7 @@ export default function SecurityCenter() {
                   </td>
                   <td className="p-4 md:p-6 border-b md:border-none border-white/5 block md:table-cell">
                     <span className="md:hidden text-[10px] font-bold tracking-widest text-zinc-500 uppercase block mb-1">Provider</span>
-                    <span className="font-medium text-zinc-300">Google Cloud (GCP)</span>
+                    <span className="font-medium text-zinc-300">AWS</span>
                   </td>
                   <td className="p-4 md:p-6 block md:table-cell">
                     <span className="md:hidden text-[10px] font-bold tracking-widest text-zinc-500 uppercase block mb-2">Certifications & Standards</span>
@@ -206,7 +206,7 @@ export default function SecurityCenter() {
                   </td>
                   <td className="p-4 md:p-6 border-b md:border-none border-white/5 block md:table-cell">
                     <span className="md:hidden text-[10px] font-bold tracking-widest text-zinc-500 uppercase block mb-1">Provider</span>
-                    <span className="font-medium text-zinc-300">LiveKit</span>
+                    <span className="font-medium text-zinc-300">Secure real-time communications infrastructure</span>
                   </td>
                   <td className="p-4 md:p-6 block md:table-cell">
                     <span className="md:hidden text-[10px] font-bold tracking-widest text-zinc-500 uppercase block mb-2">Certifications & Standards</span>
@@ -226,7 +226,7 @@ export default function SecurityCenter() {
                   </td>
                   <td className="p-4 md:p-6 border-b md:border-none border-white/5 block md:table-cell">
                     <span className="md:hidden text-[10px] font-bold tracking-widest text-zinc-500 uppercase block mb-1">Provider</span>
-                    <span className="font-medium text-zinc-300">SignalWire</span>
+                    <span className="font-medium text-zinc-300">Carrier-grade voice infrastructure</span>
                   </td>
                   <td className="p-4 md:p-6 block md:table-cell">
                     <span className="md:hidden text-[10px] font-bold tracking-widest text-zinc-500 uppercase block mb-2">Certifications & Standards</span>
@@ -262,7 +262,7 @@ export default function SecurityCenter() {
               </div>
               <h3 className="text-xl font-bold mb-4 text-white">Logical Tenant Isolation</h3>
               <p className="text-zinc-400 font-medium leading-relaxed">
-                Known as "The Vault," every institution's deployment exists in a logically isolated environment within secure GCP VPCs, ensuring absolute "Zero-Leak" boundaries between organizations.
+                Known as "The Vault," every institution's deployment exists in a logically isolated environment within secure, isolated cloud networks, ensuring absolute "Zero-Leak" boundaries between organizations.
               </p>
             </div>
 
@@ -284,7 +284,7 @@ export default function SecurityCenter() {
               </div>
               <h3 className="text-xl font-bold mb-4 text-white">Military-Grade Encryption</h3>
               <p className="text-zinc-400 font-medium leading-relaxed">
-                Data in transit is secured via TLS 1.3 for SIP signaling and SRTP for voice media. Data at rest is encrypted using AES-256 bit encryption with Google-managed cryptographic keys, adhering strictly to FFIEC and FDIC data protection standards.
+                Data in transit is secured via TLS 1.3 for SIP signaling and SRTP for voice media. Data at rest is encrypted using AES-256 bit encryption with managed cryptographic keys, adhering strictly to FFIEC and FDIC data protection standards.
               </p>
             </div>
           </div>
@@ -312,7 +312,7 @@ export default function SecurityCenter() {
                 <CheckCircle2 className="w-6 h-6 text-brand-teal shrink-0 mt-1" />
                 <div>
                   <h4 className="text-lg font-bold text-white mb-2">Real-Time PII Redaction</h4>
-                  <p className="text-zinc-400">Deep integration with Google Cloud DLP automatically scrubs SSNs, account numbers, and sensitive entities from transcripts before they are stored or processed, ensuring compliance with GLBA and bank-specific privacy rules.</p>
+                  <p className="text-zinc-400">Our zero-leak data loss prevention (DLP) engine automatically scrubs SSNs, account numbers, and sensitive entities from transcripts before they are stored or processed, ensuring compliance with GLBA and bank-specific privacy rules.</p>
                 </div>
               </li>
               <li className="flex gap-4">
@@ -415,7 +415,7 @@ export default function SecurityCenter() {
           <div className="relative z-10 max-w-3xl">
             <h2 className="text-2xl md:text-4xl font-bold tracking-tight mb-6">Our SOC 2 Journey</h2>
             <p className="text-lg text-zinc-400 font-medium mb-10 leading-relaxed">
-              We are actively pursuing our SOC 2 Type 1 attestation and are currently in the readiness assessment stage. We have dedicated internal resources to ensure our security controls meet the AICPA’s standards, with a target completion date of Q3 2026.
+              We are actively pursuing our SOC 2 Type 1 attestation and are currently in the readiness assessment stage. We have dedicated internal resources to ensure our security controls meet the AICPA’s standards, with a target completion date of the second quarter of 2027.
             </p>
             
             <div className="flex items-center gap-4">

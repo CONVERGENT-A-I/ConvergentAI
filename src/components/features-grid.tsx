@@ -37,8 +37,8 @@ function FeatureCard({ title, description, icon: Icon }: FeatureCardProps) {
 export default function FeaturesGrid() {
   const features = [
     {
-      title: "Connected Customer Journeys",
-      description: "Preserve context as customers move from digital research to specialist conversations or in-branch interactions.",
+      title: "Connected Member Journeys",
+      description: "Preserve context as members move from digital research to specialist conversations or in-branch interactions.",
       icon: Smartphone,
     },
     {

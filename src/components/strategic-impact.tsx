@@ -14,7 +14,7 @@ export default function StrategicImpact() {
     },
     {
       title: "Lasting Loyalty",
-      description: "Give customers the immediate help they expect with access to the human experts they know and trust.",
+      description: "Give members the immediate help they expect with access to the human experts they know and trust.",
     },
   ];
 
@@ -60,7 +60,7 @@ export default function StrategicImpact() {
           className="text-text-secondary font-medium mb-16 max-w-[1000px] mx-auto leading-relaxed"
           style={{ fontSize: "clamp(1rem, 1.5vw, 1.5rem)" }}
         >
-          ConvergentAI brings digital speed and human trust into one connected experience for mortgage, home equity, and other high-value customer journeys across your institution.
+          ConvergentAI brings digital speed and human trust into one connected experience for mortgage, home equity, and other high-value member journeys across your institution.
         </motion.p>
 
         {/* Prominent Divider */}
@@ -99,7 +99,7 @@ export default function StrategicImpact() {
           <p className="text-text-secondary font-medium leading-relaxed opacity-80 text-balance"
             style={{ fontSize: "clamp(0.95rem, 1.2vw, 1.25rem)" }}
           >
-            ConvergentAI brings speed and trust to high-value customer journeys across your institution, from mortgage and home equity to wealth management, SBA loans, insurance, auto loans, account opening, and service routing. Its scalable architecture supports high volumes of simultaneous customer interactions, helping your institution stay responsive during peak demand without slowing the customer experience.
+            ConvergentAI brings speed and trust to high-value member journeys across your institution, from mortgage and home equity to wealth management, SBA loans, insurance, auto loans, account opening, and service routing. Its scalable architecture supports high volumes of simultaneous member interactions, helping your institution stay responsive during peak demand without slowing the member experience.
           </p>
         </motion.div>
 

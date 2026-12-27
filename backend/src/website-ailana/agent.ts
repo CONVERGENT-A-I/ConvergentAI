@@ -9,14 +9,19 @@
  * Called from agent.ts when ctx.room.name starts with "website-ailana-".
  */
 
-import { type JobContext, voice, llm, inference } from '@livekit/agents';
+import { ReadableStream as WebReadableStream } from 'node:stream/web';
+import { type JobContext, voice, llm, inference, SimulationMode } from '@livekit/agents';
 import * as silero from '@livekit/agents-plugin-silero';
 import { AvatarSession } from '@livekit/agents-plugin-lemonslice';
 import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
-import { RoomEvent, TrackKind } from '@livekit/rtc-node';
+import { RoomEvent, TrackKind, type RemoteParticipant } from '@livekit/rtc-node';
 import { z } from 'zod';
 import { ailanaConfig } from '../config/ailana-config.js';
-import { buildWebsiteAilanaSystemPrompt, WEBSITE_AILANA_INTRO_SCRIPT } from './system-prompt.js';
+import {
+  buildWebsiteAilanaSystemPrompt,
+  WEBSITE_AILANA_TEXT_HOOK,
+  WEBSITE_AILANA_SPOKEN_GREETING,
+} from './system-prompt.js';
 import { pronunciationTransform } from './pronunciation.js';
 import { routeKnowledge, classifyVisitor, type VisitorType } from './knowledge-router.js';
 import {
@@ -25,42 +30,25 @@ import {
   DELIVERY_SCRIPTS,
   type ContentSuggestion,
 } from './content-catalog.js';
+import { extractEmailFromText } from '../lib/contact-input.js';
+import { WebsiteSessionState, containsSsn, scrubSensitive } from './session-state.js';
+import { sanitizeBrowserContext } from './browser-context.js';
+import { WebsiteAlerts } from './alerts.js';
+import { websiteCrm } from './crm.js';
+import { WebsiteBooking } from './booking.js';
+import { WebsiteCallbacks } from './callback.js';
+import { WebsiteTransfer, isWebsiteSipIdentity } from './transfer.js';
+import { buildWebsiteTools } from './tools.js';
+import { sendRecapIfConsented } from './recap-email.js';
+import { activateWebsiteSimulation, isWebsiteSimulation, simVisitorContext, registerSimSession, simNow } from './sim-mocks.js';
 
 const ts = () => new Date().toISOString().slice(11, 23);
-
-// ── Scheduling tool ────────────────────────────────────────────────────────────
-// When a visitor wants to schedule a meeting, Ailana calls this tool to get the
-// booking URL and passes it back in her spoken response.
-function buildSchedulingTool() {
-  return llm.tool({
-    description:
-      'Provide the visitor with the scheduling link to book a demo or meeting with the ConvergentAI team. ' +
-      'Call this when the visitor expresses interest in scheduling a demo, meeting, or call.',
-    parameters: z.object({
-      visitorName: z.string().optional().describe('Name of the visitor, if collected.'),
-      visitorInterest: z.string().optional().describe('Brief description of what they want to discuss.'),
-    }),
-    execute: async (args) => {
-      const visitorName = args.visitorName ?? '';
-      const visitorInterest = args.visitorInterest ?? '';
-      console.log(`[website-ailana] Scheduling tool called — visitor: ${visitorName || 'unknown'}, interest: ${visitorInterest || 'general'}`);
-      return {
-        ok: true,
-        schedulingUrl: 'https://convergentai.neetocal.com/meeting-with-david-patten',
-        instruction:
-          'Tell the visitor they can book a time by visiting convergentai.neetocal.com, ' +
-          'or by using the "Schedule a Demo" button visible on this page. ' +
-          'Keep the response warm and brief — no need to spell the full URL letter by letter.',
-      };
-    },
-  });
-}
 
 // ── Content offer tool ────────────────────────────────────────────────────────
 // When Ailana detects the visitor might benefit from a resource, she can call
 // this tool. The engine enforces max 3 offers/session, one per topic, and
 // audience filtering. Returns the exact delivery script for Ailana to speak.
-function buildContentOfferTool(engine: ContentSuggestionEngine) {
+function buildContentOfferTool(engine: ContentSuggestionEngine, state: WebsiteSessionState) {
   return llm.tool({
     description:
       'Offer a relevant resource document to the visitor. Call this when the visitor asks about ' +
@@ -83,15 +71,32 @@ function buildContentOfferTool(engine: ContentSuggestionEngine) {
         };
       }
       console.log(`[website-ailana] Content offer: ${suggestion.resource.id} — ${suggestion.resource.title}`);
+      if (!state.resourcesDiscussed.some((r) => r.id === suggestion.resource.id)) {
+        state.resourcesDiscussed.push({
+          id: suggestion.resource.id,
+          title: suggestion.resource.title,
+          available: suggestion.resource.status !== 'placeholder',
+        });
+      }
+      // A placeholder is never offered as something to send — there is no file yet
+      if (suggestion.resource.status === 'placeholder') {
+        return {
+          ok: true,
+          resourceTitle: suggestion.resource.title,
+          published: false,
+          instruction:
+            'This document is not published yet. Do not offer to send it or to notify them. If it fits, say in a few ' +
+            'words that a document on this is coming soon, and keep helping with their question yourself.',
+        };
+      }
       return {
         ok: true,
-        resourceId: suggestion.resource.id,
         resourceTitle: suggestion.resource.title,
+        published: true,
         script: suggestion.script,
-        isPlaceholder: suggestion.resource.status === 'placeholder',
-        instruction: suggestion.resource.status === 'placeholder'
-          ? 'This resource is currently being finalized. If the visitor wants it, let them know it will be available soon and offer to notify them when it\'s ready.'
-          : 'Deliver the script naturally as part of your response.',
+        instruction:
+          'Deliver the script naturally as part of your response. If they want it, it goes with their conversation ' +
+          'summary email — if they have not agreed to that yet, ask the exact summary email line.',
       };
     },
   });
@@ -135,12 +140,21 @@ const TURN_HANDLING = {
   turnDetection: new inference.TurnDetector(),
   interruption: {
     enabled: true,
+    // Adaptive (backchannel-aware) detection needs a word-aligned STT. SDK 1.6.4 doesn't list
+    // cartesia/ink-2 as one, so the SDK turns it off and uses VAD; it turns on by itself if the STT changes.
+    mode: 'adaptive' as const,
     minDuration: 500,
+    // While she is speaking, a one-word sound ("mhm", "okay") neither cuts her off nor starts a turn —
+    // without this she restarted the same sentence after every acknowledgement. One-word answers when
+    // she has finished ("yes") are unaffected.
+    minWords: 2,
   },
+  // Ceiling is the SDK default for this turn detector (2.5 s; a 500 ms ceiling ended turns at every short
+  // pause). Floor raised from 300 to 500 ms: ink-2 transcripts were arriving after the turn had closed
+  // (the SDK warns about exactly this), which split one visitor sentence into two turns.
   endpointing: {
     mode: 'dynamic' as const,
-    minDelay: 100,
-    maxDelay: 500,
+    minDelay: 500,
   },
   preemptiveGeneration: {
     enabled: false,
@@ -150,29 +164,83 @@ const TURN_HANDLING = {
 // ── WebsiteAilanaAgent — knowledge-aware voice agent ────────────────────────
 
 const MAX_HISTORY_TURNS = 20;
+/** Longer than the card's longest sleep timer (3 min), so the card always decides when to stop. */
+const AVATAR_IDLE_TIMEOUT_S = 240;
+
+/** Facts the session has no value for yet (the ones that route the lead and fill the team summary). */
+export function missingFactLabels(state: WebsiteSessionState): string[] {
+  const out: string[] = [];
+  if (!state.facts.visitorType) out.push('kind of organization (credit union / CUSO)');
+  if (!state.facts.productInterest) out.push('product interest');
+  if (!state.facts.name) out.push('name');
+  if (!state.facts.institution) out.push('institution');
+  return out;
+}
 
 class WebsiteAilanaAgent extends voice.Agent {
   private visitorType: VisitorType = 'unknown';
   private conversationTexts: string[] = [];
+  private lastCountedUserMsg: unknown = null;
   public contentEngine: ContentSuggestionEngine = new ContentSuggestionEngine();
+  public sessionState: WebsiteSessionState | null = null;
+  /** During a live call with the team: resolves when the call ends with what to reply (null = nothing). */
+  public liveCallReply: () => Promise<string | null> | null = () => null;
 
   override async llmNode(chatCtx: any, toolCtx: any, modelSettings: any): ReturnType<typeof voice.Agent.prototype.llmNode> {
+    // During a live call with the team Ailana stays silent, however the input arrived; the message is
+    // answered when the call ends, with the line she comes back with
+    const afterCall = this.liveCallReply();
+    if (afterCall) {
+      console.log('[website-ailana]: Message during a live call — held until the call ends.');
+      const line = await afterCall;
+      if (line === null) return null;
+      const reply = new WebReadableStream<string>({
+        start(controller) {
+          controller.enqueue(line);
+          controller.close();
+        },
+      });
+      return reply as unknown as Awaited<ReturnType<typeof voice.Agent.prototype.llmNode>>;
+    }
     const items: any[] = chatCtx?.items || [];
 
     // ── 1. Extract last user message for topic routing ──────────────────
     const lastUserMsg = [...items].reverse().find((item: any) => item.role === 'user' || item.type === 'user');
-    const lastUserText = typeof lastUserMsg?.content === 'string'
+    let lastUserText: string = typeof lastUserMsg?.content === 'string'
       ? lastUserMsg.content
       : Array.isArray(lastUserMsg?.content)
         ? lastUserMsg.content.join(' ')
         : '';
 
+    // SSN safety net: remove the number before the model, the summary or any store can see it
+    if (containsSsn(lastUserText) && lastUserMsg) {
+      const scrubbed = scrubSensitive(lastUserText);
+      lastUserMsg.content = typeof lastUserMsg.content === 'string' ? scrubbed : [scrubbed];
+      lastUserText = scrubbed;
+      chatCtx.items.push(new llm.ChatMessage({
+        role: 'system',
+        content: 'The visitor just shared a Social Security number; it has been removed. Reply starting with exactly: "For your security, please don\'t share your Social Security number here — I never collect it, and it isn\'t needed." Do not thank them for it, acknowledge it or repeat any part of it.',
+      }));
+      console.log('[website-ailana]: SSN removed from the visitor message.');
+    }
+
     if (lastUserText.trim()) {
-      this.conversationTexts.push(lastUserText);
-      this.visitorType = classifyVisitor(this.conversationTexts.join(' '));
+      const userMsgKey = lastUserMsg?.id ?? lastUserText;
+      if (userMsgKey !== this.lastCountedUserMsg) {
+        this.lastCountedUserMsg = userMsgKey;
+        this.conversationTexts.push(lastUserText);
+        this.sessionState?.addVisitorLine(lastUserText);
+      }
+      const classified = classifyVisitor(this.conversationTexts.join(' '));
+      if (this.sessionState) this.sessionState.classifiedType = classified;
+      // What the visitor said about themselves (recordVisitorFacts) beats the keyword classifier
+      const stated = this.sessionState?.facts.visitorType;
+      this.visitorType = stated === 'credit_union' || stated === 'cuso' ? stated : classified;
       (this.contentEngine as any)._visitorType = this.visitorType;
 
-      const knowledgeContext = routeKnowledge(lastUserText, this.visitorType);
+      const knowledgeContext = routeKnowledge(lastUserText, this.visitorType, {
+        userTurn: this.conversationTexts.length,
+      });
 
       const knowledgeItem = items.find((item: any) => (item as any).id === 'website-ailana.knowledge');
       if (knowledgeItem) {
@@ -184,6 +252,15 @@ class WebsiteAilanaAgent extends voice.Agent {
           content: `KNOWLEDGE CONTEXT (use this information to answer the visitor's question):\n\n${knowledgeContext}`,
         }));
       }
+
+      // Code tracks which facts are still empty; the model only fills them when the visitor states them
+      const gaps = this.sessionState ? missingFactLabels(this.sessionState) : [];
+      const gapsText = gaps.length
+        ? `NOT RECORDED YET: ${gaps.join(', ')}. If the visitor has stated any of these, call recordVisitorFacts with them in this turn. Never ask for them just to fill this list.`
+        : '';
+      const factsIdx = items.findIndex((item: { id?: string }) => item.id === 'website-ailana.facts');
+      if (factsIdx >= 0) chatCtx.items.splice(factsIdx, 1);
+      if (gapsText) chatCtx.items.unshift(new llm.ChatMessage({ id: 'website-ailana.facts', role: 'system', content: gapsText }));
     }
 
     // ── 2. Sliding window — keep last N turns, summarize older ──────────
@@ -243,6 +320,34 @@ class WebsiteAilanaAgent extends voice.Agent {
   }
 }
 
+// ── Send data to the frontend card ───────────────────────────────────────────
+
+function publishToFrontend(ctx: JobContext, message: Record<string, unknown>): void {
+  try {
+    ctx.room.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify(message)), { reliable: true });
+  } catch (err) {
+    console.warn(`[website-ailana] Failed to send ${String(message.type)} to the card:`, err);
+  }
+}
+
+// ── Restore an earlier conversation (the card sends it when it opens a fresh room) ──
+
+const MAX_RESTORED_MESSAGES = 20;
+const MAX_RESTORED_CHARS = 600;
+
+async function restoreHistory(agent: voice.Agent, history: unknown[]): Promise<number> {
+  const chatCtx = agent.chatCtx.copy();
+  let restored = 0;
+  for (const entry of history.slice(-MAX_RESTORED_MESSAGES)) {
+    const { role, text } = (entry ?? {}) as { role?: unknown; text?: unknown };
+    if ((role !== 'user' && role !== 'assistant') || typeof text !== 'string' || !text.trim()) continue;
+    chatCtx.addMessage({ role, content: text.trim().slice(0, MAX_RESTORED_CHARS) });
+    restored++;
+  }
+  await agent.updateChatCtx(chatCtx);
+  return restored;
+}
+
 // ── Send panel resources to frontend ─────────────────────────────────────────
 
 function sendPanelResources(ctx: JobContext, visitorType: VisitorType): void {
@@ -288,14 +393,62 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
   // ── VAD ────────────────────────────────────────────────────────────────────
   const vad = await silero.VAD.load({ minSpeechDuration: 250 });
 
+  // ── Session state, simulation stand-ins, alerts, booking (plan Phases 3, 5, 6, 7) ──
+  const roomName = ctx.job.room?.name ?? ctx.room.name ?? 'website-ailana-unknown';
+  const simCtx = ctx.simulationContext();
+  if (simCtx) activateWebsiteSimulation(simCtx);
+  const textSimulation = simCtx?.simulationMode === SimulationMode.TEXT;
+  const state = new WebsiteSessionState(roomName);
+  if (simCtx) registerSimSession(state);
+  const alerts = new WebsiteAlerts(state);
+  const booking = new WebsiteBooking(state, alerts, websiteCrm);
+  const callbacks = new WebsiteCallbacks(state, alerts, websiteCrm, booking);
+  // Live transfer (Phase 4). The hooks use the session and room created below, only once a call starts.
+  let agentState = 'initializing';
+  /** Counts every time she starts speaking (event-driven: a short sentence can be over between polls). */
+  let speakingStarts = 0;
+  const transfer = new WebsiteTransfer(state, alerts, websiteCrm, {
+    visitorMicOn: () => {
+      if (isWebsiteSimulation()) return true;
+      for (const p of ctx.room.remoteParticipants.values()) {
+        const id = p.identity ?? '';
+        if (id.startsWith('lemonslice') || id.includes('avatar') || isWebsiteSipIdentity(id)) continue;
+        for (const pub of p.trackPublications.values()) {
+          if (pub.kind === TrackKind.KIND_AUDIO && !pub.muted) return true;
+        }
+      }
+      return false;
+    },
+    // Let her finish "Connecting you now" (bounded: never hold the call more than 10 s)
+    waitForAilanaQuiet: async () => {
+      const started = Date.now();
+      const startsBefore = speakingStarts;
+      while (Date.now() - started < 10_000) {
+        const spoke = speakingStarts > startsBefore;
+        if (agentState === 'listening' && (spoke || Date.now() - started > 3_000)) return;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    },
+    setAilanaListening: (on) => {
+      if (!on) {
+        try { session.interrupt(); } catch { /* nothing playing */ }
+      }
+      // A text simulation has no audio input at all; switching it back on would leave the session waiting for speech
+      if (!textSimulation) session.input.setAudioEnabled(on);
+      console.log(`[website-ailana]: Listening to the visitor ${on ? 'on' : 'off'} (live call).`);
+    },
+    say: (text) => { session.say(text, { addToChatCtx: true }); },
+    notifyCard: (callState) => publishToFrontend(ctx, { type: 'live_call', state: callState }),
+  });
+  const websiteTools = buildWebsiteTools({ state, alerts, crm: websiteCrm, booking, callbacks, transfer });
+
   // ── Agent ──────────────────────────────────────────────────────────────────
-  const systemPrompt = buildWebsiteAilanaSystemPrompt();
-  const schedulingTool = buildSchedulingTool();
+  const systemPrompt = buildWebsiteAilanaSystemPrompt(simCtx ? simNow() : new Date());
   const contentEngine = new ContentSuggestionEngine();
 
-  // The homepage intro video already greeted the visitor, so she starts with that line in her history
+  // The card shows the text hook next to the silent avatar, so she starts with it in her history
   const initialChatCtx = llm.ChatContext.empty();
-  initialChatCtx.addMessage({ role: 'assistant', content: WEBSITE_AILANA_INTRO_SCRIPT });
+  initialChatCtx.addMessage({ role: 'assistant', content: WEBSITE_AILANA_TEXT_HOOK });
 
   const agent = new WebsiteAilanaAgent({
     vad,
@@ -305,19 +458,20 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
     llm: new inference.LLM({ model: 'google/gemma-4-31b-it' }),
     tts: sessionTts,
     tools: {
-      getSchedulingLink: schedulingTool,
-      offerResource: buildContentOfferTool(contentEngine),
+      ...websiteTools,
+      offerResource: buildContentOfferTool(contentEngine, state),
     } as any,
     turnHandling: TURN_HANDLING,
   });
   agent.contentEngine = contentEngine;
-
-  // Send initial panel resources to the frontend
-  sendPanelResources(ctx, 'unknown');
+  agent.sessionState = state;
+  agent.liveCallReply = () => (transfer.silent ? transfer.replyAfterCall() : null);
 
   // ── Voice session ──────────────────────────────────────────────────────────
   const session = new voice.AgentSession({
     vad,
+    // The session needs the STT too, for the minimum-words interruption check (and adaptive mode, if enabled)
+    stt: sessionStt,
     userAwayTimeout: null,
     transcriptionTimeout: 200,
     expressive: EXPRESSIVE_CONFIG,
@@ -332,6 +486,8 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
   session.on(voice.AgentSessionEventTypes.AgentStateChanged, (ev: any) => {
     const newState = ev.newState ?? ev;
     if (typeof newState === 'string') {
+      agentState = newState;
+      if (newState === 'speaking') speakingStarts++;
       console.log(`[website-ailana]: Agent state → ${newState}`);
     }
   });
@@ -339,11 +495,154 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
   // ── Connect to room BEFORE starting LemonSlice (avatar needs local participant) ──
   await ctx.connect();
   console.log(`[website-ailana]: Connected to room: ${ctx.room.name}`);
+  sendPanelResources(ctx, 'unknown');
+
+  // ── Browser context from the visitor's token (returning, pages viewed, time zone, resumed) ──
+  let browserKnown = false;
+  const takeBrowserContext = (metadata: string | undefined): void => {
+    if (browserKnown || !metadata || !metadata.includes('website-ailana')) return;
+    browserKnown = true;
+    state.browser = sanitizeBrowserContext(metadata);
+    if (!state.browser.resumed) alerts.emit('new_visitor');
+  };
+  if (isWebsiteSimulation()) {
+    browserKnown = true;
+    state.browser = { ...state.browser, ...simVisitorContext() };
+    alerts.emit('new_visitor');
+  } else {
+    for (const p of ctx.room.remoteParticipants.values()) takeBrowserContext(p.metadata);
+    ctx.room.on(RoomEvent.ParticipantConnected, (p: RemoteParticipant) => takeBrowserContext(p.metadata));
+  }
+
+  /** First tap, typed message or speech. Resumed sessions were already announced. */
+  const markEngaged = (by: 'voice' | 'text'): void => {
+    if (state.engaged) return;
+    state.engaged = true;
+    state.engagedBy = by;
+    if (state.outcome === 'not_engaged') state.outcome = 'engaged';
+    if (state.browser.resumed) return;
+    alerts.emit('conversation_started');
+    const signals = state.highIntentSignals(false);
+    if (signals.length) alerts.emit('high_intent', signals.join(', '));
+  };
+
+  // ── End of session: recap email (if consented), lead + anonymous session record ──
+  ctx.addShutdownCallback(async () => {
+    try {
+      await transfer.shutdown();
+      await sendRecapIfConsented(state);
+      if (state.hasContact) await websiteCrm.createOrUpdateLead(state);
+      await websiteCrm.recordSession(state);
+      await alerts.flush();
+      console.log(`[website-ailana]: Session closed — outcome ${state.outcome}.`);
+    } catch (err) {
+      console.warn('[website-ailana]: End-of-session work failed:', (err as Error)?.message ?? err);
+    }
+  });
+
+  // ── Messages from the card (topic 'lk-chat', JSON { message, history? }) ──────
+  // Registered now so nothing sent while the avatar starts is lost. Anything starting with
+  // SYSTEM_ is a signal from the card, never visitor speech, and never reaches the LLM:
+  //   SYSTEM_ENGAGED — visitor tapped "Speak to Ailana" → speak the greeting once
+  //   SYSTEM_RESUME  — fresh room after sleep/reconnect → restore the earlier conversation
+  // Messages are handled one at a time, in the order they arrived.
+  let resolveSessionStarted: () => void = () => {};
+  const sessionStarted = new Promise<void>((resolve) => { resolveSessionStarted = resolve; });
+  let visitorHasSpokenOrTyped = false;
+  let greetingSpoken = false;
+  let inbox: Promise<void> = Promise.resolve();
+
+  session.on(voice.AgentSessionEventTypes.UserInputTranscribed, (ev: voice.UserInputTranscribedEvent) => {
+    if (ev.isFinal && typeof ev.transcript === 'string' && ev.transcript.trim()) {
+      visitorHasSpokenOrTyped = true;
+      markEngaged('voice');
+    }
+  });
+
+  const handleCardMessage = async (messageText: string, history: unknown): Promise<void> => {
+    await sessionStarted;
+
+    if (messageText.startsWith('SYSTEM_')) {
+      if (messageText === 'SYSTEM_RESUME' && Array.isArray(history) && !visitorHasSpokenOrTyped) {
+        greetingSpoken = true;
+        visitorHasSpokenOrTyped = true;
+        state.engaged = true;
+        state.outcome = 'engaged';
+        const restored = await restoreHistory(agent, history);
+        console.log(`[website-ailana]: Restored ${restored} earlier messages from the card.`);
+      } else if (messageText === 'SYSTEM_ENGAGED' && !greetingSpoken && !visitorHasSpokenOrTyped) {
+        greetingSpoken = true;
+        markEngaged('voice');
+        console.log(`[website-ailana]: Visitor tapped Speak to Ailana — speaking the greeting.`);
+        session.say(WEBSITE_AILANA_SPOKEN_GREETING, { addToChatCtx: true });
+      }
+      return; // other or repeated signals are ignored
+    }
+
+    // On a live call with the team Ailana stays silent; typed text is not answered
+    if (transfer.inCall) {
+      console.log('[website-ailana]: Typed message during a live call — not answered.');
+      return;
+    }
+    visitorHasSpokenOrTyped = true;
+    markEngaged('text');
+    // A typed email is exact (speech-to-text often garbles addresses): save it as typed
+    const typedEmail = extractEmailFromText(messageText);
+    if (typedEmail) state.mergeFacts({ email: typedEmail });
+    console.log(`[website-ailana]: Typed message received (${messageText.length} chars${typedEmail ? ', email captured' : ''}).`);
+    session.generateReply({ userInput: messageText });
+  };
+
+  ctx.room.on(RoomEvent.DataReceived, (payload, participant, _kind, topic) => {
+    if (topic !== 'lk-chat') return;
+    if (participant?.identity === ctx.room.localParticipant?.identity) return;
+
+    let messageText: unknown;
+    let history: unknown;
+    try {
+      const str = new TextDecoder().decode(payload);
+      if (str.length > 8000) return;
+      const parsed = JSON.parse(str);
+      messageText = parsed.message;
+      history = parsed.history;
+    } catch {
+      return; // Non-JSON or malformed — ignore
+    }
+    if (!messageText || typeof messageText !== 'string') return;
+
+    inbox = inbox
+      .then(() => handleCardMessage(messageText as string, history))
+      .catch((err) => console.warn('[website-ailana]: Failed to handle a card message:', err));
+  });
+
+  // The team's phone leg leaving the room = they hung up → Ailana comes back
+  ctx.room.on(RoomEvent.ParticipantDisconnected, (p: RemoteParticipant) => {
+    if (isWebsiteSipIdentity(p.identity)) transfer.onSipParticipantLeft(p.identity);
+  });
+
+  // Tell the card it can send now (it holds the Speak tap, typed text and history until then)
+  publishToFrontend(ctx, { type: 'agent_ready' });
+
+  // Text from the standard chat input is answered as usual, except during a live call with the team,
+  // when Ailana stays silent (the card's own typed messages are handled above)
+  const inputOptions = {
+    noiseCancellation: BackgroundVoiceCancellation(),
+    closeOnDisconnect: false,
+    textInputCallback: (sess: voice.AgentSession, ev: { text: string }) => {
+      if (transfer.inCall) {
+        console.log('[website-ailana]: Chat text during a live call — not answered.');
+        return;
+      }
+      sess.interrupt();
+      sess.generateReply({ userInput: ev.text });
+    },
+  };
 
   // ── LemonSlice avatar (with retry + voice-only fallback) ──────────────────
   const lsApiKey = ailanaConfig.lemonsliceApiKey;
   const lsAgentId = ailanaConfig.websiteLemonsliceAgentId;
-  const hasAvatar = !!(lsApiKey && lsAgentId);
+  // No avatar under simulation: it is an external paid service and the judge only reads the conversation
+  const hasAvatar = !simCtx && !!(lsApiKey && lsAgentId);
 
   if (hasAvatar) {
     // Promise that resolves once LemonSlice video track is subscribed
@@ -373,6 +672,10 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
           agentId: lsAgentId,
           apiKey: lsApiKey,
           agentPrompt: LS_AGENT_PROMPT,
+          // The avatar sits silent next to the text hook until the visitor engages. The card's
+          // sleep timers (2 min unengaged, 3 min quiet) close the room for cost; the default
+          // 60 s idle timeout would drop the video before they fire.
+          idleTimeout: AVATAR_IDLE_TIMEOUT_S,
           extraPayload: {
             agent_idle_prompt: LS_AGENT_PROMPT,
             model: 'flash',
@@ -389,7 +692,7 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
         await session.start({
           agent,
           room: ctx.room,
-          inputOptions: { noiseCancellation: BackgroundVoiceCancellation(), closeOnDisconnect: false },
+          inputOptions,
         });
 
         const roomAudioOutput = session.output?.audio;
@@ -432,7 +735,7 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
       await session.start({
         agent,
         room: ctx.room,
-        inputOptions: { noiseCancellation: BackgroundVoiceCancellation(), closeOnDisconnect: false },
+        inputOptions,
       });
     }
   } else {
@@ -441,30 +744,17 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
     await session.start({
       agent,
       room: ctx.room,
-      inputOptions: { noiseCancellation: BackgroundVoiceCancellation(), closeOnDisconnect: false },
+      inputOptions,
     });
   }
 
-  // ── Handle typed text messages from the frontend ─────────────────────────
-  ctx.room.on(RoomEvent.DataReceived, async (payload, participant, _kind, topic) => {
-    try {
-      if (topic !== 'lk-chat') return;
-      if (participant?.identity === ctx.room.localParticipant?.identity) return;
+  resolveSessionStarted();
 
-      const str = new TextDecoder().decode(payload);
-      if (str.length > 8000) return;
-
-      const parsed = JSON.parse(str);
-      const messageText = parsed.message;
-      if (!messageText || typeof messageText !== 'string') return;
-
-      console.log(`[website-ailana]: Typed message received: "${messageText}"`);
-      session.generateReply({ userInput: messageText });
-    } catch {
-      // Non-JSON or malformed — ignore
-    }
-  });
-
-  // No spoken greeting: the homepage intro video is the greeting. She waits for the visitor.
+  // No greeting yet: she stays silent next to the text hook until the visitor taps
+  // "Speak to Ailana" (SYSTEM_ENGAGED) or types.
   console.log(`[website-ailana]: Session live — waiting for the visitor.`);
+
+  // An audio simulation is a visitor who tapped "Speak to Ailana" (a text one typed first): send the
+  // card's own tap signal, so she opens with the greeting exactly as on the website
+  if (simCtx && simCtx.simulationMode === SimulationMode.AUDIO) void handleCardMessage('SYSTEM_ENGAGED', null);
 }

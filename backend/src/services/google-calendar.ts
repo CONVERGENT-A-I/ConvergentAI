@@ -76,11 +76,13 @@ function credentials(): { client_email: string; private_key: string } {
   return { client_email: clientEmail, private_key: privateKey };
 }
 
-function calendarClient(): calendar_v3.Calendar {
+/** `impersonateUser` overrides GOOGLE_IMPERSONATE_USER (Website Ailana acts as the calendar owner). */
+function calendarClient(impersonateUser?: string): calendar_v3.Calendar {
+  const subject = impersonateUser || process.env.GOOGLE_IMPERSONATE_USER;
   const auth = new google.auth.GoogleAuth({
     credentials: credentials(),
     scopes: ['https://www.googleapis.com/auth/calendar'],
-    ...(process.env.GOOGLE_IMPERSONATE_USER ? { clientOptions: { subject: process.env.GOOGLE_IMPERSONATE_USER } } : {}),
+    ...(subject ? { clientOptions: { subject } } : {}),
   });
   return google.calendar({ version: 'v3', auth });
 }
@@ -144,16 +146,26 @@ function localDateKey(date: Date, timeZone: string): string {
   return `${String(parts.year).padStart(4, '0')}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
 }
 
+/** Optional overrides; without them behaviour is exactly the CTA's (env-driven). */
+export interface SlotSearchOptions {
+  durationMinutes?: number;
+  intervalMinutes?: number;
+  impersonateUser?: string;
+  maxSlots?: number;
+}
+
 export async function listAvailableSlots(
   route: SchedulingRoute,
   customerTimeZone: string,
   days = 7,
   customerDate?: string,
+  options: SlotSearchOptions = {},
 ): Promise<PublicSlot[]> {
   if (!route.calendars.length) throw new Error('No Google Calendar mapped to this MLO queue');
   new Intl.DateTimeFormat('en-US', { timeZone: customerTimeZone }).format(new Date());
-  const durationMinutes = Math.max(15, Math.min(Number(process.env.GOOGLE_MEETING_DURATION_MINUTES || 30), 180));
-  const intervalMinutes = Math.max(15, Math.min(Number(process.env.GOOGLE_SLOT_INTERVAL_MINUTES || 30), 180));
+  const durationMinutes = Math.max(15, Math.min(Number(options.durationMinutes ?? (process.env.GOOGLE_MEETING_DURATION_MINUTES || 30)), 180));
+  const intervalMinutes = Math.max(15, Math.min(Number(options.intervalMinutes ?? (process.env.GOOGLE_SLOT_INTERVAL_MINUTES || 30)), 180));
+  const maxSlots = Math.max(1, Math.min(options.maxSlots ?? 12, 50));
   const minimumNoticeMs = Math.max(0, Number(process.env.GOOGLE_MINIMUM_NOTICE_MINUTES || 120)) * 60_000;
   const [openHour, openMinute] = parseClock(process.env.GOOGLE_BUSINESS_START || '09:00', [9, 0]);
   const [closeHour, closeMinute] = parseClock(process.env.GOOGLE_BUSINESS_END || '17:00', [17, 0]);
@@ -163,7 +175,7 @@ export async function listAvailableSlots(
   const firstLocalNoon = zonedToUtc(localNow.year!, localNow.month!, localNow.day!, 12, 0, calendarTimeZone);
   const rangeStart = now.toISOString();
   const rangeEnd = new Date(firstLocalNoon.getTime() + (Math.max(1, Math.min(days, 21)) + 1) * 86_400_000).toISOString();
-  const calendar = calendarClient();
+  const calendar = calendarClient(options.impersonateUser);
   const ids = route.calendars.map((item) => item.calendarId);
   const freeBusy = await calendar.freebusy.query({ requestBody: { timeMin: rangeStart, timeMax: rangeEnd, items: ids.map((id) => ({ id })) } });
   const slots: PublicSlot[] = [];
@@ -198,7 +210,7 @@ export async function listAvailableSlots(
       };
       if (customerDate && localDateKey(start, customerTimeZone) !== customerDate) continue;
       slots.push({ start: payload.start, end: payload.end, display: formatter.format(start), bookingToken: sign(payload) });
-      if (slots.length >= 12) return slots;
+      if (slots.length >= maxSlots) return slots;
     }
   }
   return slots;
@@ -215,6 +227,14 @@ export async function createCalendarAppointment(input: {
   queueName: string | null;
   roomName?: string;
   applicationId?: string;
+  /** Optional overrides (Website Ailana). Without them the CTA wording and settings apply. */
+  summary?: string;
+  descriptionLines?: string[];
+  impersonateUser?: string;
+  /** null = no separate host attendee (the event is created on the host's own calendar). */
+  hostEmail?: string | null;
+  /** false = no video link (e.g. a callback hold). Default follows GOOGLE_CREATE_MEET_LINK. */
+  createMeetLink?: boolean;
 }): Promise<{
   confirmationNumber: string;
   eventId: string;
@@ -230,31 +250,35 @@ export async function createCalendarAppointment(input: {
   hostIsEventCreator: boolean;
 }> {
   const payload = verifyBookingToken(input.token);
-  const calendar = calendarClient();
+  const calendar = calendarClient(input.impersonateUser);
   const recheck = await calendar.freebusy.query({ requestBody: { timeMin: payload.start, timeMax: payload.end, items: [{ id: payload.calendarId }] } });
   if ((recheck.data.calendars?.[payload.calendarId]?.busy || []).length) throw new Error('SLOT_NO_LONGER_AVAILABLE');
 
   const confirmationNumber = `MLO-${randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase()}`;
-  const attendees: calendar_v3.Schema$EventAttendee[] = [{ email: input.customerEmail }];
-  const hostEmail = (payload.loanOfficerEmail || process.env.GOOGLE_MEETING_HOST_EMAIL || '').trim() || null;
-  if (hostEmail && hostEmail.toLowerCase() !== input.customerEmail.toLowerCase()) {
+  // An empty customerEmail means a private hold with no visitor invite (Website Ailana callbacks)
+  const attendees: calendar_v3.Schema$EventAttendee[] = input.customerEmail ? [{ email: input.customerEmail }] : [];
+  const hostEmail = input.hostEmail !== undefined
+    ? (input.hostEmail || '').trim() || null
+    : (payload.loanOfficerEmail || process.env.GOOGLE_MEETING_HOST_EMAIL || '').trim() || null;
+  if (hostEmail && hostEmail.toLowerCase() !== (input.customerEmail || '').toLowerCase()) {
     attendees.push({ email: hostEmail });
   }
-  const impersonatedUser = (process.env.GOOGLE_IMPERSONATE_USER || '').trim().toLowerCase();
+  const impersonatedUser = (input.impersonateUser || process.env.GOOGLE_IMPERSONATE_USER || '').trim().toLowerCase();
   const hostIsEventCreator = Boolean(hostEmail && impersonatedUser && hostEmail.toLowerCase() === impersonatedUser);
-  if (!hostEmail) {
+  if (!hostEmail && input.hostEmail === undefined) {
     console.warn('[calendar-booking]: GOOGLE_MEETING_HOST_EMAIL/loanOfficerEmail is missing; no Loan Officer RSVP invitation can be sent');
   } else if (hostIsEventCreator) {
     console.warn(`[calendar-booking]: host ${hostEmail} is also GOOGLE_IMPERSONATE_USER; Google may treat the host as event creator and suppress a self-invitation`);
   }
   const requestId = randomUUID();
+  const withMeet = input.createMeetLink ?? process.env.GOOGLE_CREATE_MEET_LINK !== 'false';
   const response = await calendar.events.insert({
     calendarId: payload.calendarId,
     sendUpdates: 'all',
-    conferenceDataVersion: process.env.GOOGLE_CREATE_MEET_LINK === 'false' ? 0 : 1,
+    conferenceDataVersion: withMeet ? 1 : 0,
     requestBody: {
-      summary: `Mortgage consultation — ${input.customerName}`,
-      description: [
+      summary: input.summary ?? `Mortgage consultation — ${input.customerName}`,
+      description: input.descriptionLines ? input.descriptionLines.join('\n') : [
         `Confirmation: ${confirmationNumber}`,
         `Customer: ${input.customerName}`,
         input.customerPhone ? `Phone: ${input.customerPhone}` : null,
@@ -271,7 +295,7 @@ export async function createCalendarAppointment(input: {
       guestsCanInviteOthers: false,
       guestsCanModify: false,
       guestsCanSeeOtherGuests: true,
-      ...(process.env.GOOGLE_CREATE_MEET_LINK === 'false' ? {} : {
+      ...(!withMeet ? {} : {
         conferenceData: { createRequest: { requestId, conferenceSolutionKey: { type: 'hangoutsMeet' } } },
       }),
       extendedProperties: { private: { confirmationNumber, queueExtension: payload.queueExtension, zipCode: input.zipCode } },

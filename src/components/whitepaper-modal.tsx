@@ -70,8 +70,8 @@ export default function WhitepaperModal({ type, onClose }: WhitepaperModalProps)
                     ConvergentAI leverages a "Defense-in-Depth" strategy by building on a foundation of SOC 2 Type II compliant infrastructure:
                   </p>
                   <ul className="list-disc pl-5 space-y-2 leading-relaxed">
-                    <li><strong className="text-white">Infrastructure Layer (Google Cloud Platform):</strong> Enterprise-grade physical security and network hardening.</li>
-                    <li><strong className="text-white">Media Layer (LiveKit):</strong> Secure WebRTC signaling and encrypted real-time media routing.</li>
+                    <li><strong className="text-white">Infrastructure Layer (AWS):</strong> Enterprise-grade cloud infrastructure with physical security and network hardening.</li>
+                    <li><strong className="text-white">Media Layer:</strong> Secure real-time communications infrastructure with encrypted WebRTC signaling and real-time media routing.</li>
                     <li><strong className="text-white">Telephony Backbone:</strong> Encrypted SIP trunking utilizing TLS 1.3 and SRTP to ensure voice data is never exposed in the clear.</li>
                   </ul>
                 </section>

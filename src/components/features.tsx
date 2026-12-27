@@ -11,8 +11,8 @@ export default function Features() {
       icon: Home,
     },
     {
-      title: "Elevated Customer Experience",
-      description: "Reduce friction by giving customers a responsive, continuous conversational experience between digital and in-branch touchpoints.",
+      title: "Elevated Member Experience",
+      description: "Reduce friction by giving members a responsive, continuous conversational experience between digital and in-branch touchpoints.",
       icon: UserPlus,
     },
     {

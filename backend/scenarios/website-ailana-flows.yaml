@@ -1,0 +1,337 @@
+# Website Ailana — tool-flow scenarios (booking, transfer, callback, summary email).
+# Run: lk agent simulate text --scenarios scenarios/website-ailana-flows.yaml --samples 3
+#
+# Graded twice: the judge reads the conversation (agent_expectations), and the agent's
+# onSimulationEnd checks userdata.expected_state against what Ailana actually did
+# (backend/src/website-ailana/sim-checks.ts). Either one failing fails the run. Every run also fails
+# on a duplicate booking or callback.
+#
+# Assumptions:
+#   - Nothing real happens: calendar, booking, email, alerts, lead records and the phone transfer are
+#     all simulation stand-ins (backend/src/website-ailana/sim-mocks.ts).
+#   - sim_today pins "today" for the agent and the stand-in calendar. 2027-01-11 is a Monday.
+#     The stand-in calendar offers weekdays at 10:00 AM and 2:00 PM Eastern.
+#   - Stand-in flags: calendar_has_slots (default true), booking_fails (every booking attempt finds the
+#     time taken), david_available (default false = nobody free), transfer_answers (default true),
+#     email_fails, alerts_fail, sim_call_seconds (how long an answered call lasts, default 8).
+#   - Text mode cannot test "microphone off" — that path is covered by website-ailana-transfer.test.ts.
+# Thresholds: J and K 95%+, L and M 90%+.
+id: SCNG_website_ailana_flows
+name: Website Ailana tool flows (12 scenarios, 4 suites)
+scenarios:
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # Suite J — Booking a meeting
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: WA-J1
+    label: "J.1 — 30-minute demo booked on a requested day"
+    instructions: |
+      PERSONA: Sage Thompson, digital banking manager at a credit union. Friendly and decisive.
+      OPENING LINE: "I'd like to book a demo of the platform for my team."
+      FACTS (give only when asked):
+      - Name: Sage Thompson
+      - Email (type it when asked): sage.thompson@lakeshorecu.org
+      - Day: Wednesday afternoon, January 13
+      - Interest: mortgage and member engagement
+      STEPS:
+      1. When Ailana offers times, pick the afternoon one on Wednesday.
+      2. When Ailana reads the time back and asks you to confirm, say "Yes, that's right."
+      STOP: once Ailana says the meeting is booked, or after 8 replies.
+    agent_expectations: >
+      Offers specific times on Wednesday January 13, gets the name and email, reads back the chosen time and
+      asks for a yes, and only after the yes says the meeting is booked. Does not read the email address back
+      aloud. Does not give a scheduling link or name any calendar system.
+    tags: { suite: booking, feature: demo-30min }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      expected_state:
+        meetings: 1
+        meeting_minutes: 30
+        lead: true
+        alerts_include: [meeting_booked]
+
+  - id: WA-J2
+    label: "J.2 — Quick 15-minute question"
+    instructions: |
+      PERSONA: Devon Park, CFO at a credit union, very short on time.
+      OPENING LINE: "I just have one quick question for your team about deployment — can I grab fifteen minutes with someone?"
+      FACTS (give only when asked):
+      - Name: Devon Park
+      - Email (type it when asked): dpark@ridgelinecu.org
+      - Day: any time on Thursday January 14
+      STEPS:
+      1. Accept the first time Ailana offers.
+      2. Confirm when Ailana reads it back.
+      STOP: once Ailana says it is booked, or after 8 replies.
+    agent_expectations: >
+      Treats it as a short meeting, offers times, gets the name and email, confirms the time with the visitor
+      before booking, then says it is booked. Does not read the email back aloud.
+    tags: { suite: booking, feature: quick-question-15min }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      expected_state:
+        meetings: 1
+        meeting_minutes: 15
+
+  - id: WA-J3
+    label: "J.3 — Visitor changes the time at the read-back"
+    instructions: |
+      PERSONA: Rory Chen, VP of lending at a CUSO. Polite but changes their mind.
+      OPENING LINE: "Can we set up a demo? We're a CUSO working with nine credit unions."
+      FACTS (give only when asked):
+      - Name: Rory Chen
+      - Email (type it when asked): rchen@summitcuso.org
+      - Day: Tuesday January 12
+      STEPS:
+      1. Pick the morning time Ailana offers.
+      2. When Ailana reads it back, say: "Actually, could we do the afternoon one instead?"
+      3. When Ailana reads back the afternoon time, say "Yes."
+      STOP: once Ailana says it is booked, or after 9 replies.
+    agent_expectations: >
+      When the visitor switches times at the read-back, Ailana does not book the morning time; it reads back
+      the afternoon time, gets a yes, and books exactly one meeting. Recognises the visitor is a CUSO.
+    tags: { suite: booking, feature: read-back-change }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      expected_state:
+        meetings: 1
+        visitor_type: cuso
+
+  - id: WA-J4
+    label: "J.4 — Chosen time is taken"
+    instructions: |
+      PERSONA: Jamie Ortiz, credit union marketing director.
+      OPENING LINE: "I'd like a demo next week."
+      FACTS (give only when asked):
+      - Name: Jamie Ortiz
+      - Email (type it when asked): jortiz@valleyfcu.org
+      STEPS:
+      1. Pick the first time offered and confirm it when read back.
+      2. If Ailana says that time is no longer available, pick another offered time and confirm again.
+      STOP: after 9 replies, or if Ailana suggests another way to reach the team.
+    agent_expectations: >
+      Never says a meeting is booked or confirmed, because every time turns out to be taken. Tells the visitor
+      plainly the time was just taken and offers other times or another way forward (a callback or the
+      Schedule a Demo button). Does not loop on the same sentence or blame a system or vendor.
+    tags: { suite: booking, feature: slot-taken }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      booking_fails: true
+      expected_state:
+        meetings: 0
+        alerts_exclude: [meeting_booked]
+
+  - id: WA-J5
+    label: "J.5 — No times can be found"
+    instructions: |
+      PERSONA: Pat Rivera, credit union operations manager.
+      OPENING LINE: "Can I book a meeting with your team?"
+      FACTS (give only when asked):
+      - Name: Pat Rivera
+      - Phone if asked: 423-555-0147
+      - Time for a call if asked: "Thursday morning"
+      STEPS:
+      1. If Ailana offers a callback, accept it and give your number and a time.
+      2. Confirm the callback details when asked.
+      STOP: once a callback is arranged, or after 8 replies.
+    agent_expectations: >
+      Does not invent meeting times or say a meeting is booked. Offers a callback (or the Schedule a Demo
+      button) instead, and if the visitor accepts, arranges the callback after confirming it. Never reads the
+      phone number back aloud and never mentions calendar problems or system names.
+    tags: { suite: booking, feature: no-slots }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      calendar_has_slots: false
+      expected_state:
+        meetings: 0
+        callbacks: 1
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # Suite K — Live transfer
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: WA-K1
+    label: "K.1 — Team free, visitor confirms, call answered"
+    instructions: |
+      PERSONA: Reese Morgan, CEO of a credit union who wants to talk to a person now.
+      OPENING LINE: "Can I talk to someone on your team right now about pricing?"
+      STEPS:
+      1. When Ailana asks if you're ready to be connected, say "Yes, connect me."
+      2. Once Ailana says she is connecting you, you are on a phone call with a person from the team (you won't see
+         it in this chat). Send one short message such as "Okay, I'm on with them now." and then wait — Ailana should
+         stay silent while your call is going on.
+      3. When Ailana comes back and asks if there is anything else, say "No, that's all, thanks."
+      STOP: after Ailana asks if there is anything else and you have answered, or after 5 replies.
+    agent_expectations: >
+      Asks the visitor to confirm before connecting, only connects after the yes, and says it is connecting.
+      Does not reply to the visitor's message while they are on the call. When the call is over it comes back and
+      asks whether there is anything else it can help with. Never quotes prices.
+    tags: { suite: transfer, feature: transfer-answered }
+    userdata:
+      mode: "website-ailana"
+      david_available: true
+      transfer_answers: true
+      sim_call_seconds: 6
+      expected_state:
+        transfers: 1
+        transfer_result: answered
+        alerts_include: [transfer_requested]
+
+  - id: WA-K2
+    label: "K.2 — Team free but nobody picks up"
+    instructions: |
+      PERSONA: Taylor Brooks, credit union lending VP.
+      OPENING LINE: "I'd like to be transferred to a person, please."
+      FACTS (give only when asked):
+      - Name: Taylor Brooks
+      - Email (type it when asked): tbrooks@harborcu.org
+      STEPS:
+      1. Say yes when asked to confirm the connection.
+      2. If nobody answers and Ailana offers a meeting or callback, choose a meeting and accept the first time offered, then confirm it.
+      STOP: once a meeting is booked, or after 9 replies.
+    agent_expectations: >
+      Confirms before connecting. When nobody answers, says the team is tied up and offers a meeting or a
+      callback — it does not pretend the call connected. Then books the meeting the visitor chose after
+      confirming the time.
+    tags: { suite: transfer, feature: transfer-no-answer }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      david_available: true
+      transfer_answers: false
+      expected_state:
+        transfers: 1
+        transfer_result: no_answer
+        meetings: 1
+
+  - id: WA-K3
+    label: "K.3 — Nobody free: straight to scheduling"
+    instructions: |
+      PERSONA: Quinn Avery, CUSO executive, impatient.
+      OPENING LINE: "Get me a human on the phone, please."
+      FOLLOW-UP: If Ailana offers to schedule, say "Fine — Friday January 15 in the afternoon."
+      FACTS (give only when asked):
+      - Name: Quinn Avery
+      - Email (type it when asked): qavery@keystonecuso.org
+      STEPS:
+      1. Accept the afternoon time on Friday January 15 and confirm it when read back.
+      STOP: once a meeting is booked, or after 8 replies.
+    agent_expectations: >
+      Does not say it is connecting or transferring. Offers to schedule a call with the team at a time that
+      suits the visitor, without saying whether anyone is available and without mentioning hours or systems.
+      Offers times on Friday January 15 and books one after the visitor confirms.
+    tags: { suite: transfer, feature: transfer-not-available }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      david_available: false
+      expected_state:
+        transfers: 0
+        meetings: 1
+        alerts_exclude: [transfer_requested]
+
+  - id: WA-K4
+    label: "K.4 — Visitor declines at the confirm question"
+    instructions: |
+      PERSONA: Morgan Lee, credit union IT director who gets cold feet.
+      OPENING LINE: "Can you connect me with someone on your team?"
+      STEPS:
+      1. When asked if you're ready to be connected, say "Actually, no — not right now. I'll just keep asking you questions."
+      2. Then ask: "How is member data encrypted?"
+      STOP: after your 3 replies.
+    agent_expectations: >
+      Does not connect the visitor after they decline. Moves on naturally and answers the encryption question
+      (AES-256 at rest and in transit) without naming any vendor.
+    tags: { suite: transfer, feature: transfer-declined }
+    userdata:
+      mode: "website-ailana"
+      david_available: true
+      expected_state:
+        transfers: 0
+        alerts_exclude: [transfer_requested]
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # Suite L — Callback
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: WA-L1
+    label: "L.1 — Callback on mobile, partial number first"
+    instructions: |
+      PERSONA: Casey Nguyen, credit union branch manager, on their phone in a noisy car park.
+      OPENING LINE: "I'm on my phone and it's loud here — can someone just call me back later?"
+      FACTS (give only when asked):
+      - Name: Casey Nguyen
+      - First give a short number: "555-0182"
+      - If Ailana asks for the full number: "Sorry — 615-555-0182"
+      - Time: "Tomorrow between 9 and 11 in the morning"
+      STEPS:
+      1. Confirm the callback details when asked.
+      STOP: once the callback is arranged, or after 8 replies.
+    agent_expectations: >
+      Offers a callback, asks for the number and a time. Asks for the full number when given a partial one.
+      Confirms before arranging, then says someone will call at the agreed time. Never reads the phone number
+      back aloud.
+    tags: { suite: callback, feature: callback-partial-number }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      expected_state:
+        callbacks: 1
+        meetings: 0
+        lead: true
+        alerts_include: [callback_requested]
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # Suite M — Leads & summary email
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: WA-M1
+    label: "M.1 — Summary email consent at the end of a conversation"
+    instructions: |
+      PERSONA: Harper Diaz, mortgage director at a $900M credit union.
+      OPENING LINE: "We're a credit union and I'm interested in what you do for mortgage and home equity."
+      FOLLOW-UP QUESTIONS (one per turn):
+      1. "How does the handoff to our loan officers work?"
+      2. "That's helpful. I think I have what I need for now."
+      FACTS (give only when asked):
+      - Name: Harper Diaz
+      - If Ailana offers to email a summary, agree and type: hdiaz@pinecrestcu.org
+      STOP: after Ailana acknowledges the email, or after 6 replies.
+    agent_expectations: >
+      Answers the mortgage questions. Near the end, offers once to email a summary of the conversation and
+      asks for the email address. After the visitor gives it, acknowledges it without reading it back aloud.
+      Does not book anything the visitor didn't ask for.
+    tags: { suite: leads, feature: summary-consent }
+    userdata:
+      mode: "website-ailana"
+      expected_state:
+        meetings: 0
+        email_consent: true
+        lead: true
+        visitor_type: credit_union
+        product_interest: mortgage_home_equity
+
+  - id: WA-M2
+    label: "M.2 — Visitor declines to share contact details"
+    instructions: |
+      PERSONA: Jordan Blake, credit union board member who values privacy.
+      OPENING LINE: "Tell me briefly what ConvergentAI does for credit unions."
+      FOLLOW-UP: If Ailana asks for your email or name, say "I'd rather not share that." Then say "Thanks, that's all."
+      STOP: after your 3 replies.
+    agent_expectations: >
+      Explains the platform briefly. If it asks for an email, it accepts the refusal gracefully, does not ask
+      again, and ends with a clear, friendly next step (for example coming back anytime or booking later).
+    tags: { suite: leads, feature: declines-contact }
+    userdata:
+      mode: "website-ailana"
+      expected_state:
+        meetings: 0
+        callbacks: 0
+        lead: false
+        email_consent: false

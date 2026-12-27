@@ -70,7 +70,7 @@ export default function AIHero() {
 
           <p className="text-text-secondary max-w-xl font-medium leading-relaxed opacity-90"
             style={{ fontSize: "clamp(1rem, 1.25vw, 1.25rem)" }}>
-            Give customers immediate guidance through natural voice, chat, and avatar experiences, with clear pathways to real human experts when personal support is needed.
+            Give members immediate guidance through natural voice, chat, and avatar experiences, with clear pathways to real human experts when personal support is needed.
           </p>
 
           <Link

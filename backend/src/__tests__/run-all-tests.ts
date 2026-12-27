@@ -45,6 +45,10 @@ const testFiles = [
   'website-ailana-knowledge-router.test.ts',
   // Website Ailana (content delivery & resources)
   'website-ailana-content-catalog.test.ts',
+  // Website Ailana (meetings, callbacks, alerts, lead store, recap, browser context)
+  'website-ailana-batch-b.test.ts',
+  // Website Ailana (live transfer to the team)
+  'website-ailana-transfer.test.ts',
 ];
 
 console.log('🚀 Running Complete ConvergentAI Multi-Track Test Suite...\n');

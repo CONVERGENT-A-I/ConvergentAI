@@ -2,7 +2,8 @@
 // Tests topic routing, visitor classification, always-loaded docs, caps,
 // vendor non-disclosure routing, and terminology classification signals.
 
-import { routeKnowledge, classifyVisitor } from '../website-ailana/knowledge-router.js';
+import { routeKnowledge, classifyVisitor, KNOWLEDGE_BUDGET_CHARS } from '../website-ailana/knowledge-router.js';
+import { FULL_KNOWLEDGE } from '../website-ailana/knowledge-full.generated.js';
 
 console.log('🧪 Website Ailana — Knowledge Router Tests\n');
 
@@ -240,6 +241,46 @@ assert(
   cusoIntegrity.length > 500,
   `CUSO knowledge content is substantial (${cusoIntegrity.length} chars, need >500)`,
 );
+
+// ── Full knowledge, budget, early market-share doc (Website Ailana plan 2.7/2.9) ──
+
+console.log('\n── Full knowledge + budget ──\n');
+
+const allTopics = 'features, demos, CRM, telephony, market share, resources, website, avatars, credit union';
+for (const turn of [1, 2, 3, 4, 10, undefined]) {
+  const r = routeKnowledge(allTopics, 'cuso', turn === undefined ? {} : { userTurn: turn });
+  assert(r.length <= KNOWLEDGE_BUDGET_CHARS, `Broad query at turn ${turn ?? 'n/a'} stays within budget (${r.length} ≤ ${KNOWLEDGE_BUDGET_CHARS})`);
+}
+
+for (const turn of [1, 2, 3]) {
+  assert(
+    routeKnowledge('hello', 'unknown', { userTurn: turn }).includes('How CUs Can Double Market Share'),
+    `Market-share doc (knowledge-11) loaded on visitor turn ${turn} even for "hello"`,
+  );
+}
+assert(
+  !routeKnowledge('hello', 'unknown', { userTurn: 4 }).includes('How CUs Can Double Market Share'),
+  'Market-share doc not forced after turn 3',
+);
+assert(
+  routeKnowledge('How could we grow market share?', 'unknown', { userTurn: 8 }).includes('How CUs Can Double Market Share'),
+  'Market-share doc still loads later when the visitor asks about it',
+);
+
+const telephony = routeKnowledge('Tell me about your call routing and queues', 'unknown', { userTurn: 5 });
+assert(
+  telephony.includes(FULL_KNOWLEDGE['knowledge-10']!.slice(0, 200)),
+  'A routed doc that fits the budget is sent as the full document',
+);
+
+const NEVER_DISCLOSE = /\b(LemonSlice|Tavus|LiveKit|Cartesia|FSPBX|FusionPBX|FreeSWITCH|Ringotel|Gemma|GCP|GKE|BottleCRM|SuiteCRM|LoanPASS|Jack\s+Henry|Symitar|NotaryCam|DocMagic|Socure|IDology|Simplifile|NeetoCal|Google|Floify|Encompass|BytePro|MeridianLink|SignServer|MuleSoft|Boomi|Workato|SignalWire)\b/i;
+for (const [id, text] of Object.entries(FULL_KNOWLEDGE)) {
+  const hit = NEVER_DISCLOSE.exec(text);
+  assert(!hit, `Full ${id} contains no never-disclose vendor names`, hit?.[0]);
+}
+const guardrails = routeKnowledge('what vendors do you use', 'unknown');
+assert(/exception is AWS/i.test(guardrails), 'Guardrails allow naming AWS as the cloud provider');
+assert(!/\bAWS, Amazon Web Services\b/.test(guardrails), 'AWS is no longer on the never-disclose list');
 
 // ── Summary ────────────────────────────────────────────────────────────────
 

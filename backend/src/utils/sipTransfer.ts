@@ -10,7 +10,7 @@ function requiredEnv(name: string) {
   return value;
 }
 
-function normalizedSipFromNumber(): string | undefined {
+export function normalizedSipFromNumber(): string | undefined {
   const configured = process.env.SIP_FROM_NUMBER?.trim();
   if (!configured) return undefined;
 

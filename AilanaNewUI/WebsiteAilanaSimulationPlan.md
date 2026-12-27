@@ -1,6 +1,6 @@
 # Website Ailana — LiveKit Simulation Plan
 
-**Date:** 2026-12-08
+**Date:** 2026-12-08 · **Updated:** 2026-12-27 (final release — see §10)
 **Agent:** Website Ailana (convergentai.tech concierge)
 **Entry point:** `backend/src/agent.ts` → routes to `backend/src/website-ailana/agent.ts`
 
@@ -70,7 +70,7 @@ lk agent simulate text --scenarios scenarios/website-ailana.yaml
 **Run with 3 samples per scenario (more reliable pass/fail):**
 ```bash
 cd backend
-lk agent simulate text --scenarios scenarios/website-ailana.yaml --samples 3
+lk agent simulate text --scenarios scenarios/website-ailana.yaml --samples 3 --concurrency 8
 ```
 
 **List recent runs:**
@@ -175,3 +175,72 @@ Once text mode reaches 95%+:
 | `backend/src/website-ailana/agent.ts` | Website Ailana session handler |
 | `backend/src/website-ailana/system-prompt.ts` | System prompt (what Ailana knows) |
 | `backend/src/website-ailana/knowledge-router.ts` | Per-turn knowledge injection |
+| `backend/src/website-ailana/sim-mocks.ts` | Simulation stand-ins for every external call |
+| `backend/src/website-ailana/debug-entry.ts` | Dev-only entry for `lk agent debugger` (all external calls on the stand-ins) |
+
+---
+
+## 10. Final release changes (2026-12-27, results 2026-12-28)
+
+Plan: `AilanaNewUI/WEBSITE_AILANA_FINAL_PLAN.md` (Phase 10 builds and runs the scenarios below).
+
+### What changed in the agent
+- Opening: the card shows a silent avatar with a text hook; the greeting is spoken only after "Speak to Ailana". A visitor who types first gets an answer, not the scripted greeting.
+- Real tools: `recordVisitorFacts`, `findMeetingTimes`, `bookMeeting`, `scheduleCallback`, `requestLiveTransfer`, `offerResource`. Code checks every required detail and asks for a read-back before booking, calling back or connecting.
+- Vendors: AWS may be named; every other provider is still never named.
+- Resources are all "coming soon" until David's files are published — never offered as something to send.
+
+### Simulation stand-ins (scenario `userdata`)
+Every calendar, email, SIP alert, transfer and lead-store call is recorded instead of made when `ctx.simulationContext()` is set.
+
+| Key | Default | Effect |
+|---|---|---|
+| `mode` | — | Must be `"website-ailana"` (routing) |
+| `calendar_has_slots` | true | false: no open times → callback offered |
+| `booking_fails` | false | true: every chosen time is taken → never booked; a taken time is never offered again |
+| `email_fails` | false | true: every email fails (never breaks the conversation) |
+| `alerts_fail` | false | true: SIP alerts fail (logged only) |
+| `visitor_returning` | false | pretend a returning visitor (high-intent alert) |
+| `pages_viewed` | [] | pretend pages viewed this visit |
+| `david_available` | false | someone is free on the transfer queue |
+| `transfer_answers` | true | that person picks up; the simulated call lasts `sim_call_seconds`, then Ailana comes back |
+| `sim_call_seconds` | 8 | length of an answered simulated call (1–60) |
+| `sim_today` | real date | pins "today" (YYYY-MM-DD) for the prompt and the stand-in calendar, which offers weekdays at 10:00 and 14:00 Eastern |
+| `expected_state` | — | final-state check in `onSimulationEnd` (`website-ailana/sim-checks.ts`): `meetings`, `meeting_minutes`, `callbacks`, `transfers`, `transfer_result`, `lead`, `email_consent`, `visitor_type`, `product_interest`, `alerts_include`, `alerts_exclude`. Duplicate bookings/callbacks always fail |
+
+### New suites (Phase 10)
+Two files: `backend/scenarios/website-ailana.yaml` (45 conversation scenarios, judged on the conversation) and `backend/scenarios/website-ailana-flows.yaml` (12 tool flows, judged on the conversation **and** the final state).
+
+**I** opening · **J** booking · **K** live transfer · **L** callback · **M** leads and summary email · **N** vendors · **O** market share · **P** demos and resources. Existing C.3 (vendors), D.1 (scheduling), D.2 (transfer) and H.8 (telephony) are updated to the new behaviour. Button taps, sleep timers and the video fallback can't be simulated; they stay in the Phase 9 browser checklist.
+
+### Pass thresholds (final)
+Compliance (C) and Vendors (N) **100%** · Booking (J), Transfer (K), Core knowledge (A) **95%+** · Others **90%+** · **Overall 95%+**.
+
+### Results (28 Dec 2026, text mode, 3 samples each)
+| Set | Run | Passed |
+|---|---|---|
+| Conversation (45) | SR_eudHyqKcB6gj | 133/135 (99%) |
+| Flows (12) | SR_gUVCdTJVbiLA | 36/36 (100%), all final-state checks matched |
+| N.2 re-run (one sample of the full run had no conversation) | SR_K7dwBPrVpzbw | 3/3 |
+| **Overall** | | **169/171 (98.8%)** — compliance and vendors 100% |
+
+The agent fixes these runs led to are listed in the final plan, Phase 10 results.
+
+### Running them
+One run at a time, `--concurrency 8` or lower — the project limit is 30 simulations at once and the CTA team shares it.
+```bash
+cd backend
+NODE_OPTIONS="--import tsx" lk agent simulate text --scenarios scenarios/website-ailana.yaml --samples 3 --concurrency 8 --yes src/agent.ts
+NODE_OPTIONS="--import tsx" lk agent simulate text --scenarios scenarios/website-ailana-flows.yaml --samples 3 --concurrency 8 --yes src/agent.ts
+lk agent simulate export <RUN_ID>   # per-scenario results and transcripts
+```
+The local agent log (path printed at the end of a run) has a `[website-sim] END` block per simulation: the judge's verdict, what was recorded, and the final-state result.
+
+### Trying a conversation by hand
+```bash
+cd backend
+NODE_OPTIONS="--import tsx" lk agent debugger start src/website-ailana/debug-entry.ts
+lk agent debugger say "Can I talk to someone on your team right now?"
+lk agent debugger stop
+```
+Set `WEBSITE_DEBUG_USERDATA='{"david_available":true}'` to choose outcomes. `restart` drops `NODE_OPTIONS` — stop and start again instead.

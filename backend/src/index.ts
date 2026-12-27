@@ -78,7 +78,7 @@ app.post('/api/get-token', async (req: Request, res: Response) => {
       res.status(429).json({ error: 'Too many token requests' });
       return;
     }
-    const { roomName, participantName } = req.body;
+    const { roomName, participantName, mode, metadata } = req.body;
 
     if (typeof roomName !== 'string' || typeof participantName !== 'string' ||
         !IDENTIFIER_PATTERN.test(roomName) || !IDENTIFIER_PATTERN.test(participantName)) {
@@ -95,9 +95,18 @@ app.post('/api/get-token', async (req: Request, res: Response) => {
       return;
     }
 
+    // Website Ailana card: sanitized browser context (returning visitor, pages viewed, time zone)
+    // rides on the participant metadata. Other callers are unchanged.
+    let websiteMetadata: string | undefined;
+    if (mode === 'website-ailana' && roomName.startsWith('website-ailana-')) {
+      const { websiteTokenMetadata } = await import('./website-ailana/browser-context.js');
+      websiteMetadata = websiteTokenMetadata(metadata);
+    }
+
     const at = new AccessToken(apiKey, apiSecret, {
       identity: participantName,
       ttl: process.env.LIVEKIT_TOKEN_TTL || '10m',
+      ...(websiteMetadata ? { metadata: websiteMetadata } : {}),
     });
 
     at.addGrant({
@@ -199,6 +208,11 @@ app.listen(PORT, async () => {
   } else {
     console.warn('[server]: Warning: LIVEKIT_API_KEY is not defined in .env');
   }
+
+  // Website Ailana: daily email digest of new leads (off without a database)
+  import('./website-ailana/lead-digest.js')
+    .then(({ startLeadDigest }) => startLeadDigest())
+    .catch((err) => console.warn('[server]: Lead digest not started:', safeErrorMessage(err)));
 
   // Start the Agent worker
   try {

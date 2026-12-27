@@ -10,12 +10,12 @@ export default function ResearchInsights() {
   const insights = [
     {
       label: "68% Drop-off Rate",
-      text: "The majority of potential customers abandon their online applications for financial services.",
+      text: "The majority of potential members abandon their online applications for financial services.",
       icon: TrendingDown,
     },
     {
       label: "Weekend & Evening Opportunities",
-      text: "Busy customers often research mortgage, home equity, and financial products after hours.",
+      text: "Busy members often research mortgage, home equity, and financial products after hours.",
       icon: Clock,
     },
     {
@@ -125,7 +125,7 @@ export default function ResearchInsights() {
           <div className="absolute top-0 left-0 w-32 h-full bg-brand-blue/5 blur-3xl -z-10" />
 
           <p className="text-white text-lg md:text-xl lg:text-2xl font-bold leading-relaxed tracking-tight text-pretty">
-            ConvergentAI helps you engage customers through any channel the moment they show interest. AI avatar agents are available 24/7 through video, voice, and chat to answer questions, provide approved guidance, and connect customers to live experts when appropriate. Your team stays in control with secure interactions, human oversight, and processes designed to fit your existing workflows.
+            ConvergentAI helps you engage members through any channel the moment they show interest. AI avatar agents are available 24/7 through video, voice, and chat to answer questions, provide approved guidance, and connect members to live experts when appropriate. Your team stays in control with secure interactions, human oversight, and processes designed to fit your existing workflows.
           </p>
         </motion.div>
 
@@ -149,7 +149,7 @@ export default function ResearchInsights() {
                 The Phygital Imperative
               </h3>
               <p className="text-text-secondary text-sm md:text-base font-medium leading-relaxed max-w-2xl">
-                Download our whitepaper to learn how financial institutions can close the gap between customer expectations and traditional service availability to build lasting relationships and strengthen customer loyalty.
+                Download our whitepaper to learn how financial institutions can close the gap between member expectations and traditional service availability to build lasting relationships and strengthen member loyalty.
               </p>
             </div>
 

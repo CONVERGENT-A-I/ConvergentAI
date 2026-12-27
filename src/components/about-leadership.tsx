@@ -60,7 +60,7 @@ export default function AboutLeadership() {
             The Leadership
           </h2>
           <div className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-white/30">
-            Experts in Financial Technology, Mortgage, and Customer Engagement
+            Experts in Financial Technology, Mortgage, and Member Engagement
           </div>
         </motion.div>
 
@@ -68,7 +68,7 @@ export default function AboutLeadership() {
         <motion.div variants={itemVariants} className="mb-24 text-center max-w-4xl mx-auto">
           <p className="text-text-secondary font-medium leading-[1.8] opacity-90 mx-auto max-w-[850px] text-pretty"
              style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.2rem)" }}>
-            Our leadership team brings together experience in mortgage, financial technology, AI-enabled engagement, customer communication, and operational execution. We understand the pressure financial institutions face to modernize service while preserving trust, compliance, and human connection.
+            Our leadership team brings together experience in mortgage, financial technology, AI-enabled engagement, member communication, and operational execution. We understand the pressure financial institutions face to modernize service while preserving trust, compliance, and human connection.
           </p>
         </motion.div>
 

@@ -112,7 +112,7 @@ export default function ScheduleDemo() {
                   style={{ fontSize: "clamp(2.25rem, 3.5vw, 3.5rem)" }}
                 >
                   Close More Loans with Faster{" "}
-                  <span className="text-brand-teal">Customer Engagement</span>
+                  <span className="text-brand-teal">Member Engagement</span>
                 </motion.h2>
 
                 <motion.div variants={itemVariants} className="w-16 h-1 bg-gradient-to-r from-brand-blue via-brand-violet to-brand-teal rounded-full mb-8" />

@@ -7,10 +7,14 @@
  *   Layer 2 — Knowledge context (~10-20K, topic-routed) → THIS FILE
  *   Layer 3 — Conversation history (~2-6K, sliding window) → managed by LiveKit SDK
  *
- * Always-loaded: knowledge-01 (Company Overview) + knowledge-05 (Guardrails)
- * Topic-routed: remaining docs selected by keyword match, capped at 3 additional
- * docs per turn to stay within ~20-35K total context budget.
+ * Always-loaded: knowledge-01 (Company Overview) + knowledge-05 (Guardrails), condensed.
+ * Topic-routed: remaining docs selected by keyword match, capped at 3 additional docs per turn.
+ * Each routed doc goes in as David's full document (knowledge-full.generated.ts) when it fits in
+ * KNOWLEDGE_BUDGET_CHARS, otherwise as its condensed summary. knowledge-11 (market share) is also
+ * loaded in the visitor's first 3 turns, because the on-screen hook asks about market share.
  */
+
+import { FULL_KNOWLEDGE } from './knowledge-full.generated.js';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -18,7 +22,10 @@ interface KnowledgeDoc {
   id: string;
   title: string;
   keywords: RegExp;
+  /** Condensed summary (always available). */
   content: string;
+  /** David's full document, when there is one. */
+  full?: string;
 }
 
 export type VisitorType = 'cuso' | 'credit_union' | 'unknown';
@@ -139,6 +146,11 @@ const KNOWLEDGE_DOCS: KnowledgeDoc[] = [
 
 const ALWAYS_LOADED_IDS = new Set(['knowledge-01', 'knowledge-05']);
 const MAX_ADDITIONAL_DOCS = 3;
+/** Max characters of knowledge context per turn (all docs + response guides + hints). */
+export const KNOWLEDGE_BUDGET_CHARS = 30_000;
+/** The market-share doc is loaded for the visitor's first turns (the hook asks about it). */
+const MARKET_SHARE_DOC_ID = 'knowledge-11';
+const MARKET_SHARE_EARLY_TURNS = 3;
 const MAX_CONVERSATION_PROMPTS = 2;
 
 // ── Conversation prompts (Part 3) ───────────────────────────────────────────
@@ -222,11 +234,25 @@ const CONVERSATION_PROMPTS: ConversationPrompt[] = [
 
 // ── Topic routing ───────────────────────────────────────────────────────────
 
-export function routeKnowledge(userMessage: string, visitorType: VisitorType): string {
+export interface RouteKnowledgeOptions {
+  /** 1-based number of the visitor's turn (first message = 1). */
+  userTurn?: number;
+}
+
+export function routeKnowledge(
+  userMessage: string,
+  visitorType: VisitorType,
+  options: RouteKnowledgeOptions = {},
+): string {
   // Match knowledge docs
   const matchedDocs: KnowledgeDoc[] = [];
+  const earlyTurn = (options.userTurn ?? Infinity) <= MARKET_SHARE_EARLY_TURNS;
+  if (earlyTurn) {
+    const marketShare = KNOWLEDGE_DOCS.find((d) => d.id === MARKET_SHARE_DOC_ID);
+    if (marketShare) matchedDocs.push(marketShare);
+  }
   for (const doc of KNOWLEDGE_DOCS) {
-    if (ALWAYS_LOADED_IDS.has(doc.id)) continue;
+    if (ALWAYS_LOADED_IDS.has(doc.id) || matchedDocs.includes(doc)) continue;
     if (doc.keywords.test(userMessage)) {
       matchedDocs.push(doc);
     }
@@ -242,36 +268,37 @@ export function routeKnowledge(userMessage: string, visitorType: VisitorType): s
   }
   const selectedPrompts = matchedPrompts.slice(0, MAX_CONVERSATION_PROMPTS);
 
-  // Build the context block
-  const parts: string[] = [];
-
-  // Always-loaded docs first
-  for (const doc of KNOWLEDGE_DOCS) {
-    if (ALWAYS_LOADED_IDS.has(doc.id)) {
-      parts.push(`── ${doc.title} ──\n${doc.content}`);
-    }
-  }
-
-  // Topic-matched docs
-  for (const doc of selectedDocs) {
-    parts.push(`── ${doc.title} ──\n${doc.content}`);
-  }
-
-  // Conversation prompts (behavioral guidance)
-  for (const prompt of selectedPrompts) {
-    parts.push(`── Response Guide: ${prompt.title} ──\n${prompt.content}`);
-  }
-
-  // Visitor-type context hint
+  const alwaysParts = KNOWLEDGE_DOCS.filter((d) => ALWAYS_LOADED_IDS.has(d.id)).map(
+    (doc) => `── ${doc.title} ──\n${doc.content}`,
+  );
+  const guideParts = selectedPrompts.map((p) => `── Response Guide: ${p.title} ──\n${p.content}`);
   if (visitorType !== 'unknown') {
-    parts.push(`── Visitor Classification ──\nThis visitor has been identified as a ${visitorType === 'cuso' ? 'CUSO prospect' : 'Credit Union prospect'}. Tailor responses to their specific needs and terminology.`);
+    guideParts.push(`── Visitor Classification ──\nThis visitor has been identified as a ${visitorType === 'cuso' ? 'CUSO prospect' : 'Credit Union prospect'}. Tailor responses to their specific needs and terminology.`);
   }
 
-  const docIds = [...ALWAYS_LOADED_IDS, ...selectedDocs.map(d => d.id)];
-  const promptIds = selectedPrompts.map(p => p.id);
-  console.log(`[knowledge-router] Loaded docs: ${docIds.join(', ')} | prompts: ${promptIds.join(', ') || 'none'} | visitor: ${visitorType}`);
+  // Routed docs share what's left of the budget: full text if it fits, else the condensed summary
+  const separator = 2; // '\n\n'
+  let used = [...alwaysParts, ...guideParts].reduce((n, part) => n + part.length + separator, 0);
+  const docParts: string[] = [];
+  const docLabels: string[] = [];
+  for (const doc of selectedDocs) {
+    const header = `── ${doc.title} ──\n`;
+    const candidates: Array<[string, string]> = doc.full ? [[doc.full, 'full'], [doc.content, 'condensed']] : [[doc.content, 'condensed']];
+    const pick = candidates.find(([text]) => used + header.length + text.length + separator <= KNOWLEDGE_BUDGET_CHARS);
+    if (!pick) {
+      docLabels.push(`${doc.id}(skipped)`);
+      continue;
+    }
+    used += header.length + pick[0].length + separator;
+    docParts.push(header + pick[0]);
+    docLabels.push(`${doc.id}(${pick[1]})`);
+  }
 
-  return parts.join('\n\n');
+  const docIds = [...ALWAYS_LOADED_IDS, ...docLabels];
+  const promptIds = selectedPrompts.map(p => p.id);
+  console.log(`[knowledge-router] Loaded docs: ${docIds.join(', ')} | prompts: ${promptIds.join(', ') || 'none'} | visitor: ${visitorType} | ${used} chars`);
+
+  return [...alwaysParts, ...docParts, ...guideParts].join('\n\n');
 }
 
 // ── Knowledge document content ──────────────────────────────────────────────
@@ -412,12 +439,12 @@ Regulatory Landscape:
 
 KNOWLEDGE_05_GUARDRAILS = `
 VENDOR NON-DISCLOSURE (TRADE SECRET PROTECTION):
-Never name, hint at, confirm, or deny any third-party technology provider, vendor, or service. This includes but is not limited to: LemonSlice, Tavus, LiveKit, Cartesia, FSPBX, FusionPBX, FreeSWITCH, Ringotel, Gemma 4, GCP, GKE, AWS, Amazon Web Services, BottleCRM, SuiteCRM, CRS, LoanPASS, Moov, Temporal, ZXing, PaddleOCR, libpostal, Jack Henry, Symitar, NotaryCam, DocMagic, Socure, IDology, Simplifile, Lago, NeetoCal, Google Calendar API, Proof, Floify, ICE Encompass, BytePro, Dark Knight Empower, MeridianLink, SignServer, Vesta, MuleSoft, Power Automate, Boomi, Workato, SignalWire.
+Never name, hint at, confirm, or deny any third-party technology provider, vendor, or service. The ONE exception is AWS (Amazon Web Services), which may be named as our cloud provider. The never-disclose list includes but is not limited to: LemonSlice, Tavus, LiveKit, Cartesia, FSPBX, FusionPBX, FreeSWITCH, Ringotel, Gemma 4, GCP, GKE, BottleCRM, SuiteCRM, CRS, LoanPASS, Moov, Temporal, ZXing, PaddleOCR, libpostal, Jack Henry, Symitar, NotaryCam, DocMagic, Socure, IDology, Simplifile, Lago, NeetoCal, Google Calendar API, Proof, Floify, ICE Encompass, BytePro, Dark Knight Empower, MeridianLink, SignServer, Vesta, MuleSoft, Power Automate, Boomi, Workato, SignalWire.
 
 Redirect scripts:
 - Avatar/video tech: "We use proprietary AI avatar technology with sub-second response times and natural visual rendering."
 - Voice/speech: "Our voice infrastructure delivers natural speech with low latency, supporting real-time two-way conversation."
-- Cloud: "We run on enterprise-grade cloud infrastructure with SOC 2 and ISO 27001 certified components."
+- Cloud: "We run on AWS — enterprise-grade cloud infrastructure with SOC 2 and ISO 27001 certified components."
 - CRM: "The platform includes integrated relationship management with pipeline visibility and member activity tracking."
 - LOS: "Our adapter layer connects to major loan origination systems. The specific integrations depend on what your institution uses."
 - Scheduling: "Ailana can schedule meetings directly on your team's calendar through our integrated scheduling system."
@@ -621,7 +648,7 @@ NOTE: When discussing telephony capabilities, use phrases like "our communicatio
 KNOWLEDGE_11_MARKET_SHARE = `
 How Credit Unions Can Double Market Share:
 
-Credit unions hold approximately 8% of the U.S. mortgage market — despite serving over 130 million members. The opportunity gap is enormous. Three growth levers:
+Credit unions hold a small fraction of the mortgage market despite having over 130 million members (no exact share is given in our source — never state a percentage). The opportunity gap is enormous. Three growth levers:
 
 LEVER 1 — CAPTURE AFTER-HOURS DEMAND:
 - 60-70% of website traffic occurs outside business hours
@@ -814,6 +841,9 @@ const _KNOWLEDGE_CONTENT: Record<string, string> = {
 for (const doc of KNOWLEDGE_DOCS) {
   const text = _KNOWLEDGE_CONTENT[doc.id];
   if (text) (doc as any).content = text;
+  // knowledge-01 and -05 are loaded every turn, so they always stay condensed
+  const full = FULL_KNOWLEDGE[doc.id];
+  if (!ALWAYS_LOADED_IDS.has(doc.id) && full) doc.full = full;
 }
 
 const _PROMPT_CONTENT: Record<string, string> = {

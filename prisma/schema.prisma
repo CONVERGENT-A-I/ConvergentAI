@@ -754,3 +754,62 @@ model Escalation {
   @@index([assignedTo])
   @@map("escalations")
 }
+
+// ============================================================================
+// WEBSITE AILANA — LEAD STORE (start of the ConvergentAI CRM)
+// Written only through backend/src/website-ailana/crm.ts. Never holds SSNs or property addresses.
+// ============================================================================
+
+model WebsiteLead {
+  id              String    @id @default(uuid())
+  name            String?
+  email           String?
+  phone           String?
+  institution     String?
+  role            String?
+  visitorType     String?   @map("visitor_type")
+  productInterest String?   @map("product_interest")
+  summary         String?
+  source          String    @default("website-ailana")
+  consentGiven    Boolean   @default(false) @map("consent_given")
+  meetingAt       DateTime? @map("meeting_at")
+  callbackWindow  String?   @map("callback_window")
+  lastRoomName    String?   @map("last_room_name")
+  digestedAt      DateTime? @map("digested_at")
+  digestBatch     String?   @map("digest_batch")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  sessions WebsiteSession[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([createdAt])
+  @@index([digestedAt])
+  @@index([digestBatch])
+  @@map("website_leads")
+}
+
+/// One row per Website Ailana room. Anonymous: no name, email or phone.
+model WebsiteSession {
+  id               String   @id @default(uuid())
+  roomName         String   @unique @map("room_name")
+  leadId           String?  @map("lead_id")
+  visitorType      String?  @map("visitor_type")
+  productInterest  String?  @map("product_interest")
+  pagesViewed      String[] @default([]) @map("pages_viewed")
+  topics           String[] @default([])
+  engagedBy        String?  @map("engaged_by")
+  returningVisitor Boolean  @default(false) @map("returning_visitor")
+  resumed          Boolean  @default(false)
+  outcome          String
+  durationSeconds  Int      @map("duration_seconds")
+  startedAt        DateTime @map("started_at")
+  endedAt          DateTime @map("ended_at")
+
+  lead WebsiteLead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
+  @@index([outcome])
+  @@map("website_sessions")
+}

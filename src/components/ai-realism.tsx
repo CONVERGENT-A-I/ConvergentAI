@@ -10,12 +10,12 @@ export default function AIRealism() {
     {
       title: "Custom Personas",
       description:
-        "Choose from a range of diverse AI faces, voices, and communication styles to create a brand-appropriate customer experience. You can even explore AI avatar experiences based on approved staff roles or brand ambassadors for specific use cases with appropriate consent, governance, and disclosure.",
+        "Choose from a range of diverse AI faces, voices, and communication styles to create a brand-appropriate member experience. You can even explore AI avatar experiences based on approved staff roles or brand ambassadors for specific use cases with appropriate consent, governance, and disclosure.",
     },
     {
       title: "Familiar Representation",
       description:
-        "Create AI guides that reflect your institution’s service culture and help customers feel comfortable asking questions.",
+        "Create AI guides that reflect your institution’s service culture and help members feel comfortable asking questions.",
     },
     {
       title: "Behavioral Controls",
@@ -25,7 +25,7 @@ export default function AIRealism() {
     {
       title: "Consistent & Governed",
       description:
-        "Support approved messaging and escalation paths across channels so customers receive consistent guidance no matter when they connect.",
+        "Support approved messaging and escalation paths across channels so members receive consistent guidance no matter when they connect.",
     },
   ];
 
@@ -125,7 +125,7 @@ export default function AIRealism() {
               className="text-text-secondary font-medium leading-relaxed mb-12 opacity-90"
               style={{ fontSize: "clamp(1rem, 1.2vw, 1.2rem)" }}
             >
-              ConvergentAI helps financial institutions create AI voice and avatar experiences that feel helpful, professional, and aligned with the way your organization serves customers. Configure the experience to support your brand standards, communication style, and approved customer journeys.
+              ConvergentAI helps financial institutions create AI voice and avatar experiences that feel helpful, professional, and aligned with the way your organization serves members. Configure the experience to support your brand standards, communication style, and approved member journeys.
             </motion.p>
 
             {/* Bullet Points */}

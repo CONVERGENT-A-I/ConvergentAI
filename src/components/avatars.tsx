@@ -79,7 +79,7 @@ export default function Avatars() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 lg:gap-20 mb-24 items-start">
           <motion.div variants={itemVariants} className="space-y-6 max-w-[400px]">
             <h2 className="text-white text-2xl md:text-3xl lg:text-[2.25rem] font-black leading-[1.3] tracking-tighter text-balance">
-              Turn moments of customer interest into meaningful engagement.
+              Turn moments of member interest into meaningful engagement.
             </h2>
           </motion.div>
           <motion.div variants={itemVariants} className="space-y-6 max-w-[400px]">
@@ -89,7 +89,7 @@ export default function Avatars() {
           </motion.div>
           <motion.div variants={itemVariants} className="space-y-6 max-w-[400px]">
             <h2 className="text-white text-2xl md:text-3xl lg:text-[2.25rem] font-black leading-[1.3] tracking-tighter text-balance">
-              Route customers who need personal support to the right human expert.
+              Route members who need personal support to the right human expert.
             </h2>
           </motion.div>
         </div>

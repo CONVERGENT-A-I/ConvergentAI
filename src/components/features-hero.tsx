@@ -59,13 +59,13 @@ export default function FeaturesHero() {
         {/* Subheadline / Description */}
         <motion.div variants={itemVariants} className="max-w-3xl space-y-8">
           <p className="text-fluid-p text-text-secondary font-medium balance">
-            ConvergentAI helps financial institutions respond instantly, guide customers consistently, and connect high-intent conversations to the right human expert across digital, branch, and contact center experiences.
+            ConvergentAI helps financial institutions respond instantly, guide members consistently, and connect high-intent conversations to the right human expert across digital, branch, and contact center experiences.
           </p>
 
           <div className="flex flex-col md:flex-row items-center justify-center gap-8 pt-8 opacity-60">
             <div className="h-px w-12 bg-white/20 hidden md:block" />
             <p className="text-xs md:text-sm font-bold tracking-widest text-text-muted uppercase">
-              Responsive Engagement Across High-Value Customer Journeys
+              Responsive Engagement Across High-Value Member Journeys
             </p>
             <div className="h-px w-12 bg-white/20 hidden md:block" />
           </div>

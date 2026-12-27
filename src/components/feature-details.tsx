@@ -15,10 +15,10 @@ export default function FeatureDetails() {
       description: (
         <>
           <p className="mb-6">
-            <span className="text-white font-bold">ConvergentAI’s</span> conversational AI layer supports voice, chat, and avatar-based engagement for customers who need immediate answers or guided next steps. The platform can serve as a digital concierge, product guide, appointment scheduler, routing assistant, and first-response layer for high-intent inquiries.
+            <span className="text-white font-bold">ConvergentAI’s</span> conversational AI layer supports voice, chat, and avatar-based engagement for members who need immediate answers or guided next steps. The platform can serve as a digital concierge, product guide, appointment scheduler, routing assistant, and first-response layer for high-intent inquiries.
           </p>
           <p>
-            For mortgage conversations, responses can use approved institutional content aligned with relevant <span className="text-brand-teal font-bold">Fannie Mae, Freddie Mac, HUD,</span> and <span className="text-brand-teal font-bold">S.A.F.E. Act</span> requirements, with configurable guardrails, escalation paths, and human oversight to support responsible customer engagement.
+            For mortgage conversations, responses can use approved institutional content aligned with relevant <span className="text-brand-teal font-bold">Fannie Mae, Freddie Mac, HUD,</span> and <span className="text-brand-teal font-bold">S.A.F.E. Act</span> requirements, with configurable guardrails, escalation paths, and human oversight to support responsible member engagement.
           </p>
         </>
       )
@@ -33,7 +33,7 @@ export default function FeatureDetails() {
       description: (
         <>
           <p>
-            <span className="text-white font-bold">ConvergentAI</span> reduces the friction that causes high-intent customers to drop off between digital research and human support. Intelligent routing uses availability, role, product expertise, and follow-up rules to direct high-intent conversations to the right specialist with context intact.
+            <span className="text-white font-bold">ConvergentAI</span> reduces the friction that causes high-intent members to drop off between digital research and human support. Intelligent routing uses availability, role, product expertise, and follow-up rules to direct high-intent conversations to the right specialist with context intact.
           </p>
         </>
       )
@@ -48,7 +48,7 @@ export default function FeatureDetails() {
       description: (
         <>
           <p>
-            <span className="text-white font-bold">ConvergentAI</span> connects with the systems financial institutions already use, including CRM, contact center, loan origination, scheduling, and secure communication platforms. These integrations help teams verify information, manage customer interactions, support secure document workflows, and keep qualified customers moving through their journey with less friction.
+            <span className="text-white font-bold">ConvergentAI</span> connects with the systems financial institutions already use, including CRM, contact center, loan origination, scheduling, and secure communication platforms. These integrations help teams verify information, manage member interactions, support secure document workflows, and keep qualified members moving through their journey with less friction.
           </p>
         </>
       )
@@ -63,7 +63,7 @@ export default function FeatureDetails() {
       description: (
         <>
           <p>
-            Give Mortgage Loan Originators and lending specialists the tools to continue customer conversations smoothly, including secure co-browsing, digital eSign support, <span className="text-white font-bold">Loan Origination System</span> visibility, and multiperson video communication.
+            Give Mortgage Loan Originators and lending specialists the tools to continue member conversations smoothly, including secure co-browsing, digital eSign support, <span className="text-white font-bold">Loan Origination System</span> visibility, and multiperson video communication.
           </p>
         </>
       )

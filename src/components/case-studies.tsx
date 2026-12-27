@@ -16,12 +16,12 @@ export default function CaseStudies() {
     {
       image: f4,
       title: "After-Hours Engagement",
-      description: "Always-available AI engagement can help capture customer interest when branches and contact centers are closed, keeping high-intent conversations from going cold.",
+      description: "Always-available AI engagement can help capture member interest when branches and contact centers are closed, keeping high-intent conversations from going cold.",
     },
     {
       image: f5,
       title: "Cross-Sell Conversion",
-      description: "Conversational engagement can help identify relevant customer needs and route qualified opportunities to the right product team or specialist.",
+      description: "Conversational engagement can help identify relevant member needs and route qualified opportunities to the right product team or specialist.",
     }
   ];
 

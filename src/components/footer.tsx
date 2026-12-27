@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ShieldCheck, Lock, Layers } from "lucide-react";
 import FooterWhitepaperLink from "./footer-whitepaper-link";
 
 export default function Footer() {
@@ -122,32 +123,22 @@ export default function Footer() {
 
         {/* Milestone 5: Trust Badges and Regulatory Disclosure */}
         <div className="mt-16 pt-12 border-t border-border-subtle flex flex-col gap-10">
-          {/* Trust Badges */}
+          {/* Trust Badges (vendor-neutral, per David's Dev-Team-Responses §G) */}
           <div className="flex flex-wrap justify-center md:justify-start items-center gap-8 opacity-40 hover:opacity-70 transition-opacity grayscale">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-white/10 rounded flex items-center justify-center font-bold text-[8px]">
-                GCP
+            {[
+              { Icon: ShieldCheck, label: "SOC 2 Type II Infrastructure" },
+              { Icon: Lock, label: "AES-256 Encryption" },
+              { Icon: Layers, label: "Multi-Tenant Isolation" },
+            ].map(({ Icon, label }) => (
+              <div key={label} className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-white/10 rounded flex items-center justify-center">
+                  <Icon className="w-4 h-4 text-white/80" aria-hidden="true" />
+                </div>
+                <span className="text-[10px] font-bold tracking-widest uppercase text-white/60">
+                  {label}
+                </span>
               </div>
-              <span className="text-[10px] font-bold tracking-widest uppercase text-white/60">
-                SOC 2 TYPE II
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-white/10 rounded flex items-center justify-center font-bold text-[8px]">
-                LIVEKIT
-              </div>
-              <span className="text-[10px] font-bold tracking-widest uppercase text-white/60">
-                SOC 2 TYPE II
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-auto h-8 bg-white/10 rounded flex items-center justify-center font-bold text-[8px]">
-                SignalWire
-              </div>
-              <span className="text-[10px] font-bold tracking-widest uppercase text-white/60">
-                ISO 27001
-              </span>
-            </div>
+            ))}
           </div>
 
           {/* Disclosure Text */}
@@ -156,7 +147,7 @@ export default function Footer() {
               ConvergentAI is designed to support regulated financial institution environments with secure transmission protocols, AES-256 encryption where applicable, logical tenant isolation, audit trails, configurable data handling controls, human oversight, and responsible AI governance. Infrastructure and communications providers may maintain independent certifications, including SOC 2 Type II and ISO 27001. ConvergentAI is actively pursuing its own SOC 2 Type 1 attestation.
             </p>
             <p className="text-text-muted text-[11px] md:text-xs leading-relaxed text-center md:text-left italic">
-              ConvergentAI is a technology provider and does not directly offer financial services, banking products, lending products, rates, approvals, underwriting decisions, or financial advice. Customer interactions, product disclosures, compliance obligations, and data governance remain subject to each institution’s policies, approvals, and regulatory requirements.
+              ConvergentAI is a technology provider and does not directly offer financial services, banking products, lending products, rates, approvals, underwriting decisions, or financial advice. Member interactions, product disclosures, compliance obligations, and data governance remain subject to each institution’s policies, approvals, and regulatory requirements.
             </p>
           </div>
         </div>

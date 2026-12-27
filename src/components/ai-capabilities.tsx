@@ -6,7 +6,7 @@ export default function AICapabilities() {
   const capabilities = [
     {
       title: "Fast Response Times",
-      description: "Respond the moment customers are ready to ask a question, compare options, or take the next step.",
+      description: "Respond the moment members are ready to ask a question, compare options, or take the next step.",
     },
     {
       title: "Natural Voice and Visual Timing",
@@ -18,7 +18,7 @@ export default function AICapabilities() {
     },
     {
       title: "Brand-Aligned Personas",
-      description: "Choose voice, appearance, tone, and behavior settings that reflect your institution’s brand, community, and customer expectations.",
+      description: "Choose voice, appearance, tone, and behavior settings that reflect your institution’s brand, community, and member expectations.",
     },
   ];
 

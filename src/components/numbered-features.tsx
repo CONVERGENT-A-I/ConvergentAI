@@ -7,17 +7,17 @@ export default function NumberedFeatures() {
     {
       number: "01",
       title: "Unified Hybrid Journeys",
-      description: "ConvergentAI bridges digital research, branch engagement, and human support while preserving customer context, creating a smoother path from first question to personal guidance."
+      description: "ConvergentAI bridges digital research, branch engagement, and human support while preserving member context, creating a smoother path from first question to personal guidance."
     },
     {
       number: "02",
       title: "AI-Powered 24/7 Support",
-      description: "Expand customer engagement capacity around the clock with AI agents that provide approved answers, guide next steps, and route customers with consistency and care."
+      description: "Expand member engagement capacity around the clock with AI agents that provide approved answers, guide next steps, and route members with consistency and care."
     },
     {
       number: "03",
       title: "Intelligent Workflow Routing",
-      description: "Identify intent, urgency, product interest, and support needs to connect customers to the right team at the right time with full context of previous conversations."
+      description: "Identify intent, urgency, product interest, and support needs to connect members to the right team at the right time with full context of previous conversations."
     },
     {
       number: "04",

@@ -74,7 +74,7 @@ export function AvatarInput({
       <input
         ref={inputRef}
         type="text"
-        placeholder="Or type your question..."
+        placeholder="or type a message..."
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}

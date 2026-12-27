@@ -6,12 +6,12 @@ import Image from "next/image";
 
 const features = [
   {
-    title: "Unified Customer Timeline",
+    title: "Unified Member Timeline",
     description: "View digital touchpoints, AI interactions, routing events, and human conversations in one connected journey.",
   },
   {
     title: "Real-Time Co-Browsing & eSign Support",
-    description: "Join customer sessions to help with complex forms, document uploads, disclosures, or eSign workflows.",
+    description: "Join member sessions to help with complex forms, document uploads, disclosures, or eSign workflows.",
   },
   {
     title: "Integrated Multimodal Dashboard",
@@ -74,7 +74,7 @@ export default function LiveAgentDashboard() {
               className="text-text-secondary font-medium leading-relaxed mb-12"
               style={{ fontSize: "clamp(1rem, 1.2vw, 1.2rem)" }}
             >
-              The LiveAgent Workspace gives loan officers and specialists the deep context and real-time collaboration tools they need to pick up and continue conversations with confidence, giving customers a smooth transition from digital guidance to personal support.
+              The LiveAgent Workspace gives loan officers and specialists the deep context and real-time collaboration tools they need to pick up and continue conversations with confidence, giving members a smooth transition from digital guidance to personal support.
             </motion.p>
 
             {/* Feature List */}

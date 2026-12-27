@@ -9,6 +9,7 @@ import BackendConnectionTest from "@/components/backend-connection-test";
 
 import ErrorBoundary from "@/components/error-boundary";
 import { ConditionalUI } from "@/components/conditional-ui";
+import { VisitTracker } from "@/components/website-ailana/VisitTracker";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -44,6 +45,7 @@ export default function RootLayout({
         />
 
         {process.env.NODE_ENV === "development" && <BackendConnectionTest />}
+        <VisitTracker />
         {children}
         <ConditionalUI>
           <Suspense fallback={null}>

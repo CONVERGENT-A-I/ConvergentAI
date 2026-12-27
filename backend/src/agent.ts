@@ -57,6 +57,7 @@ import { activateSimulation, getSimRecords, getSimUserdata, recordSimTransfer, r
 import { buildHandoffTools } from './section0/handoff-tools.js';
 import { checkExpectedFacts, type ExpectedFacts } from './section0/sim-checks.js';
 import { runWebsiteAilanaSession } from './website-ailana/agent.js';
+import { finishWebsiteSimulation, isWebsiteSimulation } from './website-ailana/sim-mocks.js';
 
 // Set only when this job runs under `lk agent simulate` — lets onSimulationEnd
 // inspect the final session state (Section 0 plan §7.3).
@@ -4541,6 +4542,8 @@ PAUSE CONSTRAINTS:
   // Phase 0: log the final state and mock records. Phase 3 adds the Fact Ledger
   // comparison against scenario userdata.expected_facts.
   async onSimulationEnd(simCtx: SimulationContext) {
+    // Website Ailana runs grade their own final state (website-ailana/sim-checks.ts)
+    if (isWebsiteSimulation()) return finishWebsiteSimulation(simCtx);
     const records = getSimRecords();
     const userdata = getSimUserdata();
     let verdict = '';

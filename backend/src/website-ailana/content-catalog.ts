@@ -2,9 +2,11 @@
  * Content Catalog — resource inventory for Website Ailana content delivery.
  * Schema from ConvergentAI-Content-Delivery-Revision-Guide.md §7.
  *
- * All resources are currently placeholder status — actual PDFs/videos have not
- * been produced yet. The catalog schema, filtering, and trigger logic are live;
- * the UI shows "Coming soon" for placeholder resources.
+ * File paths follow AilanaNewUI/TrainingDocs/NewData/architecture/resource-catalog-schema.md.
+ * All resources are placeholders until David provides the files. To publish one: put the file at its
+ * `url` under the website's /public folder (e.g. public/resources/general/platform-overview.pdf)
+ * and change its status to 'available'. Placeholders are never offered as something to send —
+ * Ailana says they are coming soon and walks the visitor through the topic herself.
  */
 
 import type { VisitorType } from './knowledge-router.js';
@@ -12,7 +14,7 @@ import type { VisitorType } from './knowledge-router.js';
 // ── Types ───────────────────────────────────────────────────────────────────
 
 export type ResourceAudience = 'general' | 'cuso' | 'credit_union';
-export type ResourceFormat = 'pdf' | 'pdf-one-pager' | 'interactive' | 'video';
+export type ResourceFormat = 'pdf' | 'pdf-one-pager' | 'pdf-whitepaper' | 'interactive' | 'video';
 export type ResourceStatus = 'available' | 'placeholder';
 
 export interface ResourceItem {
@@ -22,6 +24,7 @@ export interface ResourceItem {
   format: ResourceFormat;
   audience: ResourceAudience;
   status: ResourceStatus;
+  /** Path on the website (under /public). */
   url: string;
   triggerSignals: RegExp | null;
 }
@@ -36,7 +39,7 @@ const GENERAL_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'general',
     status: 'placeholder',
-    url: '',
+    url: '/resources/general/phygital-imperative.pdf',
     triggerSignals: /\b(24\/7|after[- ]?hours|digital\s+strategy|phygital|always[- ]?on|engagement)\b/i,
   },
   {
@@ -46,7 +49,7 @@ const GENERAL_RESOURCES: ResourceItem[] = [
     format: 'pdf-one-pager',
     audience: 'general',
     status: 'placeholder',
-    url: '',
+    url: '/resources/general/platform-overview.pdf',
     triggerSignals: /\b(platform|capabilit|overview|what\s+can|features?\s+(?:overview|summary))\b/i,
   },
   {
@@ -56,7 +59,7 @@ const GENERAL_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'general',
     status: 'placeholder',
-    url: '',
+    url: '/resources/general/compliance-security-summary.pdf',
     triggerSignals: /\b(compliance|safe\s+act|regulation|security|soc\s*2|encryption|audit)\b/i,
   },
   {
@@ -66,7 +69,7 @@ const GENERAL_RESOURCES: ResourceItem[] = [
     format: 'pdf-one-pager',
     audience: 'general',
     status: 'placeholder',
-    url: '',
+    url: '/resources/general/roi-impact-summary.pdf',
     triggerSignals: /\b(roi|return\s+on|impact|metrics|business\s+case|results)\b/i,
   },
   {
@@ -76,7 +79,7 @@ const GENERAL_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'general',
     status: 'placeholder',
-    url: '',
+    url: '/resources/general/eclosing-overview.pdf',
     triggerSignals: /\b(eclosing|e[- ]?closing|digital\s+closing|esign|ron|hybrid\s+close|disclosure)\b/i,
   },
   {
@@ -86,7 +89,7 @@ const GENERAL_RESOURCES: ResourceItem[] = [
     format: 'pdf-one-pager',
     audience: 'general',
     status: 'placeholder',
-    url: '',
+    url: '/resources/general/integration-capabilities.pdf',
     triggerSignals: /\b(integrat|los|existing\s+system|core\s+(?:system|platform)|adapter|connect)\b/i,
   },
 ];
@@ -101,7 +104,7 @@ const CUSO_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'cuso',
     status: 'placeholder',
-    url: '',
+    url: '/resources/cuso/cuso-deployment-model.pdf',
     triggerSignals: /\b(deploy(?:ing|ment)?(?:\s+across)?|multi[- ]?tenant|multiple\s+(?:credit\s+)?unions?|member\s+CUs?)\b/i,
   },
   {
@@ -111,7 +114,7 @@ const CUSO_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'cuso',
     status: 'placeholder',
-    url: '',
+    url: '/resources/cuso/cuso-pipeline-reporting.pdf',
     triggerSignals: /\b(pipeline\s+visibilit|aggregate|reporting|portfolio\s+(?:analytics|visibility)|across\s+(?:our\s+)?CUs?)\b/i,
   },
   {
@@ -121,7 +124,7 @@ const CUSO_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'cuso',
     status: 'placeholder',
-    url: '',
+    url: '/resources/cuso/cuso-go-to-market.pdf',
     triggerSignals: /\b(roll(?:ing)?\s+out|go[- ]?to[- ]?market|adoption|training|introduce\s+(?:to|this)|member\s+credit\s+unions?)\b/i,
   },
   {
@@ -131,7 +134,7 @@ const CUSO_RESOURCES: ResourceItem[] = [
     format: 'pdf-one-pager',
     audience: 'cuso',
     status: 'placeholder',
-    url: '',
+    url: '/resources/cuso/cuso-pricing-roi.pdf',
     triggerSignals: /\b(pric(?:ing|e)|cost|economics|volume\s+(?:benefit|discount)|per[- ]?CU\s+licens)\b/i,
   },
   {
@@ -141,7 +144,7 @@ const CUSO_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'cuso',
     status: 'placeholder',
-    url: '',
+    url: '/resources/cuso/cuso-administration.pdf',
     triggerSignals: /\b(governance|who\s+controls|admin(?:istration)?|central(?:ized)?\s+(?:control|manage)|per[- ]?CU\s+(?:config|control))\b/i,
   },
 ];
@@ -156,7 +159,7 @@ const CU_RESOURCES: ResourceItem[] = [
     format: 'interactive',
     audience: 'credit_union',
     status: 'placeholder',
-    url: '',
+    url: '/resources/credit-union/member-journey-walkthrough.pdf',
     triggerSignals: /\b(member\s+(?:journey|experience)|mortgage\s+process|first\s+question|funded\s+loan|walkthrough)\b/i,
   },
   {
@@ -166,7 +169,7 @@ const CU_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'credit_union',
     status: 'placeholder',
-    url: '',
+    url: '/resources/credit-union/branchportal-deployment.pdf',
     triggerSignals: /\b(branchportal|branch(?:es)?|in[- ]?branch|kiosk|lobby|seg\s+(?:employer|extension)?)\b/i,
   },
   {
@@ -176,7 +179,7 @@ const CU_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'credit_union',
     status: 'placeholder',
-    url: '',
+    url: '/resources/credit-union/member-onboarding.pdf',
     triggerSignals: /\b(onboarding|account\s+opening|new\s+member|membership|eligibilit|product\s+selection)\b/i,
   },
   {
@@ -186,7 +189,7 @@ const CU_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'credit_union',
     status: 'placeholder',
-    url: '',
+    url: '/resources/credit-union/mlo-staff-integration.pdf',
     triggerSignals: /\b(mlo|loan\s+officer|staff(?:ing)?|warm\s+transfer|attribution|team\s+(?:fit|integration))\b/i,
   },
   {
@@ -196,7 +199,7 @@ const CU_RESOURCES: ResourceItem[] = [
     format: 'pdf-one-pager',
     audience: 'credit_union',
     status: 'placeholder',
-    url: '',
+    url: '/resources/credit-union/core-integration-summary.pdf',
     triggerSignals: /\b(core\s+(?:system|integration|platform)|symitar|dna|silverlake|account\s+verif)\b/i,
   },
   {
@@ -206,8 +209,63 @@ const CU_RESOURCES: ResourceItem[] = [
     format: 'pdf',
     audience: 'credit_union',
     status: 'placeholder',
-    url: '',
+    url: '/resources/credit-union/security-data-privacy.pdf',
     triggerSignals: /\b(data\s+privacy|member\s+data|data\s+protection|row[- ]?level|isolation|board\s+(?:regulatory|compliance))\b/i,
+  },
+];
+
+// ── Media and whitepapers (schema: beyond the 17 launch resources, never in the panel) ──
+
+export const SUPPLEMENTARY_RESOURCES: ResourceItem[] = [
+  {
+    id: 'CTN-M01',
+    title: 'Platform Overview Video',
+    description: 'Two-minute narrated overview of the full ConvergentAI platform and member experience',
+    format: 'video',
+    audience: 'general',
+    status: 'placeholder',
+    url: '/resources/media/platform-overview-video.mp4',
+    triggerSignals: /\b(see the platform|show me how it works|overview video)\b/i,
+  },
+  {
+    id: 'CTN-M02',
+    title: 'Ailana Demo Reel',
+    description: 'Ailana working with members across mortgage discovery, branch and phone channels',
+    format: 'video',
+    audience: 'general',
+    status: 'placeholder',
+    url: '/resources/media/ailana-demo-reel.mp4',
+    triggerSignals: null,
+  },
+  {
+    id: 'CTN-M03',
+    title: 'BranchPortal Walkthrough',
+    description: 'Video tour of the in-branch BranchPortal experience from member greeting to staff routing',
+    format: 'video',
+    audience: 'credit_union',
+    status: 'placeholder',
+    url: '/resources/media/branchportal-walkthrough.mp4',
+    triggerSignals: null,
+  },
+  {
+    id: 'CTN-W01',
+    title: 'The Phygital Imperative — Full Whitepaper',
+    description: 'Complete research paper on bridging digital and in-person financial services for credit unions',
+    format: 'pdf-whitepaper',
+    audience: 'general',
+    status: 'placeholder',
+    url: '/resources/whitepapers/phygital-imperative-full.pdf',
+    triggerSignals: null,
+  },
+  {
+    id: 'CTN-W02',
+    title: 'Credit Union Mortgage Market Share',
+    description: 'How credit unions can grow mortgage production through AI-powered member engagement',
+    format: 'pdf-whitepaper',
+    audience: 'general',
+    status: 'placeholder',
+    url: '/resources/whitepapers/cu-mortgage-market-share.pdf',
+    triggerSignals: /\b(market share|mortgage production|growth strategy)\b/i,
   },
 ];
 
@@ -218,6 +276,19 @@ export const CONTENT_CATALOG: ResourceItem[] = [
   ...CUSO_RESOURCES,
   ...CU_RESOURCES,
 ];
+
+/** Everything Ailana can offer: the 17 launch resources first, then media and whitepapers. */
+export const ALL_RESOURCES: ResourceItem[] = [...CONTENT_CATALOG, ...SUPPLEMENTARY_RESOURCES];
+
+/** Full link for emails. WEBSITE_PUBLIC_BASE_URL defaults to the live site. */
+export function resourceLink(resource: ResourceItem): string {
+  const base = (process.env.WEBSITE_PUBLIC_BASE_URL || 'https://convergentai.tech').replace(/\/+$/, '');
+  return `${base}${resource.url}`;
+}
+
+export function findResource(id: string): ResourceItem | undefined {
+  return ALL_RESOURCES.find((r) => r.id === id);
+}
 
 // ── Panel ordering by visitor type (§6.3–6.5) ──────────────────────────────
 
@@ -306,7 +377,7 @@ export class ContentSuggestionEngine {
   checkForSuggestion(userMessage: string, visitorType: VisitorType): ContentSuggestion | null {
     if (!this.canOffer) return null;
 
-    const candidates = CONTENT_CATALOG.filter(r => {
+    const candidates = ALL_RESOURCES.filter(r => {
       if (!r.triggerSignals) return false;
       if (this.offeredTopics.has(r.id)) return false;
       if (visitorType === 'unknown' && (r.audience === 'cuso' || r.audience === 'credit_union')) return false;

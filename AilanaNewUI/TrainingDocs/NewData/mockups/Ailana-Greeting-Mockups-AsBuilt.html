@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ailana Greeting Flow — As Built (27 Dec 2026)</title>
+<!--
+  As-built version of Ailana-Greeting-Mockups.html (David's original is unchanged next to this file).
+  Matches the homepage card in src/components/website-ailana/AvatarCard.tsx:
+  - no chat bubbles or text reply area: Ailana answers typed messages by voice
+  - one-line AI disclosure under the video
+  - the live avatar video is never replaced by a still photo (shown here as a labelled video area)
+  Exact text comes from src/components/website-ailana/greeting.ts and backend/src/website-ailana/system-prompt.ts.
+-->
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #111; color: #f8fafc; padding-bottom: 24px; }
+.intro { padding: 24px; max-width: 980px; color: rgba(255,255,255,0.6); font-size: 12px; line-height: 1.6; }
+.intro h1 { color: #f8fafc; font-size: 18px; margin-bottom: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 0 24px; }
+.state { background: #060918; border-radius: 16px; padding: 16px; }
+.state-label { font-size: 11px; color: #818cf8; letter-spacing: 1px; font-weight: 600; margin-bottom: 4px; }
+.state-note { font-size: 11px; color: rgba(255,255,255,0.45); line-height: 1.5; margin-bottom: 12px; min-height: 48px; }
+
+.card { width: 100%; background: linear-gradient(180deg, rgba(99,102,241,0.12), rgba(99,102,241,0.04)); border-radius: 16px; border: 1px solid rgba(99,102,241,0.2); overflow: hidden; }
+.video { height: 230px; position: relative; background: linear-gradient(180deg, #1a1544, #0f0d2e); display: flex; align-items: center; justify-content: center; }
+.video.speaking { box-shadow: inset 0 0 0 2px rgba(99,102,241,0.45); }
+.video-label { color: rgba(255,255,255,0.25); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.live { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.5); border-radius: 12px; padding: 3px 9px; }
+.live i { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; display: block; }
+.live span { color: #22c55e; font-size: 10px; font-weight: 600; }
+.hook { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(6,9,24,0.72); border-radius: 10px; padding: 10px 12px; color: #e0e7ff; font-size: 13px; font-weight: 500; line-height: 1.35; text-align: center; }
+.notice { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(6,9,24,0.8); border-radius: 10px; padding: 10px 12px; color: rgba(255,255,255,0.9); font-size: 12px; line-height: 1.4; }
+.bars { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; align-items: flex-end; }
+.bars div { width: 3px; border-radius: 2px; background: #a5b4fc; }
+.center { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.spinner { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(99,102,241,0.2); border-top-color: #818cf8; }
+.logo { width: 40px; height: 40px; border-radius: 50%; background: #6366f1; display: flex; align-items: center; justify-content: center; }
+.logo svg { width: 22px; height: 22px; }
+.muted { color: rgba(255,255,255,0.6); font-size: 12px; }
+.disclosure { color: rgba(255,255,255,0.45); font-size: 10px; text-align: center; padding: 6px 0 2px; }
+.speak { background: #6366f1; color: white; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+.speak svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.input { margin: 8px 12px 12px; display: flex; gap: 8px; align-items: center; }
+.field { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 9px 12px; font-size: 11px; color: rgba(255,255,255,0.35); }
+.mic { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); }
+.mic.on { background: #22c55e; }
+.mic svg { width: 15px; height: 15px; fill: none; stroke: white; stroke-width: 2; }
+.spoken { margin-top: 10px; font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; border-left: 2px solid #818cf8; padding-left: 8px; }
+.spoken b { color: #a5b4fc; font-weight: 600; }
+.dim { opacity: 0.35; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Ailana greeting flow — as built</h1>
+  Same layout as David's mockup, updated to what is live in the homepage card. There are no chat bubbles: everything Ailana
+  says is spoken, including her answers to typed messages. Lines marked <b style="color:#a5b4fc">Spoken</b> are heard, not shown.
+</div>
+
+<div class="grid">
+
+  <!-- 1 -->
+  <div class="state">
+    <div class="state-label">1 — PAGE LOAD, T+0 TO T+10 s</div>
+    <div class="state-note">Logo loader while the visitor takes in the page. The room connects in the background.</div>
+    <div class="card">
+      <div class="video"><div class="center"><div class="spinner"></div></div></div>
+      <div class="disclosure dim">&nbsp;</div>
+      <div class="input dim"><div class="field">or type a message...</div><div class="mic"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="state">
+    <div class="state-label">2 — AILANA APPEARS (T+10 s), SILENT</div>
+    <div class="state-note">Live video, muted, with the text hook. If the video is slow: "Ailana is joining..." under the same loader.</div>
+    <div class="card">
+      <div class="video">
+        <span class="video-label">Live avatar video</span>
+        <div class="live"><i></i><span>Live</span></div>
+        <div class="hook">Would you like to learn how ConvergentAI may be able to help you double your market share?</div>
+      </div>
+      <div class="disclosure">Ailana is an AI assistant.</div>
+      <div style="text-align:center;padding:6px 0 0"><span class="speak"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>Speak to Ailana</span></div>
+      <div class="input"><div class="field">or type a message...</div><div class="mic"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="state">
+    <div class="state-label">3 — VISITOR TAPPED "SPEAK TO AILANA"</div>
+    <div class="state-note">Sound on, microphone on, the greeting is spoken once. If the visitor types first, there is no scripted greeting — she answers what they typed.</div>
+    <div class="card">
+      <div class="video speaking">
+        <span class="video-label">Live avatar video</span>
+        <div class="live"><i></i><span>Live</span></div>
+        <div class="bars"><div style="height:8px;opacity:.6"></div><div style="height:14px;opacity:.8"></div><div style="height:22px"></div><div style="height:12px;opacity:.7"></div><div style="height:18px;opacity:.9"></div></div>
+      </div>
+      <div class="disclosure">Ailana is an AI assistant.</div>
+      <div class="input"><div class="field">or type a message...</div><div class="mic on"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div></div>
+    </div>
+    <div class="spoken"><b>Spoken:</b> "Thank you for participating. ConvergentAI's technology can help your credit union or CUSO achieve this objective and much more, ask me how."</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="state">
+    <div class="state-label">4 — CONVERSATION</div>
+    <div class="state-note">Voice only — no transcript on screen. Emails are typed in the message box and never read aloud. Meetings, callbacks and a live call with the team all happen from this card.</div>
+    <div class="card">
+      <div class="video"><span class="video-label">Live avatar video</span><div class="live"><i></i><span>Live</span></div></div>
+      <div class="disclosure">Ailana is an AI assistant.</div>
+      <div class="input"><div class="field">dana@lakesidefcu.org</div><div class="mic on"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div></div>
+    </div>
+    <div class="spoken"><b>Spoken:</b> "Just to confirm, we're looking at Tuesday, December 29th at 10:00 AM Eastern for a 30-minute demo. Does that sound right?"</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="state">
+    <div class="state-label">5 — VIDEO DIDN'T START (VOICE FALLBACK)</div>
+    <div class="state-note">Brand placeholder (never a still photo of Ailana) with a notice; she keeps helping by voice. If the video arrives within 60 s: "Switch to video".</div>
+    <div class="card">
+      <div class="video" style="align-items:flex-start;padding-top:40px">
+        <div class="center"><div class="logo"><svg viewBox="0 0 24 24"><path d="M8 14l4-8 4 8" stroke="white" stroke-width="1.5" fill="none"/></svg></div></div>
+        <div class="notice">Hi — I'm Ailana, ConvergentAI's AI concierge. I'm having a little trouble with my video connection today, but I can still help you by voice. Tap Speak to Ailana or type a message below.</div>
+      </div>
+      <div class="disclosure">Ailana is an AI assistant.</div>
+      <div class="input"><div class="field">or type a message...</div><div class="mic"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div></div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="state">
+    <div class="state-label">6 — ASLEEP (COST SAFEGUARD)</div>
+    <div class="state-note">After 2 min with no engagement, or 3 min of quiet in a conversation (never during a live call with the team). Tapping or typing wakes a fresh session that remembers the conversation.</div>
+    <div class="card">
+      <div class="video"><div class="center"><div class="logo"><svg viewBox="0 0 24 24"><path d="M8 14l4-8 4 8" stroke="white" stroke-width="1.5" fill="none"/></svg></div><span class="speak"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>Speak to Ailana</span></div></div>
+      <div class="disclosure">Ailana is an AI assistant.</div>
+      <div class="input"><div class="field">or type a message...</div><div class="mic"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div></div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="state">
+    <div class="state-label">7 — NOTHING COULD CONNECT</div>
+    <div class="state-note">No agent after 30 s: offer to schedule instead.</div>
+    <div class="card">
+      <div class="video">
+        <div class="center"><div class="logo"><svg viewBox="0 0 24 24"><path d="M8 14l4-8 4 8" stroke="white" stroke-width="1.5" fill="none"/></svg></div>
+          <span class="muted" style="text-align:center;padding:0 18px">I'm having some trouble with our live connection today. Can I schedule a call or demo for you instead?</span>
+          <span class="speak">Schedule a Demo</span></div>
+      </div>
+      <div class="disclosure">Ailana is an AI assistant.</div>
+    </div>
+  </div>
+
+</div>
+
+<div style="padding: 20px 24px; color: rgba(255,255,255,0.3); font-size: 10px; text-align: center;">
+  Ailana Greeting Flow — As Built — ConvergentAI &copy; 2026
+</div>
+
+</body>
+</html>

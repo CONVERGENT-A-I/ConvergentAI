@@ -6,6 +6,7 @@ export type AilanaEvent =
   | "session_error"
   | "message_sent"
   | "mic_toggled"
+  | "live_call_connected"
   | "mic_failed"
   | "speaker_toggled"
   | "modal_opened"
@@ -16,6 +17,15 @@ export type AilanaEvent =
   | "resource_accepted"
   | "resource_emailed"
   | "demo_scheduled"
+  | "hook_shown"
+  | "engaged_voice"
+  | "engaged_text"
+  | "fallback_voice"
+  | "fallback_schedule"
+  | "video_recovered"
+  | "video_lost"
+  | "session_slept"
+  | "session_woken"
   | "session_ended";
 
 export interface AilanaEventPayload {

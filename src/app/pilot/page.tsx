@@ -57,7 +57,7 @@ export default function PilotProgram() {
               {
                 phase: "Phase 1: Setup (Days 1-30)",
                 title: "Environment & Training",
-                desc: "We establish your secure, logically isolated 'Vault' in GCP. The AI is trained specifically on your public mortgage guidelines, Fannie Mae/Freddie Mac policies, and integrated with our zero-leak DLP engine.",
+                desc: "We establish your secure, logically isolated 'Vault' on AWS. The AI is trained specifically on your public mortgage guidelines, Fannie Mae/Freddie Mac policies, and integrated with our zero-leak DLP engine.",
                 items: ["Tenant Provisioning", "Knowledge Base Integration", "Security Auditing"]
               },
               {

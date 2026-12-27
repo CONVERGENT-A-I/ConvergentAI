@@ -57,7 +57,7 @@ export default function AboutHero() {
           style={{ fontSize: "clamp(1rem, 1.15vw, 1.25rem)" }}
         >
           <p className="text-pretty">
-            ConvergentAI helps financial institutions engage customers instantly via AI voice, chat, and avatars. Our platform provides immediate guidance within secure guidelines, seamlessly connecting users to human experts when needed. By bridging the gap between instant answers and trusted human connection, we ensure technology strengthens relationships rather than replacing them.
+            ConvergentAI helps financial institutions engage members instantly via AI voice, chat, and avatars. Our platform provides immediate guidance within secure guidelines, seamlessly connecting users to human experts when needed. By bridging the gap between instant answers and trusted human connection, we ensure technology strengthens relationships rather than replacing them.
           </p>
           <p className="text-brand-teal font-black text-pretty">
             We believe technology should strengthen relationships, not replace them.

@@ -1,5 +1,7 @@
 # Website Ailana — Implementation Plan
 
+> **⚠️ Superseded (2026-12-27).** The active plan is [`WEBSITE_AILANA_FINAL_PLAN.md`](WEBSITE_AILANA_FINAL_PLAN.md), built from David's Dev-Team-Responses (25 Dec 2026). This file is kept for history only.
+
 > **Branch:** main (production — convergentai.tech)
 > **Owner:** Sohail
 > **Last updated:** 2026-12-07

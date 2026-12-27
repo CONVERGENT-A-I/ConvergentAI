@@ -12,7 +12,12 @@ const STEPS = [
   "Ailana is entering the room...",
 ];
 
-export function LogoLoader() {
+interface LogoLoaderProps {
+  /** Defaults to the CTA's "Setting up your session..." */
+  title?: string;
+}
+
+export function LogoLoader({ title = "Setting up your session..." }: LogoLoaderProps) {
   const [stepIndex, setStepIndex] = useState(0);
 
   useEffect(() => {
@@ -54,7 +59,7 @@ export function LogoLoader() {
 
       {/* Title */}
       <h3 className="text-white/95 font-semibold text-base tracking-wide text-center px-4 mb-2">
-        Setting up your session...
+        {title}
       </h3>
 
       {/* Dynamic Steps */}

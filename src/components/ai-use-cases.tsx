@@ -6,19 +6,19 @@ export default function AIUseCases() {
   const cases = [
     {
       title: "Mortgage & Home Equity Q&A",
-      benefit: "Keep every mortgage and home equity conversation moving forward to reduce application abandonment and capture more customers.",
+      benefit: "Keep every mortgage and home equity conversation moving forward to reduce application abandonment and capture more members.",
     },
     {
       title: "Guided Applicant Onboarding",
-      benefit: "Give every customer personalized support as they begin applications, schedule appointments, or prepare for a specialist conversation from any location.",
+      benefit: "Give every member personalized support as they begin applications, schedule appointments, or prepare for a specialist conversation from any location.",
     },
     {
-      title: "24/7 Customer Engagement",
+      title: "24/7 Member Engagement",
       benefit: "Capture interest when branches and contact centers are closed, routing qualified conversations for timely follow-up.",
     },
     {
       title: "Enhance cross-selling",
-      benefit: "Identify customer needs through natural conversation and connect relevant opportunities to the right product team or specialist.",
+      benefit: "Identify member needs through natural conversation and connect relevant opportunities to the right product team or specialist.",
     },
   ];
 
@@ -87,7 +87,7 @@ export default function AIUseCases() {
             </h2>
             <p className="text-text-secondary font-medium leading-relaxed max-w-md opacity-90 text-pretty"
               style={{ fontSize: "clamp(1.1rem, 1.4vw, 1.3rem)" }}>
-              Moving potential customers from uncertainty to confident next steps
+              Moving potential members from uncertainty to confident next steps
             </p>
           </motion.div>
 
