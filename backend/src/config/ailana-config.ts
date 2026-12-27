@@ -21,10 +21,11 @@ export const ailanaConfig = {
   get section0Enabled() { return process.env.SECTION_0_ENABLED === 'true'; },
 
   /**
-   * Stage 6 Phase 1 (human transfer wait-time segments). OFF unless STAGE_6_ENABLED=true.
-   * Off = today's transfer behaviour exactly. See backend/src/stage6/wait-segments.ts.
+   * Stage 6 (human transfer: ZIP confirmation, wait-time segments, post-call). ON unless
+   * STAGE_6_ENABLED=false (default changed Dec 27, 2026 at the user's request).
+   * Off = the earlier transfer behaviour exactly. See backend/src/stage6/.
    */
-  get stage6Enabled() { return process.env.STAGE_6_ENABLED === 'true'; },
+  get stage6Enabled() { return process.env.STAGE_6_ENABLED?.trim().toLowerCase() !== 'false'; },
 
   /** Compaction triggers — tuned for latency, not just 32k limit */
   compactEveryNTurns: envInt('AILANA_COMPACT_EVERY_N_TURNS', 6),

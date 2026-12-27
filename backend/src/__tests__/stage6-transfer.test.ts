@@ -145,6 +145,8 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   process.env.STAGE_6_ENABLED = 'true';
   assert(pbxConnectTimeoutMillis() === 5000, 'Stage 6 on → an unreachable PBX database fails after 5 s, not ~20 s');
   delete process.env.STAGE_6_ENABLED;
+  assert(pbxConnectTimeoutMillis() === 5000, 'variable unset → Stage 6 is on by default');
+  process.env.STAGE_6_ENABLED = 'false';
   assert(pbxConnectTimeoutMillis() === 0, 'flag off → pg default (no limit), demo build unchanged');
   process.env.FSPBX_DB_CONNECT_TIMEOUT_MS = '2500';
   assert(pbxConnectTimeoutMillis() === 2500, 'FSPBX_DB_CONNECT_TIMEOUT_MS overrides');
@@ -216,7 +218,7 @@ assert(ianaFromSpokenTimeZone('whenever') === null, 'unknown → null (the model
 // ── Escalation prompt: compliant wording only with a flag on; demo build unchanged ──────────
 const saved = { s0: process.env.SECTION_0_ENABLED, s6: process.env.STAGE_6_ENABLED };
 delete process.env.SECTION_0_ENABLED;
-delete process.env.STAGE_6_ENABLED;
+process.env.STAGE_6_ENABLED = 'false';
 const demo = buildStage5Instructions();
 assert(demo.includes('you sound like a strong candidate'), 'flags off: demo build prompt byte-identical (parity test owns the exact check)');
 process.env.STAGE_6_ENABLED = 'true';

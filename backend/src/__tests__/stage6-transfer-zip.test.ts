@@ -153,7 +153,7 @@ assert(cm.getProfile().zip_code === '37403', 'flag on: an extracted different ZI
 (cm as any).applyStage2ExtractionResults({ zip_code: { value: 'Chattanooga, TN' } }, false, 'Chattanooga is lovely');
 assert(cm.getProfile().zip_code === '37403', 'flag on: a city named in passing does not erase a ZIP');
 
-delete process.env.STAGE_6_ENABLED;
+process.env.STAGE_6_ENABLED = 'false';
 const off = new SessionContextManager({} as any, {} as any);
 off.getProfile().zip_code = '37402';
 off.noteStatedZip('actually the zip code is 37403');

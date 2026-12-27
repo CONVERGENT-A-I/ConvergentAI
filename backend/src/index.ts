@@ -14,6 +14,7 @@ import schedulingRoutes from './routes/scheduling.js';
 import { isEslConfigured } from './services/freeswitch-esl.js';
 import { isGoogleCalendarConfigured } from './services/google-calendar.js';
 import { allowRequest, requestKey, safeErrorMessage, safeTelemetryDetails } from './utils/security.js';
+import { ailanaConfig } from './config/ailana-config.js';
 
 // Load environment variables
 dotenv.config();
@@ -135,8 +136,8 @@ app.post('/api/get-token', async (req: Request, res: Response) => {
             },
           }
         : {}),
-      // Stage 6 Phase 1: only sent with STAGE_6_ENABLED, so the flag-off app is unchanged.
-      ...(process.env.STAGE_6_ENABLED === 'true' ? { stage6: { enabled: true } } : {}),
+      // Stage 6: not sent with STAGE_6_ENABLED=false, so the flag-off app is unchanged.
+      ...(ailanaConfig.stage6Enabled ? { stage6: { enabled: true } } : {}),
     });
   } catch (error) {
     console.error('Error generating LiveKit token:', safeErrorMessage(error));

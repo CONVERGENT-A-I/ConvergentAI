@@ -1900,6 +1900,8 @@ export default defineAgent({
     const ttsModel = ailanaConfig.cartesiaModel || 'cartesia/sonic-3.5';
     const isSonic36 = ttsModel.includes('sonic-3.6');
     console.log(`[agent]: Loading Cartesia TTS via LiveKit Inference (${ttsModel})...`);
+    // Which build behaviour this worker runs — a test transcript cannot show it.
+    console.log(`[agent]: flags SECTION_0_ENABLED=${ailanaConfig.section0Enabled} STAGE_6_ENABLED=${ailanaConfig.stage6Enabled} EXPRESSIVE_MODE=${ailanaConfig.expressiveMode} tts=${ttsModel}`);
     const sessionTts = new inference.TTS({
       model: ttsModel as any,
       voice: ailanaConfig.cartesiaVoiceId || 'a167e0f3-df7e-4d52-a9c3-f949145efdab',
@@ -3007,7 +3009,7 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
       : undefined;
 
     const createVadAgent = (customVad: any) => {
-      console.log('[agent]: Creating LiveKit Inference agent (Gemma 4 31B LLM + Cartesia Ink-2 STT + Cartesia Sonic-3.6 TTS + TurnDetector)...');
+      console.log(`[agent]: Creating LiveKit Inference agent (Gemma 4 31B LLM + Cartesia Ink-2 STT + Cartesia ${ttsModel} TTS + TurnDetector)...`);
       return new AilanaVoiceAgent({
         vad: customVad,
         instructions: contextManager.getStaticInstructions(),
@@ -3086,7 +3088,7 @@ PAUSE CONSTRAINTS:
       }
       : false;
 
-    console.log(`[agent]: Expressive mode configured: ${ailanaConfig.expressiveMode ? '✅ ENABLED (Cartesia Sonic-3.6)' : '❌ DISABLED'}`);
+    console.log(`[agent]: Expressive mode configured: ${ailanaConfig.expressiveMode ? `✅ ENABLED (${ttsModel})` : '❌ DISABLED'}`);
 
     const session = new voice.AgentSession({
       vad: customVad, // Apply the 250ms VAD shield here as well

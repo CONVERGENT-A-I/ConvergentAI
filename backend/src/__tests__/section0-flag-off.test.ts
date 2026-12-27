@@ -1,6 +1,7 @@
 // With SECTION_0_ENABLED off, every prompt must be byte-identical to the demo build
 // (fixture captured before any Section 0 prompt change — Nov 6, 2026).
 delete process.env.SECTION_0_ENABLED;
+process.env.STAGE_6_ENABLED = 'false'; // Stage 6 is on by default; the demo build has it off
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
