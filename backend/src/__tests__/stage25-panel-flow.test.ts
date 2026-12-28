@@ -4,7 +4,12 @@
 import {
   ACCOUNT_SETUP_FIELDS,
   PREFILL_FIELDS,
+  SOFT_PULL_DISCLOSURE_SCRIPT,
+  SOFT_PULL_ONLY_OFFER_SCRIPT,
   UPGRADE_OFFER_SCRIPT,
+  UPGRADE_START_SCRIPT,
+  hasVerifiedAccount,
+  upgradeOfferScript,
   prefillReadBackAgain,
   buildContactCorrectionPrompt,
   inAccountSetup,
@@ -172,6 +177,30 @@ assert(/soft credit check/.test(UPGRADE_OFFER_SCRIPT) && /\?$/.test(UPGRADE_OFFE
     await copy.onUserTurn('okay it is taking a while');
     assert(copy.getProfile().soft_pull_consent === 'accepted' && copy.getFieldAttemptCount('soft_pull_authorization') === 2,
       'speech during the credit check is not counted as a try and never declines the soft pull', { consent: copy.getProfile().soft_pull_consent, attempts: copy.getFieldAttemptCount('soft_pull_authorization') });
+  }
+  // ── declined the soft pull (account and code already done) → stated panel; submit offers only the soft pull ──
+  {
+    const { cm, p } = setup();
+    await cm.onUserTurn('no thanks, not right now');
+    assert(p.soft_pull_consent === 'declined' && cm.getActiveStage() === '2.5' && p.affordability_mode === 'stated',
+      'declined soft pull → the panel is stated mode (a verified code alone used to count as verified: "submit" gave findings with no credit check)', { stage: cm.getActiveStage(), mode: p.affordability_mode });
+    assert(hasVerifiedAccount(p) && upgradeOfferScript(p) === SOFT_PULL_ONLY_OFFER_SCRIPT && !/setting up your secure account/.test(SOFT_PULL_ONLY_OFFER_SCRIPT),
+      '"submit" then offers only the soft credit check — not account setup again');
+    const said = cm.startVerifiedUpgrade(UPGRADE_START_SCRIPT);
+    assert(said === SOFT_PULL_DISCLOSURE_SCRIPT && cm.getPendingField() === 'soft_pull_authorization' && cm.getActiveStage() === '3A',
+      '"yes" → straight to the soft-pull disclosure', { said, pending: cm.getPendingField() });
+    assert(p.contact_name === 'David Patten' && p.contact_email === 'david@example.com' && p.contact_mobile === '5551234567' && p.otp_verified === true,
+      'contact details and the verified code are kept (they used to be wiped and setup restarted)');
+    assert(p.soft_pull_consent === 'pending' && p.soft_pull_disclosure_delivered === true, 'consent asked again (disclosure marked as said)');
+    p.soft_pull_disclosure_delivered_at = Date.now() - 20000; // the borrower answers after hearing it
+    const before = getSimRecords().crsPulls;
+    await cm.onUserTurn('yes go ahead');
+    assert(getSimRecords().crsPulls === before + 1 && cm.getPendingField() === 'prefill_name_address', 'then "yes" → one credit pull and the read-backs');
+  }
+  {
+    const fresh = stub(new SessionContextManager({} as any, {} as any));
+    assert(!hasVerifiedAccount(fresh.getProfile()) && upgradeOfferScript(fresh.getProfile()) === UPGRADE_OFFER_SCRIPT, 'no account yet → the full setup offer, as before');
+    assert(fresh.startVerifiedUpgrade(UPGRADE_START_SCRIPT) === UPGRADE_START_SCRIPT && fresh.getPendingField() === 'contact_full_name', 'no account yet → setup starts with the full name');
   }
   if (savedS0 === undefined) delete process.env.SECTION_0_ENABLED; else process.env.SECTION_0_ENABLED = savedS0;
 }

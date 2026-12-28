@@ -114,7 +114,7 @@ THE PANEL, TOP TO BOTTOM:
    - A footer reads: "Final eligibility and terms are decided by the lender."
 
 3. NEXT (stated mode only, hidden in verified mode) — SOFT-CHECK CARD:
-   - "Want verified numbers?" with a "Check my numbers" button. Tapping it starts the soft credit check (no impact to credit score); the panel then updates with their verified figures.
+   - "Want verified numbers?" with a "Check my numbers" button. Tapping it starts the soft credit check (no impact to credit score) — with a quick secure account setup first if they have not done it yet; the panel then updates with their verified figures.
 
 4. IN THE MIDDLE — COMPARISON CARD ("How this compares"):
    - A status chip on the right: teal "At or under guideline" or amber "Over guideline."

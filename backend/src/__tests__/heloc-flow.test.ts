@@ -3,6 +3,9 @@ import { SessionContextManager } from '../context/session-context-manager.js';
 import { buildStage2HelocInstructions } from '../prompts/stage2-heloc.js';
 import type { BorrowerProfile } from '../prompts/layer3-context.js';
 
+// The demo build's Stage 1 → 2 sequence; Section 0 is on by default (Dec 29, 2026).
+process.env.SECTION_0_ENABLED = 'false';
+
 async function runHelocFlowTests() {
   console.log('🧪 Running HELOC Track (TT-HEL) Stage 2 Unit & Flow Tests...\n');
 

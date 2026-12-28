@@ -51,6 +51,20 @@ export const UPGRADE_OFFER_SCRIPT = "To send this for the formal eligibility rev
 export const UPGRADE_START_SCRIPT = "Great — let's get your secure account set up. First, what's your full name?";
 export const UPGRADE_DECLINED_SCRIPT = "No problem — you're welcome to keep exploring your summary, and we can do that whenever you're ready.";
 
+/** Contact details and the one-time code are done — e.g. the borrower declined only the soft pull. */
+export function hasVerifiedAccount(profile: any): boolean {
+  return !!profile?.otp_verified && !!(profile.contact_name || (profile.contact_first_name && profile.contact_last_name));
+}
+
+/** Stated mode with the account already set up: only the soft credit check is left. */
+export const SOFT_PULL_ONLY_OFFER_SCRIPT = "To send this for the formal eligibility review, I'll first need to run a soft credit check — it won't affect your credit score, and your account is already set up. Would you like to do that now?";
+
+export function upgradeOfferScript(profile: any): string {
+  return hasVerifiedAccount(profile) ? SOFT_PULL_ONLY_OFFER_SCRIPT : UPGRADE_OFFER_SCRIPT;
+}
+
+export const SOFT_PULL_DISCLOSURE_SCRIPT = "Before we proceed, I want to be clear about what this involves. This is a soft credit inquiry — it will not affect your credit score in any way. You are the one authorizing it, and your data is used only to process your initial eligibility review and pre-fill your mortgage application. Do you authorize the soft credit inquiry on that basis?";
+
 /** Plain words for the contact fields the borrower said were wrong ("name and email"). */
 export function contactFieldWords(fields: string[]): string {
   const words = fields.map(f => (f === 'name' ? 'name' : f === 'email' ? 'email' : 'mobile number'));

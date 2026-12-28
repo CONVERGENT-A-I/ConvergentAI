@@ -8,6 +8,9 @@ import { buildStage4Instructions } from '../prompts/stage4-underwriting.js';
 import { buildLayer2 } from '../prompts/ailana-system.js';
 import type { BorrowerProfile } from '../prompts/layer3-context.js';
 
+// The demo build's stage sequence; Section 0 is on by default (Dec 29, 2026).
+process.env.SECTION_0_ENABLED = 'false';
+
 async function runStage9ComplianceAuditGapTests() {
   console.log('🧪 Running Stage 9 Compliance Audit Gap Remediation Tests (13 Gaps)...\n');
 

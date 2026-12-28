@@ -47,7 +47,7 @@ import { applicationService } from './services/application-service.js';
 import { isDatabaseEnabled } from './services/database.js';
 import { callCrsSoftPull } from './services/crs-service.js';
 import { STUCK_FIELD_OFFER_NOTE, STUCK_FIELD_TRANSFER_OFFER } from './context/reask.js';
-import { PREFILL_FIELDS, UPGRADE_DECLINED_SCRIPT, UPGRADE_OFFER_SCRIPT, UPGRADE_START_SCRIPT, buildContactCorrectionPrompt, inAccountSetup, isSubmitRequest, prefillReadBackAgain } from './stage25/panel-flow.js';
+import { PREFILL_FIELDS, UPGRADE_DECLINED_SCRIPT, UPGRADE_START_SCRIPT, buildContactCorrectionPrompt, inAccountSetup, isSubmitRequest, prefillReadBackAgain, upgradeOfferScript } from './stage25/panel-flow.js';
 import { classifyAuthorization, classifyConfirmation, classifyLoanOfficerTransferIntent, classifyPostCallRequest, extractMultipleFields } from './context/llm-extractor.js';
 import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
 import { logAffordabilityEvent } from './utils/affordability-audit.js';
@@ -601,10 +601,10 @@ class AilanaVoiceAgent extends voice.Agent {
       console.log(`[agent-hook]: account-setup offer reply="${decision}" ("${lastUserText}")`);
       if (decision === 'yes') {
         upgradeOfferProfile._upgradeOfferOpen = false;
-        this.contextManager.triggerUpgradeToVerifiedMode();
+        const startScript = this.contextManager.startVerifiedUpgrade(UPGRADE_START_SCRIPT);
         this.updateInstructionsCallback();
         if (this.sendStageUpdate) this.sendStageUpdate('3A').catch(err => console.warn(err));
-        return createVerbatimStream(UPGRADE_START_SCRIPT) as any;
+        return createVerbatimStream(startScript) as any;
       }
       if (decision === 'no') {
         upgradeOfferProfile._upgradeOfferOpen = false;
@@ -616,12 +616,11 @@ class AilanaVoiceAgent extends voice.Agent {
     if (inAffordabilityStage && isUpgradeIntent && (!this.contextManager.getProfile().otp_verified || this.contextManager.getProfile().affordability_mode === 'stated')) {
       console.log(`[agent-hook]: Voice upgrade request detected in Stage 2.5 ("${lastUserText}") — initiating Stage 3A contact_full_name!`);
       upgradeOfferProfile._upgradeOfferOpen = false;
-      this.contextManager.triggerUpgradeToVerifiedMode();
+      const upgradeScript = this.contextManager.startVerifiedUpgrade("I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?");
       this.updateInstructionsCallback();
       if (this.sendStageUpdate) {
         this.sendStageUpdate('3A').catch(err => console.warn(err));
       }
-      const upgradeScript = "I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?";
       return createVerbatimStream(upgradeScript) as any;
     }
 
@@ -634,7 +633,7 @@ class AilanaVoiceAgent extends voice.Agent {
         // Explain what submitting involves and ask first — account setup starts only on a yes.
         console.log(`[agent-hook]: Voice submit in stated mode -> offering account setup + soft pull first.`);
         (p as any)._upgradeOfferOpen = true;
-        return createVerbatimStream(UPGRADE_OFFER_SCRIPT) as any;
+        return createVerbatimStream(upgradeOfferScript(p)) as any;
       }
 
       console.log(`[agent-hook]: 0ms Verbal Submit Fast-Path confirmed — executing AUS findings immediately!`);
@@ -4038,9 +4037,8 @@ PAUSE CONSTRAINTS:
           const decision = await classifyAuthorization(userMessage, lastAgentLine, 1);
           if (decision === 'yes') {
             (prof as any)._upgradeOfferOpen = false;
-            contextManager.triggerUpgradeToVerifiedMode();
+            reply = contextManager.startVerifiedUpgrade(UPGRADE_START_SCRIPT);
             sendStageUpdate('3A').catch(err => console.warn(err));
-            reply = UPGRADE_START_SCRIPT;
             upgradeOfferAnswered = true;
           } else if (decision === 'no') {
             (prof as any)._upgradeOfferOpen = false;
@@ -4050,9 +4048,8 @@ PAUSE CONSTRAINTS:
         }
         if (!upgradeOfferAnswered && inAffordabilityStage && isUpgradeIntent && (!prof.otp_verified || prof.affordability_mode === 'stated')) {
           (prof as any)._upgradeOfferOpen = false;
-          contextManager.triggerUpgradeToVerifiedMode();
+          reply = contextManager.startVerifiedUpgrade("I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?");
           sendStageUpdate('3A').catch(err => console.warn(err));
-          reply = "I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?";
         }
 
         const verbalSubmitPattern = /\b(?:submit\s*(?:for\s*me|it|review|my\s*review|this|now)?|can\s+you\s+submit|please\s+submit|go\s+ahead\s+(?:and\s+)?submit|run\s+the\s+review|proceed\s+with\s+review|send\s+my\s+scenario|do\s+it\s+for\s+me|send\s+it|yes\s+submit|let'?s\s+submit|go\s+ahead|let'?s\s+go|proceed|ready\s+to\s+submit|i'?m\s+ready|yes\s+please|sounds\s+good|looks\s+good(?:.*?)\bsubmit\b)\b/i;
@@ -4061,7 +4058,7 @@ PAUSE CONSTRAINTS:
           if (isStatedMode) {
             // Explain what submitting involves and ask first — account setup starts only on a yes.
             (prof as any)._upgradeOfferOpen = true;
-            reply = UPGRADE_OFFER_SCRIPT;
+            reply = upgradeOfferScript(prof);
           } else if (!prof.aus_status) {
             // Only deliver findings if not already delivered — prevents duplicate on a second
             // "go ahead" / "yes please" while the deferred stage-5 transition is still pending.
@@ -4462,12 +4459,11 @@ PAUSE CONSTRAINTS:
 
       if (messageText === 'SYSTEM_STAGE_UPDATE_UPGRADE') {
         console.log(`[agent]: SYSTEM_STAGE_UPDATE_UPGRADE received. Triggering upgrade to Stage 3A.`);
-        contextManager.triggerUpgradeToVerifiedMode();
+        // Same wording as the spoken request (the contact step collects the full name); with the account
+        // already set up, the soft-pull disclosure instead.
+        const upgradeScript = contextManager.startVerifiedUpgrade("I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?");
         updateSessionInstructions();
         await sendStageUpdate(contextManager.getActiveStage());
-
-        // Same wording as the spoken request (the contact step collects the full name).
-        const upgradeScript = "I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?";
         await deliverAgentScript(upgradeScript);
         return;
       }

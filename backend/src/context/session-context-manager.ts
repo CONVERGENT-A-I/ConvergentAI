@@ -21,6 +21,7 @@ import {
 import { applyContactUpdates } from "../utils/profile-sync.js";
 import { isQuestionOrCorrection } from "../utils/agent-helpers.js";
 import { STUCK_FIELD_OFFER_NOTE, transferOfferApplies } from "./reask.js";
+import { SOFT_PULL_DISCLOSURE_SCRIPT, hasVerifiedAccount } from "../stage25/panel-flow.js";
 import {
   acceptVolunteeredMobile,
   appendPhoneFragment,
@@ -3174,6 +3175,18 @@ export class SessionContextManager {
     }
   }
 
+  /**
+   * Starts the verified path from the panel and returns what Ailana says: `fullSetupScript` when the
+   * account still has to be set up, or the soft-pull disclosure when only the soft pull is left.
+   */
+  public startVerifiedUpgrade(fullSetupScript: string): string {
+    this.triggerUpgradeToVerifiedMode();
+    if (this.currentPendingField !== "soft_pull_authorization") return fullSetupScript;
+    this.profile.soft_pull_disclosure_delivered = true;
+    (this.profile as any).soft_pull_disclosure_delivered_at = Date.now();
+    return SOFT_PULL_DISCLOSURE_SCRIPT;
+  }
+
   public triggerUpgradeToVerifiedMode(): void {
     this.activeStage = "3A";
     this.currentPendingField = "contact_full_name";
@@ -3181,6 +3194,27 @@ export class SessionContextManager {
     this.profile.affordability_submitted = false;
     this.profile.aus_status = null;
     this.profile.affordability_aus_status = null;
+
+    // Account already set up (the borrower declined only the soft pull): keep the contact details and
+    // the verified code — only the soft pull and its read-backs start again.
+    if (hasVerifiedAccount(this.profile)) {
+      this.currentPendingField = "soft_pull_authorization";
+      (this.profile as any)._upgradeOfferOpen = false;
+      this.profile.soft_pull_consent = "pending";
+      this.profile.soft_pull_disclosure_delivered = false;
+      (this.profile as any).soft_pull_disclosure_delivered_at = 0;
+      this.fieldAttempts["soft_pull_authorization"] = 0;
+      this.profile.prefilled_fields_confirmed = {};
+      (this.profile as any).prefill_name_address_delivered = false;
+      (this.profile as any).prefill_employer_delivered = false;
+      (this.profile as any).prefill_accounts_delivered = false;
+      (this.profile as any).prefill_credit_range_delivered = false;
+      (this.profile as any).affordability_panel_intro_delivered = false;
+      console.log(
+        "[context-manager]: Upgrade to verified mode with the account already set up — straight to the soft pull (contact details and code kept).",
+      );
+      return;
+    }
 
     // Reset contact details, OTP, consent, and prefill state so 7-step auth sequence runs cleanly in order
     this.profile.contact_name = null;
@@ -6864,8 +6898,10 @@ export class SessionContextManager {
           );
         }
       } else if (this.profile.soft_pull_consent === "declined") {
-        // Go to Stage 2.5 for manual scenario exploration
+        // Go to Stage 2.5 for manual scenario exploration — stated mode: no credit data behind it,
+        // so "submit" offers the soft pull first (a verified code alone is not a verified panel).
         this.activeStage = "2.5";
+        this.profile.affordability_mode = "stated";
         this.currentPendingField = "affordability_panel_active";
         this.profile.affordability_panel_rendered = true;
         this.profile.affordability_purchase_price =
