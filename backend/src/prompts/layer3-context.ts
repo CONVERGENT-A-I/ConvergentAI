@@ -1,5 +1,6 @@
 import { ailanaConfig } from '../config/ailana-config.js';
 import { isPostCallField, POST_CALL_TASK } from '../stage6/post-call.js';
+import { rephraseTaskOnReask } from '../context/reask.js';
 export interface BorrowerProfile {
   current_pending_field?: string | null;
 
@@ -765,6 +766,12 @@ You asked for "${pendingField}" in a previous turn. The borrower is likely respo
       taskLine = section0.taskOverride;
     }
     if (section0.knownFacts) blocks.push(section0.knownFacts);
+  }
+
+  // Re-ask (code decides): this field was asked and the borrower's reply did not answer it, so the
+  // scripted question is not said again word for word — the model asks in new words.
+  if (pendingField && (fieldAttempts?.[pendingField] ?? 0) >= 1 && taskLine.startsWith(`CURRENT TASK:\nCollect `)) {
+    taskLine = rephraseTaskOnReask(taskLine);
   }
 
   blocks.push(taskLine + bridgeBlock + stage2ClosingBlock + consentBlock + otpBlock + lowConfidenceBlock + circleBackInstruction + antiRedundancyBlock);

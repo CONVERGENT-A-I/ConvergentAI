@@ -75,6 +75,9 @@ export const SANDBOX_IDENTITIES: Record<'WILLIE' | 'BARBARA', CrsSandboxIdentity
 let cachedToken: string | null = null;
 let tokenExpiresAt: number = 0;
 
+/** Per request. A hung bureau call must not leave the borrower waiting in silence (→ failure path). */
+const CRS_REQUEST_TIMEOUT_MS = 15000;
+
 export async function callCrsSoftPull(
   profile: any,
   identityKey: 'WILLIE' | 'BARBARA' = 'WILLIE'
@@ -114,7 +117,8 @@ export async function callCrsSoftPull(
       const authRes = await fetch(`${baseUrl}/users/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ username: clientId, password: clientSecret })
+        body: JSON.stringify({ username: clientId, password: clientSecret }),
+        signal: AbortSignal.timeout(CRS_REQUEST_TIMEOUT_MS),
       });
       
       if (!authRes.ok) {
@@ -150,7 +154,8 @@ export async function callCrsSoftPull(
         'Accept': 'application/json',
         'Authorization': `Bearer ${cachedToken}`
       },
-      body: JSON.stringify(orderPayload)
+      body: JSON.stringify(orderPayload),
+      signal: AbortSignal.timeout(CRS_REQUEST_TIMEOUT_MS),
     });
 
     if (!orderRes.ok) {

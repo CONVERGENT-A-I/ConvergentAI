@@ -19,6 +19,8 @@ import {
   type FieldToExtract,
 } from "./llm-extractor.js";
 import { applyContactUpdates } from "../utils/profile-sync.js";
+import { isQuestionOrCorrection } from "../utils/agent-helpers.js";
+import { STUCK_FIELD_OFFER_NOTE, transferOfferApplies } from "./reask.js";
 import {
   acceptVolunteeredMobile,
   appendPhoneFragment,
@@ -848,6 +850,17 @@ export class SessionContextManager {
   private lastProcessedInput: string | null = null;
   private lowConfidence = false;
   private fieldAttempts: Record<string, number> = {};
+  /** This user turn answered the loan officer offer made after two unanswered replies. */
+  private transferOfferAnsweredThisTurn = false;
+  /** Field to skip at the end of this user turn if extraction did not fill it. */
+  private declineIfUnanswered: string | null = null;
+  /**
+   * The latest user turn's text, on the live manager for spoken turns too (they are processed on a
+   * clone, so lastProcessedInput is not updated here). Only read for this turn's reply shape.
+   */
+  private currentUserText: string | null = null;
+  /** The copy a spoken turn runs on (triggerBackgroundExtraction). */
+  private isBackgroundCopy = false;
   private recentAssistantQuestions: string[] = [];
   private softPullExplanationCount = 0;
 
@@ -963,6 +976,7 @@ export class SessionContextManager {
     cloned.safetyHit = this.safetyHit;
     cloned.quickChecksAsked = [...this.quickChecksAsked];
     cloned.mloAvailable = this.mloAvailable;
+    cloned.isBackgroundCopy = true;
     return cloned;
   }
 
@@ -1412,6 +1426,7 @@ export class SessionContextManager {
 
   triggerBackgroundExtraction(text: string): number {
     const turnNumber = this.nextExtractionTurn++;
+    this.currentUserText = (text ?? "").trim() || null;
     const snapshot: SessionContextManagerSnapshot = {
       profile: JSON.parse(JSON.stringify(this.profile)),
       activeStage: this.activeStage,
@@ -2015,9 +2030,19 @@ export class SessionContextManager {
       return;
     }
     this.lastProcessedInput = trimmed;
+    this.currentUserText = trimmed;
     this.noteStatedZip(trimmed);
     this.turnLog.push({ role: "user", text: trimmed, timestamp: Date.now() });
     this.turnCount += 1;
+
+    // The loan officer offer (two unanswered replies) is answered by this reply — it closes now.
+    // Not counted as another try; if the field is still unanswered afterwards, it is skipped.
+    // A question about it (e.g. "what would the loan officer do?") keeps it open for the next reply.
+    const offerField = (this.profile as any)._transferOfferFor ?? null;
+    const offerQuestion = !!offerField && isLikelyQuestion(trimmed);
+    this.transferOfferAnsweredThisTurn = !!offerField && !offerQuestion && offerField === this.currentPendingField;
+    if (offerField && !offerQuestion) (this.profile as any)._transferOfferFor = null;
+    this.declineIfUnanswered = this.transferOfferAnsweredThisTurn ? offerField : null;
 
     if (ailanaConfig.section0Enabled) {
       // Section 0: one universal extraction per turn, started in parallel with the stage logic.
@@ -2036,6 +2061,7 @@ export class SessionContextManager {
       }
       await this.runStageTurn(trimmed, _perfOnUserTurnStart);
       await this.applyUniversalExtraction(uniPromise);
+      this.settleUnansweredField();
       return;
     }
 
@@ -2046,6 +2072,7 @@ export class SessionContextManager {
     if (await this.runFlagOffOpeningRouting(trimmed, preRedactionText, _perfOnUserTurnStart)) return;
 
     await this.runStageTurn(trimmed, _perfOnUserTurnStart);
+    this.settleUnansweredField();
   }
 
   /** Flag-off opening routing (Layer 0). Returns true when this turn is fully handled. */
@@ -2163,10 +2190,21 @@ export class SessionContextManager {
     // 3. Track attempts for the current pending field
     if (this.currentPendingField) {
       const userIsAsking = isLikelyQuestion(trimmed);
+      const creditCheckRunning =
+        this.currentPendingField === "soft_pull_authorization" &&
+        this.profile.soft_pull_consent === "accepted";
 
-      if (userIsAsking) {
+      if (creditCheckRunning) {
+        console.log(
+          `[context-manager]: spoke during the credit check — not counted as a try (consent is already given).`,
+        );
+      } else if (userIsAsking) {
         console.log(
           `[context-manager]: Q&A turn detected for "${this.currentPendingField}" — not counting against attempt limit.`,
+        );
+      } else if (this.transferOfferAnsweredThisTurn) {
+        console.log(
+          `[context-manager]: reply to the loan officer offer for "${this.currentPendingField}" — not counted as another try.`,
         );
       } else {
         const attempts =
@@ -2175,19 +2213,20 @@ export class SessionContextManager {
         console.log(
           `[context-manager] Attempt count for "${this.currentPendingField}" is ${attempts}`,
         );
+        // Where the loan officer offer applies, it comes after the second unanswered reply and
+        // its answer settles the field; the try limit is then only a backstop.
+        const maxAttempts = transferOfferApplies(this.activeStage, this.currentPendingField) ? 4 : 3;
         if (
-          attempts >= 3 &&
+          attempts >= maxAttempts &&
           this.currentPendingField !== "contact_email" &&
           this.currentPendingField !== "contact_mobile"
         ) {
+          // Skipped after this reply's extraction (settleUnansweredField), never before it —
+          // an answer given on this try is kept.
           console.log(
-            `[context-manager] Max attempts reached for "${this.currentPendingField}". Declining field.`,
+            `[context-manager] Max attempts reached for "${this.currentPendingField}". Skipping it unless this reply answers it.`,
           );
-          this.declineCurrentField();
-          console.log(
-            `[perf] context-manager onUserTurn TOTAL: ${(performance.now() - _perfOnUserTurnStart).toFixed(1)}ms`,
-          );
-          return;
+          this.declineIfUnanswered = this.currentPendingField;
         }
       }
     }
@@ -3159,6 +3198,8 @@ export class SessionContextManager {
     (this.profile as any).contact_info_confirmed = false;
     (this.profile as any).contact_confirm_needs_correction = false;
     (this.profile as any)._contactCorrectionAcknowledged = false;
+    (this.profile as any)._contactCorrectionFields = null;
+    (this.profile as any)._upgradeOfferOpen = false;
     this.fieldAttempts['contact_full_name'] = 0;
     this.fieldAttempts['contact_name'] = 0;
     this.fieldAttempts['contact_email'] = 0;
@@ -3435,6 +3476,13 @@ export class SessionContextManager {
       this.fieldAttempts["contact_name"] = 0;
     }
     (this.profile as any).contact_confirm_needs_correction = false;
+    // The re-asks are worded as corrections of exactly these fields (not the account-setup opener),
+    // in the order advanceWorkflow() visits them.
+    (this.profile as any)._contactCorrectionFields = [
+      ...(mentionsName ? ["name"] : []),
+      ...(mentionsEmail ? ["email"] : []),
+      ...(mentionsMobile ? ["mobile"] : []),
+    ];
     // For multi-field corrections, advanceWorkflow() walks through all cleared fields naturally
     (this.profile as any)._recollectingSingleContactField = matchedCount === 1;
     this.advanceWorkflow();
@@ -4023,6 +4071,9 @@ export class SessionContextManager {
     }
 
     if (this.currentPendingField === "soft_pull_authorization") {
+      // Spoken turns: the voice hook (agent.ts) decides and runs the credit check itself. The copy
+      // must not order a second pull or move the step before the result is in.
+      if (this.isBackgroundCopy) return;
       // If the disclosure has not yet been delivered or user just finished OTP, do not evaluate consent yet
       if (!this.profile.soft_pull_disclosure_delivered) {
         console.log(
@@ -4798,7 +4849,7 @@ export class SessionContextManager {
     await this.syncToDatabase();
   }
 
-  private getLastAssistantUtterance(): string | null {
+  public getLastAssistantUtterance(): string | null {
     for (let i = this.turnLog.length - 1; i >= 0; i--) {
       const entry = this.turnLog[i];
       if (entry && entry.role === "assistant") {
@@ -6133,11 +6184,12 @@ export class SessionContextManager {
         this.profile.affordability_mode = "stated";
         this.profile.affordability_panel_rendered = true;
         (this.profile as any).affordability_panel_closed = false;
-        if (!this.profile.target_price) this.profile.target_price = 350000;
-        if (!this.profile.down_payment) this.profile.down_payment = 70000;
-        if (!this.profile.affordability_purchase_price)
+        // Only what the borrower stated is carried into the panel. A missing price or cash amount is
+        // not invented here (a made-up $70,000 down payment showed as their cash to close and could
+        // trigger "over guideline" on its own); the panel starts from the program minimum instead.
+        if (!this.profile.affordability_purchase_price && this.profile.target_price)
           this.profile.affordability_purchase_price = this.profile.target_price;
-        if (!this.profile.affordability_down_payment)
+        if (!this.profile.affordability_down_payment && this.profile.down_payment)
           this.profile.affordability_down_payment = this.profile.down_payment;
         this.currentPendingField = "affordability_panel_active";
         console.log(
@@ -6901,6 +6953,74 @@ export class SessionContextManager {
   }
 
   getDynamicContext(): string {
+    const context = this.buildTurnDynamicContext();
+    const note = this.panelQuestionNote() ?? (this.isTransferOfferDue() ? STUCK_FIELD_OFFER_NOTE : null);
+    return note ? `${context}\n\n${note}` : context;
+  }
+
+  // ── Two unanswered replies → offer a loan officer (see context/reask.ts) ──────────────
+
+  /** The pending field has had two replies that did not answer it, and the offer was not made yet. */
+  isTransferOfferDue(): boolean {
+    const field = this.currentPendingField;
+    if (!field || !transferOfferApplies(this.activeStage, field)) return false;
+    if (this.profile.pending_confirm_field) return false; // a value is being confirmed, not asked
+    if ((this.fieldAttempts[field] ?? 0) < 2) return false;
+    // A question this turn is answered first; the offer waits for a turn that is not a question.
+    if (this.currentUserText && isLikelyQuestion(this.currentUserText)) return false;
+    const offered: string[] = (this.profile as any)._transferOffered ?? [];
+    return !offered.includes(field);
+  }
+
+  /** Code is saying the offer now (appended to this reply): it stays open for the borrower's next reply. */
+  markTransferOffered(): void {
+    const field = this.currentPendingField;
+    if (!field) return;
+    const p = this.profile as any;
+    p._transferOffered = [...(p._transferOffered ?? []), field];
+    p._transferOfferFor = field;
+    console.log(`[reask] two unanswered replies for "${field}" — offered a loan officer or to skip the question.`);
+  }
+
+  /** The last reply was the offer, and the borrower has not answered it yet. */
+  isTransferOfferOpen(): boolean {
+    const field = this.currentPendingField;
+    return !!field && (this.profile as any)._transferOfferFor === field;
+  }
+
+  /** Whether the user turn just processed by this manager answered the offer (read once). */
+  takeTransferOfferAnswered(): boolean {
+    const answered = this.transferOfferAnsweredThisTurn;
+    this.transferOfferAnsweredThisTurn = false;
+    return answered;
+  }
+
+  /**
+   * End of a user turn: a field that is still unanswered after this reply's extraction is skipped
+   * (its existing decline default) when the borrower was answering the loan officer offer, or after
+   * too many tries. Runs after extraction, so an answer given on that reply is never thrown away.
+   */
+  private settleUnansweredField(): void {
+    const field = this.declineIfUnanswered;
+    this.declineIfUnanswered = null;
+    if (!field || this.currentPendingField !== field || this.profile.pending_confirm_field) return;
+    console.log(`[reask] "${field}" still unanswered — skipping it and moving on.`);
+    this.declineCurrentField();
+    void this.syncToDatabase().catch(() => { /* logged by syncToDatabase */ });
+  }
+
+  /**
+   * Affordability panel: when this turn is a question or a concern (e.g. the cash to close is more
+   * than they have), Ailana answers it first — no "would you like to submit?" in that same reply.
+   * Code decides from the turn; the prompt only explains how to answer.
+   */
+  private panelQuestionNote(): string | null {
+    if (this.activeStage !== "2.5") return null;
+    if (!this.currentUserText || !isQuestionOrCorrection(this.currentUserText)) return null;
+    return "THIS TURN: the borrower asked a question or raised a concern. Answer it fully first, using what the panel shows and where it is (see the SCREEN LAYOUT REFERENCE) — never their specific numbers. Do NOT offer to submit for review in this reply. You may end by asking whether they'd like to try a change on the panel.";
+  }
+
+  private buildTurnDynamicContext(): string {
     if (ailanaConfig.section0Enabled) {
       // Stages ≥ 1: a few questions are built from what's already known (code), overriding the generic task line.
       let taskOverride: string | undefined;

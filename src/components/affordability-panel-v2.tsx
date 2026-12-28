@@ -47,6 +47,13 @@ export interface AffordabilityPanelV2Props {
   income?: number;
   monthlyDebts?: number;
   eligiblePrograms?: ProgramId[];
+  /** Program selected when the panel opens (used when it is one of eligiblePrograms). */
+  defaultProgram?: ProgramId;
+  /**
+   * Cash the borrower said they have for the down payment AND closing costs. The starting down
+   * payment leaves room for estimated closing costs, so the cash-to-close range fits within it.
+   */
+  cashAvailable?: number | null;
   initialAssumptions?: {
     purchase?: { price?: number; downPct?: number; rate?: number; term?: number; insurance?: number; hoaFee?: number };
     refiRT?: { homeValue?: number; payoff?: number; rate?: number; term?: number; insurance?: number; hoaFee?: number; currentPayment?: number };
@@ -130,6 +137,22 @@ function fmt(n: number): string {
 
 function roundTo500(n: number): number {
   return Math.round(n / 500) * 500;
+}
+
+/** Estimated closing costs as a share of the price — the low and high ends of the cash-to-close range. */
+const CLOSING_COST_LOW = 0.02;
+const CLOSING_COST_HIGH = 0.035;
+const MAX_DOWN_PCT = 30;
+
+/**
+ * The largest down payment (in the slider's 0.5% steps) that keeps the top of the cash-to-close
+ * range within the cash the borrower has, never below the program minimum. null = cash unknown.
+ */
+export function downPctWithinCash(cash: number | null | undefined, price: number, minPct: number): number | null {
+  if (!cash || cash <= 0 || !price || price <= 0) return null;
+  const pct = ((cash - price * CLOSING_COST_HIGH) / price) * 100;
+  const stepped = Math.floor(pct * 2) / 2;
+  return Math.min(MAX_DOWN_PCT, Math.max(minPct, stepped));
 }
 
 /* ─────────────────────────────────────────────
@@ -245,16 +268,25 @@ export function AffordabilityPanelV2({
   income = 11667,
   monthlyDebts = 800,
   eligiblePrograms = ["conventional", "fha"],
+  defaultProgram,
+  cashAvailable = null,
   initialAssumptions,
   onRequestSoftPull,
   onEditData,
   ailanaLine,
   showAilanaLine = true,
 }: AffordabilityPanelV2Props) {
+  const initialProgram: ProgramId =
+    defaultProgram && eligiblePrograms.includes(defaultProgram) ? defaultProgram : (eligiblePrograms[0] ?? "conventional");
+  const initialPrice = initialAssumptions?.purchase?.price ?? 550000;
   // Only Purchase is implemented in this phase
   const defaults = {
-    price: initialAssumptions?.purchase?.price ?? 550000,
-    downPct: initialAssumptions?.purchase?.downPct ?? 15,
+    price: initialPrice,
+    // An explicit starting down payment wins; otherwise fit the borrower's cash; otherwise the
+    // program minimum (never an invented amount).
+    downPct: initialAssumptions?.purchase?.downPct
+      ?? downPctWithinCash(cashAvailable, initialPrice, PROGRAMS[initialProgram].minDownPct)
+      ?? PROGRAMS[initialProgram].minDownPct,
     rate: initialAssumptions?.purchase?.rate ?? 6.375,
     term: initialAssumptions?.purchase?.term ?? 30,
     insurance: initialAssumptions?.purchase?.insurance ?? 130,
@@ -268,7 +300,7 @@ export function AffordabilityPanelV2({
   const [hoaFee, setHoaFee] = useState(defaults.hoaFee);
   const [programsOpen, setProgramsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [activeProgram, setActiveProgram] = useState<ProgramId>(eligiblePrograms[0] ?? "conventional");
+  const [activeProgram, setActiveProgram] = useState<ProgramId>(initialProgram);
 
   const mountTime = useRef(Date.now());
   const hasInteracted = useRef(false);
@@ -292,9 +324,14 @@ export function AffordabilityPanelV2({
     setActiveProgram(pid);
     markInteraction('program_select');
     trackAffordV2('program_selected', { program: pid });
+    // The down payment moves with the program: up to the new minimum if it is below it, and down
+    // so the cash to close stays within the borrower's cash (a lower choice they made is kept).
     const newMin = PROGRAMS[pid].minDownPct;
-    if (downPct < newMin) setDownPct(newMin);
-  }, [downPct, markInteraction]);
+    const withinCash = downPctWithinCash(cashAvailable, price, newMin);
+    let next = Math.max(downPct, newMin);
+    if (withinCash !== null && next > withinCash) next = withinCash;
+    if (next !== downPct) setDownPct(next);
+  }, [downPct, price, cashAvailable, markInteraction]);
 
   const prog = PROGRAMS[activeProgram];
   const effectiveDownPct = Math.max(downPct, prog.minDownPct);
@@ -314,11 +351,14 @@ export function AffordabilityPanelV2({
     const comparisonPct = income > 0 ? ((pitia + monthlyDebts) / income) * 100 : 0;
     const isOver = comparisonPct > prog.guideline;
 
-    const cashLow = roundTo500(downAmt + price * 0.02);
-    const cashHigh = roundTo500(downAmt + price * 0.035);
+    const cashLow = roundTo500(downAmt + price * CLOSING_COST_LOW);
+    const cashHigh = roundTo500(downAmt + price * CLOSING_COST_HIGH);
+    // How far the top of the estimate goes past the cash the borrower said they have (0 = within it).
+    const beyondCash = cashAvailable && cashAvailable > 0 ? downAmt + price * CLOSING_COST_HIGH - cashAvailable : 0;
+    const overCash = beyondCash > 50 ? Math.ceil(beyondCash / 500) * 500 : 0; // ignore dollar rounding
 
-    return { pitia, downAmt, comparisonPct, isOver, cashLow, cashHigh, ltv, baseLoan, totalLoan, pi, tax, mi };
-  }, [price, effectiveDownPct, rate, insurance, hoaFee, income, monthlyDebts, prog, defaults.term]);
+    return { pitia, downAmt, comparisonPct, isOver, cashLow, cashHigh, overCash, ltv, baseLoan, totalLoan, pi, tax, mi };
+  }, [price, effectiveDownPct, rate, insurance, hoaFee, income, monthlyDebts, prog, defaults.term, cashAvailable]);
 
   useEffect(() => {
     if (calc.isOver && !overShown.current) {
@@ -390,6 +430,17 @@ export function AffordabilityPanelV2({
           <p style={{ color: C.textMuted, fontSize: 11, marginTop: 2, lineHeight: 1.3 }}>
             Down payment plus closing costs, estimated.
           </p>
+          {cashAvailable && cashAvailable > 0 ? (
+            calc.overCash > 0 ? (
+              <p style={{ color: C.amber, fontSize: 11, marginTop: 4, lineHeight: 1.3, fontWeight: 600 }}>
+                Up to about ${fmt(calc.overCash)} more than the ${fmt(cashAvailable)} you mentioned. A lower down payment or home price brings it down.
+              </p>
+            ) : (
+              <p style={{ color: C.tealDark, fontSize: 11, marginTop: 4, lineHeight: 1.3 }}>
+                Within the ${fmt(cashAvailable)} you mentioned having available.
+              </p>
+            )
+          ) : null}
         </div>
       </div>
 

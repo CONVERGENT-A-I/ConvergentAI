@@ -45,6 +45,8 @@ const testFiles = [
   'stage6-transfer.test.ts',
   'stage6-post-call.test.ts',
   'stage6-transfer-zip.test.ts',
+  'stage25-panel-flow.test.ts',
+  'reask-offer.test.ts',
 ];
 
 console.log('🚀 Running Complete ConvergentAI Multi-Track Test Suite...\n');

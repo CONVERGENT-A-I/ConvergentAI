@@ -46,7 +46,9 @@ import { sendPrequalLetterEmail } from './utils/email-sender.js';
 import { applicationService } from './services/application-service.js';
 import { isDatabaseEnabled } from './services/database.js';
 import { callCrsSoftPull } from './services/crs-service.js';
-import { classifyAuthorization, classifyLoanOfficerTransferIntent, classifyPostCallRequest, extractMultipleFields } from './context/llm-extractor.js';
+import { STUCK_FIELD_OFFER_NOTE, STUCK_FIELD_TRANSFER_OFFER } from './context/reask.js';
+import { PREFILL_FIELDS, UPGRADE_DECLINED_SCRIPT, UPGRADE_OFFER_SCRIPT, UPGRADE_START_SCRIPT, buildContactCorrectionPrompt, inAccountSetup, isSubmitRequest, prefillReadBackAgain } from './stage25/panel-flow.js';
+import { classifyAuthorization, classifyConfirmation, classifyLoanOfficerTransferIntent, classifyPostCallRequest, extractMultipleFields } from './context/llm-extractor.js';
 import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
 import { logAffordabilityEvent } from './utils/affordability-audit.js';
 import { z } from 'zod';
@@ -132,7 +134,7 @@ const STAGE2_CLOSING_OFFER_SCRIPT = (profile?: BorrowerProfile) => {
   if (isHel) {
     return `Great work exploring your numbers${namePrefix}. You've got two good ways to see your home equity options, and the choice is yours. The most complete option: with your authorization, a soft credit review — no impact to your credit score — prefills your application and builds your home equity summary with your real credit data. Or, if you'd rather not run the review just yet, I can build your home equity summary right now from everything you've shared with me, and you can add the credit review whenever you're ready. Which would you like?`;
   }
-  return `Great work exploring your numbers${namePrefix}. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared, and you can add the credit review whenever you're ready. Which path would you prefer?`;
+  return `Great work exploring your numbers${namePrefix}. You have two good ways to see your affordability picture. First, with your authorization, I can perform a soft credit review to pre-populate your application with your actual credit data, saving you time and ensuring accurate information, all with no impact to your credit score. Alternatively, I can build your affordability summary right now using just the details you've already shared — you can try different numbers on it first, and add the credit review whenever you're ready. Which path would you prefer?`;
 };
 
 import { formatPhoneForSpeech, isQuestionOrCorrection, applyUIFieldCorrection, sanitizeRoutingTags } from './utils/agent-helpers.js';
@@ -239,9 +241,10 @@ function buildContactConfirmReadback(profile: any, contactCardReady = false): st
   const phone = formatPhoneForSpeech(profile.contact_mobile || '');
 
   let prefix = '';
-  if (profile._contactCorrectionAcknowledged) {
+  if (profile._contactCorrectionAcknowledged || (Array.isArray(profile._contactCorrectionFields) && profile._contactCorrectionFields.length > 0)) {
     prefix = "Got it — I've updated that. ";
     profile._contactCorrectionAcknowledged = false;
+    profile._contactCorrectionFields = null; // the corrected fields are back in the read-back
   }
 
   const onScreen = contactCardReady ? ' — your details are on screen' : '';
@@ -259,6 +262,8 @@ function buildContactConfirmReadback(profile: any, contactCardReady = false): st
 }
 
 function buildSingleContactFieldPrompt(pendingField: string | null, profile: any, isVoice: boolean): string | null {
+  const correction = buildContactCorrectionPrompt(pendingField, profile);
+  if (correction) return correction;
   if (pendingField === 'contact_email') {
     return profile.contact_mobile
       ? "I have your mobile number. Could you also share the email address you'd like to use for your account?"
@@ -292,6 +297,8 @@ class AilanaVoiceAgent extends voice.Agent {
    * which call session.run({ userInput }) directly — are processed in llmNode.
    */
   public turnPrepared = false;
+  /** This spoken turn answers the loan officer offer made after two unanswered replies (read in llmNode). */
+  private transferOfferOpenAtTurnStart = false;
   /** Stage 6: a scripted transfer wait is running — the model must not speak over it. */
   public isStage6TransferActive: () => boolean = () => false;
   /** Stage 6: the transfer that is about to start will speak its own announcement (6-S1). */
@@ -407,6 +414,37 @@ class AilanaVoiceAgent extends voice.Agent {
           }
         }
       },
+    }));
+  }
+
+  /**
+   * The borrower asked something instead of answering a read-back Ailana is waiting on (e.g. the
+   * soft-pull results). The model answers the question only; the read-back is then repeated word
+   * for word, so the open question is never dropped and never reworded.
+   */
+  private async answerThenRepeat(chatCtx: any, toolCtx: any, modelSettings: any, repeat: string): Promise<any> {
+    return this.replyThenSay(
+      chatCtx, toolCtx, modelSettings,
+      'The borrower asked a question instead of answering. Answer it briefly (one or two sentences). Do not ask them to confirm anything and do not repeat their details — the confirmation question follows automatically right after your answer.',
+      repeat,
+    );
+  }
+
+  /** The model replies under a one-turn note; code then says `tail` word for word in the same turn. */
+  private async replyThenSay(chatCtx: any, toolCtx: any, modelSettings: any, note: string, repeat: string): Promise<any> {
+    let ctx = chatCtx;
+    try {
+      ctx = chatCtx.copy();
+      ctx.addMessage({ role: 'system', content: note });
+    } catch {
+      ctx = chatCtx;
+    }
+    const tail = normalizePronunciationForTts(repeat).replace(/\s*\n+\s*/g, ' ').trim();
+    const answer: any = await super.llmNode(ctx, toolCtx, modelSettings);
+    if (!answer || typeof answer.pipeThrough !== 'function') return createVerbatimStream(repeat);
+    return answer.pipeThrough(new TransformStream({
+      transform(chunk: any, controller) { controller.enqueue(chunk); },
+      flush(controller) { if (tail) controller.enqueue(` ${tail}`); },
     }));
   }
 
@@ -548,13 +586,36 @@ class AilanaVoiceAgent extends voice.Agent {
     // We check this BEFORE the question/correction block so that phrases like "Can you submit this?"
     // trigger the submission rather than being delegated to the LLM for explanation.
     const ausAlreadyDone = !!(this.contextManager.getProfile() as any).aus_status;
-    const inAffordabilityStage = !postCall && (this.contextManager.getActiveStage() === '2.5' || this.contextManager.getPendingField() === 'affordability_panel_active' || !!this.contextManager.getProfile().affordability_panel_rendered);
+    const inAffordabilityStage = !postCall
+      && !inAccountSetup(this.contextManager.getActiveStage(), this.contextManager.getPendingField())
+      && (this.contextManager.getActiveStage() === '2.5' || this.contextManager.getPendingField() === 'affordability_panel_active' || !!this.contextManager.getProfile().affordability_panel_rendered);
     const isConditionalOrQuestion = /\b(what if|after (?:i|we) submit|if (?:i|we) submit|before (?:i|we) submit|will that affect|what will be the process|how does it work|can you explain|why does|tell me about)\b/i.test(lastUserText);
     const isUpgradeIntent = /\b(upgrade|verified\s*(?:mode|numbers|score|credit)|soft\s*(?:credit\s*)?(?:pull|review)|check\s*my\s*credit|run\s*(?:my\s*)?credit)\b/i.test(lastUserText);
     const verbalSubmitPattern = /\b(?:submit\s*(?:for\s*me|it|review|my\s*review|this|now)?|can\s+you\s+submit|please\s+submit|go\s+ahead\s+(?:and\s+)?submit|run\s+the\s+review|proceed\s+with\s+review|send\s+my\s+scenario|do\s+it\s+for\s+me|send\s+it|yes\s+submit|let'?s\s+submit|go\s+ahead|let'?s\s+go|proceed|ready\s+to\s+submit|i'?m\s+ready|yes\s+please|sounds\s+good|looks\s+good(?:.*?)\bsubmit\b)\b/i;
 
+    // Stated mode: "submit" first needs account setup + a soft pull. Ailana asks before starting it;
+    // this turn answers that question.
+    const upgradeOfferProfile = this.contextManager.getProfile() as any;
+    if (inAffordabilityStage && upgradeOfferProfile._upgradeOfferOpen && !isUpgradeIntent) {
+      const decision = await classifyAuthorization(lastUserText, lastAssistantText(chatCtx), 1);
+      console.log(`[agent-hook]: account-setup offer reply="${decision}" ("${lastUserText}")`);
+      if (decision === 'yes') {
+        upgradeOfferProfile._upgradeOfferOpen = false;
+        this.contextManager.triggerUpgradeToVerifiedMode();
+        this.updateInstructionsCallback();
+        if (this.sendStageUpdate) this.sendStageUpdate('3A').catch(err => console.warn(err));
+        return createVerbatimStream(UPGRADE_START_SCRIPT) as any;
+      }
+      if (decision === 'no') {
+        upgradeOfferProfile._upgradeOfferOpen = false;
+        return createVerbatimStream(UPGRADE_DECLINED_SCRIPT) as any;
+      }
+      // A question about it: the model answers below; the offer stays open.
+    }
+
     if (inAffordabilityStage && isUpgradeIntent && (!this.contextManager.getProfile().otp_verified || this.contextManager.getProfile().affordability_mode === 'stated')) {
       console.log(`[agent-hook]: Voice upgrade request detected in Stage 2.5 ("${lastUserText}") — initiating Stage 3A contact_full_name!`);
+      upgradeOfferProfile._upgradeOfferOpen = false;
       this.contextManager.triggerUpgradeToVerifiedMode();
       this.updateInstructionsCallback();
       if (this.sendStageUpdate) {
@@ -564,20 +625,16 @@ class AilanaVoiceAgent extends voice.Agent {
       return createVerbatimStream(upgradeScript) as any;
     }
 
-    if (inAffordabilityStage && !ausAlreadyDone && !isConditionalOrQuestion && !isUpgradeIntent && verbalSubmitPattern.test(lastUserText)) {
+    if (inAffordabilityStage && !ausAlreadyDone && !isConditionalOrQuestion && !isUpgradeIntent && isSubmitRequest(lastUserText, lastAssistantText(chatCtx), verbalSubmitPattern)) {
       const p = this.contextManager.getProfile();
       const isStatedMode = p.affordability_mode === 'stated' || !p.otp_verified;
       const pendingField = this.contextManager.getPendingField();
 
       if (isStatedMode) {
-        console.log(`[agent-hook]: Voice submit in stated mode -> triggering upgrade to verified mode (contact_full_name).`);
-        this.contextManager.triggerUpgradeToVerifiedMode();
-        this.updateInstructionsCallback();
-        if (this.sendStageUpdate) {
-          this.sendStageUpdate('3A').catch(err => console.warn(err));
-        }
-        const upgradeScript = "To submit your scenario for a formal eligibility review, we'll need to upgrade to verified numbers. I'll need a few details to set up your secure account first. First — what's your full name?";
-        return createVerbatimStream(upgradeScript) as any;
+        // Explain what submitting involves and ask first — account setup starts only on a yes.
+        console.log(`[agent-hook]: Voice submit in stated mode -> offering account setup + soft pull first.`);
+        (p as any)._upgradeOfferOpen = true;
+        return createVerbatimStream(UPGRADE_OFFER_SCRIPT) as any;
       }
 
       console.log(`[agent-hook]: 0ms Verbal Submit Fast-Path confirmed — executing AUS findings immediately!`);
@@ -621,7 +678,10 @@ class AilanaVoiceAgent extends voice.Agent {
     const LO_ELIGIBLE_STAGES = new Set(['2.5', '4', '5']);
     const isHypotheticalOrExploratoryQuestion = /\b(what happens if|what would happen|why (?:would|should)|how (?:do|does|will|would)|what does|what if|tell me about|what is a)\b/i.test(lastUserText);
     const isExplicitLoRequest = !isHypotheticalOrExploratoryQuestion && /\b(connect(\s+me)?\s+(?:to\s+)?(?:a\s+|the\s+)?loan\s*officer|transfer(\s+me)?\s+(?:to\s+)?(?:a\s+|the\s+)?loan\s*officer|speak\s+(?:to|with)\s+(?:a\s+|the\s+)?loan\s*officer|call\s+(?:a\s+|the\s+)?loan\s*officer|connect\s+me\s+right\s+now)\b/i.test(lastUserText);
-    const loEligibleStage = LO_ELIGIBLE_STAGES.has(activeStage) || isExplicitLoRequest;
+    // Answering Ailana's loan officer offer (two unanswered replies) — any stage.
+    const answersTransferOffer = this.transferOfferOpenAtTurnStart || this.contextManager.takeTransferOfferAnswered();
+    this.transferOfferOpenAtTurnStart = false;
+    const loEligibleStage = LO_ELIGIBLE_STAGES.has(activeStage) || isExplicitLoRequest || answersTransferOffer;
 
     let loIntent: 'yes' | 'no' | 'uncertain' = 'uncertain';
 
@@ -948,7 +1008,10 @@ class AilanaVoiceAgent extends voice.Agent {
       if (this.activeFieldAtTurnStart === pending) return null;
       const attempts = this.contextManager.getFieldAttemptCount('contact_full_name') || this.contextManager.getFieldAttemptCount('contact_name');
       const apology = attempts >= 1 ? "I'm sorry, I didn't quite catch that. " : "";
-      const scriptText = `${apology}Perfect. Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?`;
+      const correctionPrompt = buildContactCorrectionPrompt(pending, profile);
+      const scriptText = correctionPrompt
+        ? `${apology}${correctionPrompt}`
+        : `${apology}Perfect. Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?`;
       console.log('[agent-hook]: Delivering contact_full_name script via Deterministic ReadableStream!');
       return createVerbatimStream(scriptText) as any;
     }
@@ -963,7 +1026,10 @@ class AilanaVoiceAgent extends voice.Agent {
       const apology = attempts >= 1 ? "I'm sorry, I didn't quite catch that. " : "";
 
       let scriptText = '';
-      if (profile.contact_mobile) {
+      const emailCorrection = buildContactCorrectionPrompt(pending, profile);
+      if (emailCorrection) {
+        scriptText = `${apology}${emailCorrection}`;
+      } else if (profile.contact_mobile) {
         scriptText = `${apology}I have your mobile number. Could you also share the email address you'd like to use for your account?`;
         console.log('[agent-hook]: Delivering contact_email script (mobile already captured) via Deterministic ReadableStream!');
       } else {
@@ -987,6 +1053,8 @@ class AilanaVoiceAgent extends voice.Agent {
       if (mobileBuffer) {
         scriptText = `Got it — I have ${mobileBuffer.split('').join(' ')} so far. What are the remaining digits of your mobile number?`;
         console.log('[agent-hook]: Delivering contact_mobile partial-number follow-up via Deterministic ReadableStream!');
+      } else if (buildContactCorrectionPrompt(pending, profile)) {
+        scriptText = `${apology}${buildContactCorrectionPrompt(pending, profile)}`;
       } else if (profile.contact_email) {
         scriptText = `${apology}I have your email. Could you also share the mobile number you'd like to use?`;
         console.log('[agent-hook]: Delivering contact_mobile script (email already captured) via Deterministic ReadableStream!');
@@ -1213,13 +1281,14 @@ class AilanaVoiceAgent extends voice.Agent {
         return createVerbatimStream(scriptText) as any;
       }
 
-      // If the borrower already said yes and the CRS bridge is running, any new speech during
-      // the CRS wait (e.g. "it's taking too long", "are you still there?") must NOT be
-      // re-classified as a new authorization decision — the consent is already locked in.
-      // Delegate to LLM so Ailana can acknowledge the concern and ask for a little more patience.
+      // Speech while the credit check is still running (consent is locked in): one short reply to what
+      // they said. The results are not in yet, so no details, no consent re-ask and no question — the
+      // read-back is spoken the moment the result arrives.
       if (p.soft_pull_consent === 'accepted') {
-        console.log(`[agent-hook]: soft_pull_authorization — CRS already in progress (consent=accepted). Delegating user speech to LLM rather than re-classifying.`);
-        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
+        console.log(`[agent-hook]: soft_pull_authorization — spoke during the credit check; short reply, the read-back follows when the result arrives.`);
+        return this.replyThenSay(chatCtx, toolCtx, modelSettings,
+          'THIS TURN: the soft credit check is still running and its results are not in yet. Answer or acknowledge what the borrower just said in one short sentence. Do not read back, guess or mention any name, address, employer, account or credit details, do not ask for their authorization again, and do not ask a question — their results are read to them automatically as soon as they arrive.',
+          '');
       }
 
       const explanationAttempts = this.contextManager.getSoftPullExplanationCount();
@@ -1359,6 +1428,33 @@ class AilanaVoiceAgent extends voice.Agent {
       return `Thank you for your patience${borrowerName !== 'there' ? ', ' + borrowerName : ''} — your initial results are in, and your affordability summary is ready for you. It brings together the income and savings targets you shared with me and the details from your credit review, and shows how your numbers compare with typical program guideline ranges. One important note before we look at it together: this is an educational summary to help you explore — it is not a loan decision, and you can submit for the formal eligibility review at any time, no matter what these ranges show. Shall we walk through it together?`;
     };
 
+    /** The soft-pull read-back for the current prefill step, without its opening courtesy. */
+    const prefillReask = (): string => {
+      const script = pending === 'prefill_name_address' ? buildPrefillNameAddressScript()
+        : pending === 'prefill_employer' ? buildPrefillEmployerScript()
+          : pending === 'prefill_accounts' ? buildPrefillAccountsScript()
+            : buildPrefillCreditRangeScript();
+      const core = script.replace(/^(?:Thank you\. I've processed that soft pull\. First, |Great\. Next, |Perfect\. |Lastly, )/, '');
+      return `Coming back to your results — ${core.charAt(0).toUpperCase()}${core.slice(1)}`;
+    };
+
+    /**
+     * The borrower replied to a soft-pull read-back with something other than an answer. A question
+     * (or anything unrelated) is answered and the read-back repeated; a correction goes to the model
+     * as before. undefined = not a question — the step's own yes / correction handling continues.
+     */
+    const handlePrefillQuestion = async (): Promise<any> => {
+      if (!isQuestionOrCorrection(lastUserText)) return undefined;
+      const decision = await classifyConfirmation(lastUserText, lastAssistantText(chatCtx), String(pending), '');
+      console.log(`[agent-hook]: ${pending} reply classified "${decision}" ("${lastUserText}")`);
+      if (decision === 'yes') return undefined;
+      if (decision === 'no') {
+        (profile as any).needs_prefill_correction = true;
+        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
+      }
+      return this.answerThenRepeat(chatCtx, toolCtx, modelSettings, prefillReask());
+    };
+
     if (pending === 'prefill_name_address') {
       if (!(profile as any).prefill_name_address_delivered) {
         (profile as any).prefill_name_address_delivered = true;
@@ -1367,11 +1463,9 @@ class AilanaVoiceAgent extends voice.Agent {
 
       const lower = lastUserText.toLowerCase().trim();
 
-      // If the user asked a question about the prefill data, delegate to LLM to answer naturally
-      if (isQuestionOrCorrection(lastUserText)) {
-        (profile as any).needs_prefill_correction = true;
-        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
-      }
+      // A question → answered, then the read-back repeated; a correction → the model handles it.
+      const prefillQuestionReply = await handlePrefillQuestion();
+      if (prefillQuestionReply !== undefined) return prefillQuestionReply;
 
       const isAffirmative = isAffirmativeConfirmation(lastUserText);
       const isCorrection = /\b(no|not|wrong|change|update|actually|mistake)\b/i.test(lower) && !isAffirmative;
@@ -1400,11 +1494,9 @@ class AilanaVoiceAgent extends voice.Agent {
 
       const lower = lastUserText.toLowerCase().trim();
 
-      // If the user asked a question about the prefill data, delegate to LLM to answer naturally
-      if (isQuestionOrCorrection(lastUserText)) {
-        (profile as any).needs_prefill_correction = true;
-        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
-      }
+      // A question → answered, then the read-back repeated; a correction → the model handles it.
+      const prefillQuestionReply = await handlePrefillQuestion();
+      if (prefillQuestionReply !== undefined) return prefillQuestionReply;
 
       const isAffirmative = isAffirmativeConfirmation(lastUserText);
       const isCorrection = /\b(no|not|wrong|change|update|actually|mistake)\b/i.test(lower) && !isAffirmative;
@@ -1433,11 +1525,9 @@ class AilanaVoiceAgent extends voice.Agent {
 
       const lower = lastUserText.toLowerCase().trim();
 
-      // If the user asked a question about the prefill data, delegate to LLM to answer naturally
-      if (isQuestionOrCorrection(lastUserText)) {
-        (profile as any).needs_prefill_correction = true;
-        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
-      }
+      // A question → answered, then the read-back repeated; a correction → the model handles it.
+      const prefillQuestionReply = await handlePrefillQuestion();
+      if (prefillQuestionReply !== undefined) return prefillQuestionReply;
 
       const isAffirmative = isAffirmativeConfirmation(lastUserText);
       const isCorrection = /\b(no|not|wrong|change|update|actually|mistake)\b/i.test(lower) && !isAffirmative;
@@ -1477,11 +1567,9 @@ class AilanaVoiceAgent extends voice.Agent {
 
       const lower = lastUserText.toLowerCase().trim();
 
-      // If the user asked a question about the prefill data, delegate to LLM to answer naturally
-      if (isQuestionOrCorrection(lastUserText)) {
-        (profile as any).needs_prefill_correction = true;
-        return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
-      }
+      // A question → answered, then the read-back repeated; a correction → the model handles it.
+      const prefillQuestionReply = await handlePrefillQuestion();
+      if (prefillQuestionReply !== undefined) return prefillQuestionReply;
 
       const isAffirmative = isAffirmativeConfirmation(lastUserText);
       const isCorrection = /\b(no|not|wrong|change|update|actually|mistake)\b/i.test(lower) && !isAffirmative;
@@ -1561,6 +1649,13 @@ class AilanaVoiceAgent extends voice.Agent {
       return createVerbatimStream(scriptText) as any;
     }
 
+    // Two replies have not answered the pending question: no third ask — the model acknowledges,
+    // and code offers a loan officer or skipping the question (once per field; see context/reask.ts).
+    if (this.contextManager.isTransferOfferDue()) {
+      this.contextManager.markTransferOffered();
+      return this.replyThenSay(chatCtx, toolCtx, modelSettings, STUCK_FIELD_OFFER_NOTE, STUCK_FIELD_TRANSFER_OFFER);
+    }
+
     return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
   }
 
@@ -1622,6 +1717,7 @@ class AilanaVoiceAgent extends voice.Agent {
       // check sees the wrong field and the 0ms path is taken instead of the wait.
       const activeField = this.contextManager.getPendingField();
       this.activeFieldAtTurnStart = activeField;
+      this.transferOfferOpenAtTurnStart = this.contextManager.isTransferOfferOpen();
       const isBoundary = this.contextManager.isStageBoundaryField(activeField);
       const isDeterministic = this.contextManager.isDeterministicField(activeField);
 
@@ -1650,12 +1746,17 @@ class AilanaVoiceAgent extends voice.Agent {
       if (section0MustDecide) {
         const decided = await this.contextManager.waitForExtraction(currentTurnNumber, 8000, { keepLateResult: true });
         console.log(`[section0] voice turn waited for the router (${decided ? 'decided' : 'still running — late result kept'}); stage is now ${this.contextManager.getActiveStage()}`);
+      } else if (this.transferOfferOpenAtTurnStart) {
+        // Reply to the loan officer offer: wait, so the reply sees whether the question was answered or skipped.
+        const settled = await this.contextManager.waitForExtraction(currentTurnNumber, 4000);
+        console.log(`[reask] reply to the loan officer offer — ${settled ? 'extraction done' : 'extraction timed out'}; pending is now ${this.contextManager.getPendingField()}`);
       } else if (isQuestionOrHesitation && !isContactBoundaryField) {
         console.log(`[agent-hook]: Question/hesitation detected on field "${activeField}". Staying on current field to answer user question.`);
         // User asked a question — do NOT advance stage or inject fallback. Let LLM answer and re-prompt the pending field.
       } else if (isFastPathSubmitOrUpgrade) {
         console.log(`[agent-hook]: Fast-path submit/upgrade detected on field "${activeField}" — bypassing stage boundary wait for true 0ms response!`);
-      } else if (isBoundary) {
+      } else if (isBoundary && activeField !== 'soft_pull_authorization') {
+        // (soft_pull_authorization: the reply hook runs the credit check itself — waiting here is only silence.)
         // Deterministic fields (like OTP modal / CRS pull) get their required await
         const waitMs = isDeterministic ? 2500 : 4000;
         console.log(`[agent-hook]: Field "${activeField}" is a STAGE BOUNDARY (deterministic=${isDeterministic}). Waiting up to ${waitMs}ms for extraction to transition stage...`);
@@ -1901,10 +2002,10 @@ export default defineAgent({
     const isSonic36 = ttsModel.includes('sonic-3.6');
     console.log(`[agent]: Loading Cartesia TTS via LiveKit Inference (${ttsModel})...`);
     // Which build behaviour this worker runs — a test transcript cannot show it.
-    console.log(`[agent]: flags SECTION_0_ENABLED=${ailanaConfig.section0Enabled} STAGE_6_ENABLED=${ailanaConfig.stage6Enabled} EXPRESSIVE_MODE=${ailanaConfig.expressiveMode} tts=${ttsModel}`);
+    console.log(`[agent]: flags SECTION_0_ENABLED=${ailanaConfig.section0Enabled} STAGE_6_ENABLED=${ailanaConfig.stage6Enabled} EXPRESSIVE_MODE=${ailanaConfig.expressiveMode} tts=${ttsModel} turnDelay=${ailanaConfig.turnMinDelayMs}-${ailanaConfig.turnMaxDelayMs}ms`);
     const sessionTts = new inference.TTS({
       model: ttsModel as any,
-      voice: ailanaConfig.cartesiaVoiceId,
+      voice: ailanaConfig.cartesiaVoiceId || 'a167e0f3-df7e-4d52-a9c3-f949145efdab',
       sampleRate: 24000,
       language: (isSonic36 ? 'en-US' : 'en') as any,
       modelOptions: {
@@ -3034,8 +3135,10 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           },
           endpointing: {
             mode: 'dynamic' as const,
-            minDelay: 300, // Raised from 100ms: gives slow STT enough time to finalize before the turn commits
-            maxDelay: 500, // Aggressively tightened to 500ms max trailing silence
+            // 300 / 2500 ms (LiveKit's turn-detector defaults). The detector only waits toward maxDelay
+            // when it predicts the borrower is mid-sentence; the old 500 ms ceiling cut them off.
+            minDelay: ailanaConfig.turnMinDelayMs,
+            maxDelay: ailanaConfig.turnMaxDelayMs,
           },
           preemptiveGeneration: {
             enabled: false,
@@ -3099,8 +3202,8 @@ PAUSE CONSTRAINTS:
         turnDetection: new inference.TurnDetector(),
         endpointing: {
           mode: 'dynamic' as const,
-          minDelay: 100,
-          maxDelay: 500,
+          minDelay: ailanaConfig.turnMinDelayMs,
+          maxDelay: ailanaConfig.turnMaxDelayMs,
         },
         interruption: {
           // [TODO: FUTURE UPGRADE] When migrating to LiveKit Inference LemonSlice (which fixes native
@@ -3842,9 +3945,39 @@ PAUSE CONSTRAINTS:
       }
     };
 
+    /** One model reply for a text-only turn (prefix-cached order). `note` adds a one-turn instruction at the end. */
+    const textModelReply = async (note?: string): Promise<string | null> => {
+      const chatMessages = contextManager.buildTextMessages();
+
+      // Ensure static system prompt is at index 0, history in middle, dynamic context at end
+      const systemMessage = chatMessages[0];
+      const dynamicMessage = chatMessages[chatMessages.length - 1];
+      const historyMessages = chatMessages.slice(1, -1);
+      const slicedHistory = historyMessages.slice(-22); // keep up to 22 recent turns
+      const messages = [systemMessage, ...slicedHistory, dynamicMessage];
+
+      console.log(`[agent]: Dispatching text-only reply to LiveKit Inference LLM (prefix cached)...`);
+      const textChatCtx = new llm.ChatContext();
+      for (const msg of messages) {
+        if (msg) {
+          textChatCtx.addMessage({
+            role: (msg.role as any) || 'user',
+            content: msg.content || '',
+          });
+        }
+      }
+      if (note) textChatCtx.addMessage({ role: 'system', content: note });
+      const textStream = summarizationLlm.chat({ chatCtx: textChatCtx });
+      const textCollected = await textStream.collect();
+      const rawReply = textCollected.text?.replace(/<[^>]*>/g, '').replace(/<[^>]*$/, '').replace(/\s+/g, ' ').trim() || '';
+      return sanitizeRoutingTags(rawReply) || null;
+    };
+
     const generateTextOnlyReply = async (userMessage: string) => {
       const fieldAtTurnStart = contextManager.getPendingField();
+      const answersTransferOffer = contextManager.isTransferOfferOpen(); // two unanswered replies → offer made
       await contextManager.onUserTurn(userMessage);
+      contextManager.takeTransferOfferAnswered(); // read here (answersTransferOffer), not by the voice hook
       updateSessionInstructions();
       metrics.startTurn();
       console.log(`[agent]: Text-only reply for "${userMessage}"...`);
@@ -3866,7 +3999,7 @@ PAUSE CONSTRAINTS:
         const isConnectLoIntent = !isHypotheticalOrQuestion && (isExplicitLoRequest || (pending === 'escalation_preference' && (
           isAffirmative ||
           /\b(connect|transfer|speak|talk|loan\s*officer|call|right\s*now)\b/i.test(lower)
-        )));
+        )) || (answersTransferOffer && isContextualLoanOfficerTransferConfirmation(userMessage, true)));
 
         if (isConnectLoIntent) {
           console.log(`[agent]: 📞 Discrete mode Loan Officer transfer triggered for: "${userMessage}"`);
@@ -3895,21 +4028,40 @@ PAUSE CONSTRAINTS:
           return;
         }
 
-        const inAffordabilityStage = pending === 'affordability_panel_active' || contextManager.getActiveStage() === '2.5' || !!prof.affordability_panel_rendered;
+        // Account setup / soft pull: answers there are never panel submit or upgrade requests.
+        const inAffordabilityStage = !inAccountSetup(contextManager.getActiveStage(), pending)
+          && (pending === 'affordability_panel_active' || contextManager.getActiveStage() === '2.5' || !!prof.affordability_panel_rendered);
         const isUpgradeIntent = /\b(upgrade|verified\s*(?:mode|numbers|score|credit)|soft\s*(?:credit\s*)?(?:pull|review)|check\s*my\s*credit|run\s*(?:my\s*)?credit)\b/i.test(lower);
-        if (inAffordabilityStage && isUpgradeIntent && (!prof.otp_verified || prof.affordability_mode === 'stated')) {
+        const lastAgentLine = contextManager.getLastAssistantUtterance();
+        let upgradeOfferAnswered = false;
+        if (inAffordabilityStage && (prof as any)._upgradeOfferOpen && !isUpgradeIntent) {
+          const decision = await classifyAuthorization(userMessage, lastAgentLine, 1);
+          if (decision === 'yes') {
+            (prof as any)._upgradeOfferOpen = false;
+            contextManager.triggerUpgradeToVerifiedMode();
+            sendStageUpdate('3A').catch(err => console.warn(err));
+            reply = UPGRADE_START_SCRIPT;
+            upgradeOfferAnswered = true;
+          } else if (decision === 'no') {
+            (prof as any)._upgradeOfferOpen = false;
+            reply = UPGRADE_DECLINED_SCRIPT;
+            upgradeOfferAnswered = true;
+          }
+        }
+        if (!upgradeOfferAnswered && inAffordabilityStage && isUpgradeIntent && (!prof.otp_verified || prof.affordability_mode === 'stated')) {
+          (prof as any)._upgradeOfferOpen = false;
           contextManager.triggerUpgradeToVerifiedMode();
           sendStageUpdate('3A').catch(err => console.warn(err));
           reply = "I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?";
         }
 
         const verbalSubmitPattern = /\b(?:submit\s*(?:for\s*me|it|review|my\s*review|this|now)?|can\s+you\s+submit|please\s+submit|go\s+ahead\s+(?:and\s+)?submit|run\s+the\s+review|proceed\s+with\s+review|send\s+my\s+scenario|do\s+it\s+for\s+me|send\s+it|yes\s+submit|let'?s\s+submit|go\s+ahead|let'?s\s+go|proceed|ready\s+to\s+submit|i'?m\s+ready|yes\s+please|sounds\s+good|looks\s+good(?:.*?)\bsubmit\b)\b/i;
-        if ((pending === 'affordability_panel_active' || contextManager.getActiveStage() === '2.5') && !isHypotheticalOrQuestion && verbalSubmitPattern.test(lower)) {
+        if (!upgradeOfferAnswered && !inAccountSetup(contextManager.getActiveStage(), pending) && (pending === 'affordability_panel_active' || contextManager.getActiveStage() === '2.5') && !isHypotheticalOrQuestion && isSubmitRequest(lower, lastAgentLine, verbalSubmitPattern)) {
           const isStatedMode = prof.affordability_mode === 'stated' || !prof.otp_verified;
           if (isStatedMode) {
-            contextManager.triggerUpgradeToVerifiedMode();
-            sendStageUpdate('3A').catch(err => console.warn(err));
-            reply = "To submit your scenario for a formal eligibility review, we'll need to upgrade to verified numbers. I'll need a few details to set up your secure account first. First — what's your full name?";
+            // Explain what submitting involves and ask first — account setup starts only on a yes.
+            (prof as any)._upgradeOfferOpen = true;
+            reply = UPGRADE_OFFER_SCRIPT;
           } else if (!prof.aus_status) {
             // Only deliver findings if not already delivered — prevents duplicate on a second
             // "go ahead" / "yes please" while the deferred stage-5 transition is still pending.
@@ -3935,8 +4087,21 @@ PAUSE CONSTRAINTS:
           }
         }
 
+        // Soft-pull read-back: a question instead of an answer is answered, then the read-back is
+        // repeated (same rule as voice). A correction goes to the model; a "yes" continues below.
+        let prefillQuestion = false;
+        if (!reply && PREFILL_FIELDS.has(pending || '') && isQuestionOrCorrection(userMessage)) {
+          const decision = await classifyConfirmation(userMessage, lastAgentLine, String(pending), '');
+          console.log(`[agent]: text ${pending} reply classified "${decision}" ("${userMessage}")`);
+          if (decision === 'no') (prof as any).needs_prefill_correction = true;
+          else if (decision !== 'yes') prefillQuestion = true;
+        }
+
         // Stage 2 Closing Offer
-        if (pending === 'stage2_closing_offer') {
+        if (prefillQuestion) {
+          const answer = await textModelReply('The borrower asked a question instead of answering. Answer it briefly (one or two sentences). Do not ask them to confirm anything and do not repeat their details — the confirmation question follows automatically right after your answer.');
+          reply = `${answer ?? ''} ${prefillReadBackAgain(pending, prof) ?? ''}`.trim() || null;
+        } else if (pending === 'stage2_closing_offer') {
           const isExplicitPathB = /\b(build.*(?:shared|summary|stated|info|heloc|refinance|options)|what\s+i\s+shared|from\s+what\s+i\s+shared|use\s+what\s+i\s+shared|summary|explore|stated|second\s*(?:option|path|choice|one)|without|no\s+review|skip)\b/i.test(lower);
           const isExplicitPathA = !isExplicitPathB && /\b(soft\s*pull|credit\s*review|first(?:\s*option)?|most\s*complete|yes|sure|okay|go\s*ahead|proceed|run\s*it|run\s*the\s*review)\b/i.test(lower);
           if (isExplicitPathA) {
@@ -3969,11 +4134,15 @@ PAUSE CONSTRAINTS:
           }
         } else if (pending === 'contact_name' || pending === 'contact_full_name') {
           sendStageUpdate(contextManager.getActiveStage());
-          reply = "Perfect. Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?";
+          reply = buildContactCorrectionPrompt(pending, prof)
+            ?? "Perfect. Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?";
 
         } else if (pending === 'contact_email') {
           sendStageUpdate(contextManager.getActiveStage());
-          if (prof.contact_mobile) {
+          const correctionPrompt = buildContactCorrectionPrompt(pending, prof);
+          if (correctionPrompt) {
+            reply = correctionPrompt;
+          } else if (prof.contact_mobile) {
             reply = "I have your mobile number. Could you also share the email address you'd like to use for your account?";
           } else {
             reply = "Great. Now, what email address would you like to use for your account?";
@@ -3983,6 +4152,8 @@ PAUSE CONSTRAINTS:
           const mobileBuffer: string = (prof as any)._mobileBuffer || '';
           if (mobileBuffer) {
             reply = `Got it — I have ${mobileBuffer.split('').join(' ')} so far. What are the remaining digits of your mobile number?`;
+          } else if (buildContactCorrectionPrompt(pending, prof)) {
+            reply = buildContactCorrectionPrompt(pending, prof);
           } else if (prof.contact_email) {
             reply = "I have your email. Could you also share the mobile number you'd like to use?";
           } else {
@@ -4057,7 +4228,11 @@ PAUSE CONSTRAINTS:
         } else if (pending === 'prefill_name_address') {
           const name = prof.contact_name || prof.legal_name || prof.borrower_name || 'Valued Borrower';
           const address = prof.physical_address || (prof.zip_code ? `address on file in zip code ${prof.zip_code}` : 'address on file');
-          if (isAffirmative) {
+          if (!(prof as any).prefill_name_address_delivered) {
+            // The "yes" to the soft pull ran the check in onUserTurn above — it is not a yes to these details.
+            (prof as any).prefill_name_address_delivered = true;
+            reply = `Thank you — that's all done. I have your name listed as ${name}, and your physical address as ${address}. Does that sound right, or is anything out of date?`;
+          } else if (isAffirmative) {
             prof.prefilled_fields_confirmed = prof.prefilled_fields_confirmed || {};
             prof.prefilled_fields_confirmed.name_address = true;
             contextManager.advanceWorkflow();
@@ -4183,29 +4358,12 @@ PAUSE CONSTRAINTS:
         }
 
         if (!reply) {
-          const chatMessages = contextManager.buildTextMessages();
-
-          // Ensure static system prompt is at index 0, history in middle, dynamic context at end
-          const systemMessage = chatMessages[0];
-          const dynamicMessage = chatMessages[chatMessages.length - 1];
-          const historyMessages = chatMessages.slice(1, -1);
-          const slicedHistory = historyMessages.slice(-22); // keep up to 22 recent turns
-          const messages = [systemMessage, ...slicedHistory, dynamicMessage];
-
-          console.log(`[agent]: Dispatching text-only reply to LiveKit Inference LLM (prefix cached)...`);
-          const textChatCtx = new llm.ChatContext();
-          for (const msg of messages) {
-            if (msg) {
-              textChatCtx.addMessage({
-                role: (msg.role as any) || 'user',
-                content: msg.content || '',
-              });
-            }
+          reply = await textModelReply();
+          // Two unanswered replies: the model only acknowledged (STUCK_FIELD_OFFER_NOTE) — code adds the offer.
+          if (contextManager.isTransferOfferDue()) {
+            contextManager.markTransferOffered();
+            reply = `${reply ?? ''} ${STUCK_FIELD_TRANSFER_OFFER}`.trim();
           }
-          const textStream = summarizationLlm.chat({ chatCtx: textChatCtx });
-          const textCollected = await textStream.collect();
-          const rawReply = textCollected.text?.replace(/<[^>]*>/g, '').replace(/<[^>]*$/, '').replace(/\s+/g, ' ').trim() || '';
-          reply = sanitizeRoutingTags(rawReply) || null;
         }
 
         if (reply) {
@@ -4308,7 +4466,8 @@ PAUSE CONSTRAINTS:
         updateSessionInstructions();
         await sendStageUpdate(contextManager.getActiveStage());
 
-        const upgradeScript = "I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your first name?";
+        // Same wording as the spoken request (the contact step collects the full name).
+        const upgradeScript = "I'd be happy to get that upgraded for you! Before we run your review, I'll need a few details to set up your secure account. First — what's your full name?";
         await deliverAgentScript(upgradeScript);
         return;
       }
@@ -4642,7 +4801,7 @@ PAUSE CONSTRAINTS:
       // transfer state. Scheduling is checked first because it owns all turns
       // after a no-agent callback offer has started. Stage 6: a typed "connect me" also goes
       // through the handler, so it gets the same ZIP confirmation as a spoken one.
-      if (requestMloTransferHandler && (voiceMloTransfer.active || (zipConfirmApplies() && isLoanOfficerTransferIntent(messageText)))) {
+      if (requestMloTransferHandler && (voiceMloTransfer.active || contextManager.isTransferOfferOpen() || (zipConfirmApplies() && isLoanOfficerTransferIntent(messageText)))) {
         const handled = await requestMloTransferHandler(messageText, true);
         if (handled) {
           void contextManager.rememberOnly(messageText); // Section 0 memory (no decisions)
@@ -4730,7 +4889,8 @@ PAUSE CONSTRAINTS:
       const pendingField = contextManager.getPendingField();
       const awaitingLoanOfficerChoice = pendingField === 'fd1_delivery'
         || pendingField === 'fd2_delivery'
-        || pendingField === 'escalation_preference';
+        || pendingField === 'escalation_preference'
+        || contextManager.isTransferOfferOpen(); // Ailana just offered a loan officer (two unanswered replies)
       const contextualConfirmation = voiceScheduling.completedAt === 0 && isContextualLoanOfficerTransferConfirmation(
         text,
         awaitingLoanOfficerChoice,

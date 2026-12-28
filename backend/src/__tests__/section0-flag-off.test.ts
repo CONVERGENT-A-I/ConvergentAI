@@ -1,6 +1,6 @@
 // With SECTION_0_ENABLED off, every prompt must be byte-identical to the demo build
 // (fixture captured before any Section 0 prompt change — Nov 6, 2026).
-delete process.env.SECTION_0_ENABLED;
+process.env.SECTION_0_ENABLED = 'false'; // Section 0 is on by default; the demo build has it off
 process.env.STAGE_6_ENABLED = 'false'; // Stage 6 is on by default; the demo build has it off
 
 import { readFileSync } from 'node:fs';
@@ -21,7 +21,10 @@ function assert(cond: boolean, name: string, detail?: unknown) {
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(readFileSync(path.join(here, 'fixtures', 'demo-prompts.json'), 'utf8'));
 
-assert(ailanaConfig.section0Enabled === false, 'flag is off when SECTION_0_ENABLED is unset');
+delete process.env.SECTION_0_ENABLED;
+assert(ailanaConfig.section0Enabled === true, 'flag is on when SECTION_0_ENABLED is unset');
+process.env.SECTION_0_ENABLED = 'false';
+assert(ailanaConfig.section0Enabled === false, 'flag is off when SECTION_0_ENABLED=false');
 assert(GREETING_TEXT === fixture.GREETING_TEXT, 'greeting text unchanged');
 
 for (const [name, c] of Object.entries<any>(fixture)) {

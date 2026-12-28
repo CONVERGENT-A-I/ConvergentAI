@@ -6,6 +6,9 @@ import { buildStage2RefinanceInstructions } from '../prompts/stage2-refinance.js
 import { buildStage2HelocInstructions } from '../prompts/stage2-heloc.js';
 import type { BorrowerProfile } from '../prompts/layer3-context.js';
 
+// These cases cover the demo build's stage sequence; Section 0 is on by default (Dec 29, 2026).
+process.env.SECTION_0_ENABLED = 'false';
+
 function normalizePronunciationForTts(text: string): string {
   return text
     .replace(/\bVA\b/g, 'Veterans Affairs')

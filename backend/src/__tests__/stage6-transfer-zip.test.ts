@@ -133,7 +133,7 @@ for (const line of [rbVoice, rbMismatch, zipNoQueuePrompt('00901'), ZIP_NO_QUEUE
 // ── the context manager applies it (flag on) and leaves the demo build alone (flag off) ──
 const savedS6 = process.env.STAGE_6_ENABLED;
 const savedS0 = process.env.SECTION_0_ENABLED;
-delete process.env.SECTION_0_ENABLED;
+process.env.SECTION_0_ENABLED = 'false';
 process.env.STAGE_6_ENABLED = 'true';
 const cm = new SessionContextManager({} as any, {} as any);
 cm.getProfile().zip_code = '37402';

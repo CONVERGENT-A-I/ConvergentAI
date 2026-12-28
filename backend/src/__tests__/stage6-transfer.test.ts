@@ -217,7 +217,7 @@ assert(ianaFromSpokenTimeZone('whenever') === null, 'unknown → null (the model
 
 // ── Escalation prompt: compliant wording only with a flag on; demo build unchanged ──────────
 const saved = { s0: process.env.SECTION_0_ENABLED, s6: process.env.STAGE_6_ENABLED };
-delete process.env.SECTION_0_ENABLED;
+process.env.SECTION_0_ENABLED = 'false';
 process.env.STAGE_6_ENABLED = 'false';
 const demo = buildStage5Instructions();
 assert(demo.includes('you sound like a strong candidate'), 'flags off: demo build prompt byte-identical (parity test owns the exact check)');

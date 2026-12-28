@@ -35,7 +35,7 @@ function assert(cond: boolean, name: string, detail?: unknown) {
 
 const saved = { s0: process.env.SECTION_0_ENABLED, s6: process.env.STAGE_6_ENABLED };
 const flags = (s6: boolean) => {
-  delete process.env.SECTION_0_ENABLED;
+  process.env.SECTION_0_ENABLED = 'false';
   process.env.STAGE_6_ENABLED = s6 ? 'true' : 'false';
 };
 

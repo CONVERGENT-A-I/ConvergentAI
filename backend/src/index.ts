@@ -122,7 +122,7 @@ app.post('/api/get-token', async (req: Request, res: Response) => {
       serverUrl: wsUrl,
       // Section 0 first screen (S0-25): only sent with the flag on, so the flag-off app is unchanged.
       // Lender details are runtime settings in backend/.env (no frontend rebuild needed).
-      ...(process.env.SECTION_0_ENABLED === 'true'
+      ...(ailanaConfig.section0Enabled
         ? {
             section0: {
               enabled: true,
@@ -148,7 +148,7 @@ app.post('/api/get-token', async (req: Request, res: Response) => {
 
 // Section 0 (S0-26): a channel-card tap = AI-engagement + recording consent. Logged always; stored when the DB is ready.
 app.post('/api/consent', async (req: Request, res: Response) => {
-  if (process.env.SECTION_0_ENABLED !== 'true') {
+  if (!ailanaConfig.section0Enabled) {
     res.status(404).json({ error: 'not enabled' });
     return;
   }

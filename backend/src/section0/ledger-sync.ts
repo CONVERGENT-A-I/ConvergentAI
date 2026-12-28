@@ -135,7 +135,9 @@ const WRITERS: Array<{ keys: FactKey[]; write: Writer }> = [
     write: (l, profile) => {
       const dp = l.value<{ amount?: number; percent?: number }>('purchase.down_payment');
       const funds = l.value<number>('funds.total');
-      const v = dp?.amount ?? funds;
+      // down_payment is the cash available for the down payment AND closing costs (Stage 2), so
+      // "20k down, 30k saved in total" is 30k — the panel then fits the down payment within it.
+      const v = dp?.amount !== undefined && funds !== undefined ? Math.max(dp.amount, funds) : dp?.amount ?? funds;
       if (v !== undefined) return { down_payment: v, down_payment_confirmed: true };
       // "20 percent down" answers the question even before a price is known; the dollars follow the price.
       if (dp?.percent !== undefined) {

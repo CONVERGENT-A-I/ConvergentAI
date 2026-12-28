@@ -2371,8 +2371,10 @@ export default function FloatingCTA() {
                         })();
                         const apMonthlyDebts = borrowerProfile?.monthly_debt ?? borrowerProfile?.totalMonthlyDebt ?? 500;
                         const apTargetPrice = borrowerProfile?.target_price ?? borrowerProfile?.targetPrice ?? borrowerProfile?.affordability_purchase_price ?? 350000;
-                        const apDownPayment = borrowerProfile?.down_payment ?? borrowerProfile?.downPayment ?? borrowerProfile?.affordability_down_payment ?? 70000;
-                        const apDownPct = apTargetPrice > 0 ? Math.round((apDownPayment / apTargetPrice) * 100 * 10) / 10 : 20;
+                        // The down payment question asks for the cash available for the down payment AND
+                        // closing costs, so this is the borrower's total cash — the purchase panel splits it
+                        // (down payment = cash minus estimated closing costs). Unknown → program minimum.
+                        const apCashAvailable: number | null = borrowerProfile?.down_payment ?? borrowerProfile?.downPayment ?? borrowerProfile?.affordability_down_payment ?? null;
 
                         const apCreditScore = (() => {
                           if (borrowerProfile?.verified_credit_score) return Number(borrowerProfile.verified_credit_score);
@@ -2453,7 +2455,6 @@ export default function FloatingCTA() {
                           return {
                             purchase: {
                               price: apTargetPrice,
-                              downPct: apDownPct,
                             },
                           };
                         })();
@@ -2527,6 +2528,8 @@ export default function FloatingCTA() {
                         const panelNode = useV2 ? (
                           <AffordabilityPanelV2
                             transactionType={apTransactionType}
+                            defaultProgram={apDefaultProgram}
+                            cashAvailable={apCashAvailable}
                             dataMode={apDataMode}
                             income={apMonthlyIncome}
                             monthlyDebts={apMonthlyDebts}
@@ -2545,7 +2548,7 @@ export default function FloatingCTA() {
                             income={apMonthlyIncome}
                             monthlyDebts={apMonthlyDebts}
                             creditScore={apCreditScore}
-                            statedDownPaymentDollars={apDownPayment}
+                            statedDownPaymentDollars={apCashAvailable ?? 70000 /* refinance / HELOC panel: unchanged */}
                             lockedMode={true}
                             eligiblePrograms={apEligiblePrograms}
                             defaultProgram={apDefaultProgram}
@@ -2687,6 +2690,8 @@ export default function FloatingCTA() {
                                   {useV2 ? (
                                     <AffordabilityPanelV2
                                       transactionType={apTransactionType}
+                                      defaultProgram={apDefaultProgram}
+                                      cashAvailable={apCashAvailable}
                                       dataMode={apDataMode}
                                       income={apMonthlyIncome}
                                       monthlyDebts={apMonthlyDebts}

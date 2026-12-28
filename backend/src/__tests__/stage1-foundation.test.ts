@@ -3,6 +3,9 @@ import { ailanaConfig } from '../config/ailana-config.js';
 import type { BorrowerProfile } from '../prompts/layer3-context.js';
 import { SessionContextManager } from '../context/session-context-manager.js';
 
+// The demo build's Stage 1 start; Section 0 is on by default (Dec 29, 2026).
+process.env.SECTION_0_ENABLED = 'false';
+
 async function runStage1Tests() {
   console.log('🧪 Running Stage 1 Foundation & Multi-Track Unit Tests...\n');
 

@@ -153,6 +153,23 @@ async function turn(cm: SessionContextManager, e: UniversalExtraction) {
   assert(profile.credit_range === '700-749 (verified)', 'unchanged ledger fact does NOT overwrite a newer profile value');
 }
 
+// ── 5a. Down payment AND a larger total stated: the profile's down_payment is the cash available ──
+{
+  const L = new FactLedger({ log: () => {} });
+  const profile: any = {};
+  ingestExtraction(ex({ facts: [
+    { key: 'purchase.down_payment', value: { amount: 20000 }, raw: '20k down' },
+    { key: 'funds.total', value: 30000, raw: '30k saved in total' },
+  ] }), L, 1, '2');
+  quietly(() => syncLedgerToProfile(L, profile, {}));
+  assert(profile.down_payment === 30000, 'cash available is the 30k total (down payment + closing costs come out of it), not the 20k down', profile.down_payment);
+  const L2 = new FactLedger({ log: () => {} });
+  const p2: any = {};
+  ingestExtraction(ex({ facts: [{ key: 'purchase.down_payment', value: { amount: 20000 }, raw: '20k down' }] }), L2, 1, '2');
+  quietly(() => syncLedgerToProfile(L2, p2, {}));
+  assert(p2.down_payment === 20000, 'only a down payment stated → that amount');
+}
+
 // ── 5b. P-MC1: an income sent as a bare number is kept (a correction is not lost) ──
 {
   const L = new FactLedger({ log: () => {} });

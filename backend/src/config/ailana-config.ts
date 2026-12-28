@@ -14,11 +14,12 @@ export const ailanaConfig = {
   expressiveMode: process.env.EXPRESSIVE_MODE !== 'false', // Enabled by default unless explicitly disabled
 
   /**
-   * Section 0 (generic intent & fact capture). OFF unless SECTION_0_ENABLED=true.
+   * Section 0 (generic intent & fact capture). ON unless SECTION_0_ENABLED=false
+   * (default changed Dec 29, 2026 at the user's request).
    * Off = today's demo build exactly. See Section0_GenericImplementationPlan.md §6.15.
    * Getter so tests can toggle the env var at runtime.
    */
-  get section0Enabled() { return process.env.SECTION_0_ENABLED === 'true'; },
+  get section0Enabled() { return process.env.SECTION_0_ENABLED?.trim().toLowerCase() !== 'false'; },
 
   /**
    * Stage 6 (human transfer: ZIP confirmation, wait-time segments, post-call). ON unless
@@ -26,6 +27,15 @@ export const ailanaConfig = {
    * Off = the earlier transfer behaviour exactly. See backend/src/stage6/.
    */
   get stage6Enabled() { return process.env.STAGE_6_ENABLED?.trim().toLowerCase() !== 'false'; },
+
+  /**
+   * End-of-turn timing (ms) for the LiveKit turn detector. minDelay is used when the model
+   * thinks the borrower has finished; maxDelay is the longest it waits when the model thinks
+   * they are mid-sentence (e.g. pausing while reading a number). LiveKit's documented defaults
+   * with the turn detector are 300 / 2500. The old 500 ms ceiling cut borrowers off mid-sentence.
+   */
+  get turnMinDelayMs() { return Math.max(0, envInt('TURN_MIN_DELAY_MS', 300)); },
+  get turnMaxDelayMs() { return Math.max(this.turnMinDelayMs, envInt('TURN_MAX_DELAY_MS', 2500)); },
 
   /** Compaction triggers — tuned for latency, not just 32k limit */
   compactEveryNTurns: envInt('AILANA_COMPACT_EVERY_N_TURNS', 6),
@@ -45,11 +55,7 @@ export const ailanaConfig = {
   get groqApiKey() { return process.env.GROQ_API_KEY ?? ''; },
   get openaiApiKey() { return process.env.OPENAI_API_KEY ?? ''; },
   get cartesiaKey() { return process.env.CARTESIA_KEY ?? ''; },
-  // Kira (Cartesia stock, US female, described as emotive) — trial from Dec 27, 2026 for the
-  // "such" → "sooch" pronunciation issue. Previous default: Skylar 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4'.
-  // get cartesiaVoiceId() { return process.env.AILANA_VOICE_ID || '57dcab65-68ac-45a6-8480-6c4c52ec1cd1'; },
-  // Kira only, for testing: AILANA_VOICE_ID is ignored while this line is active.
-  get cartesiaVoiceId() { return '57dcab65-68ac-45a6-8480-6c4c52ec1cd1'; },
+  get cartesiaVoiceId() { return process.env.AILANA_VOICE_ID ?? 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4'; },
   cartesiaModel: process.env.CARTESIA_MODEL ?? 'cartesia/sonic-3.5',
   get elevenlabsApiKey() { return process.env.ELEVENLABS_API_KEY ?? ''; },
   get elevenlabsVoiceId() { return process.env.ELEVENLABS_VOICE_ID ?? 'EST9Ui6982FZPSi7gCHi'; },

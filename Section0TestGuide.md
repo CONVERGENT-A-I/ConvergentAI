@@ -20,7 +20,7 @@ The simulations are done (O7 95.7%, O8 96.5% of samples; stress set 94.4%). Now 
 
 ### Setup (once)
 
-1. In `backend/.env`, add `SECTION_0_ENABLED=true`. Don't commit `.env`.
+1. Section 0 is on by default (since Dec 29, 2026). Only `SECTION_0_ENABLED=false` in `backend/.env` turns it off. Don't commit `.env`.
 2. **Before testing any transfer:**
    - A transfer in the real app runs the **existing** loan-officer path: the confirmation popup, then the SIP call.
    - Make sure `SIP_CALL_TO` is a **test number** (or unset), so you never ring a real loan officer.
@@ -92,7 +92,7 @@ Add to `backend/.env` (never commit this file):
 
 | Variable | Value for testing | Meaning |
 | :--- | :--- | :--- |
-| `SECTION_0_ENABLED` | `true` | Turns Section 0 on. `false` = today's demo build exactly. |
+| `SECTION_0_ENABLED` | unset or `true` | Section 0 is on unless this is `false`. `false` = today's demo build exactly. |
 | `SIP_TRUNK_SID` / `SIP_CALL_TO` | **test extension only**, or leave unset | Never point localhost at a real MLO. If unset, a transfer logs the attempt and fails gracefully. |
 | `DATABASE_URL` | your local Postgres (optional) | Needed only for consent rows (Part 2, not built yet) and DB resume (Part 5, MuhammadH). |
 
@@ -148,7 +148,7 @@ Run every conversation test **twice: once by voice, once typed** (Chat channel) 
 
 Phase 0 only added a flag and simulation plumbing, so the app must behave **exactly** like before.
 
-1. Make sure `backend/.env` has **no** `SECTION_0_ENABLED` line (or `SECTION_0_ENABLED=false`).
+1. Make sure `backend/.env` has `SECTION_0_ENABLED=false` (Section 0 is on when the line is missing).
 2. Stay on the `dev` branch (all Section 0 work is on `dev`, behind the flag), then start both servers (0.2).
 3. Run one normal Purchase conversation with the avatar to the Stage 2 closing offer.
 
@@ -505,7 +505,7 @@ npm run build
 lk agent simulate text --scenarios scenarios/baseline_section0.yaml --samples 3 --pass-rate 1.0 dist/agent.js
 ```
 
-- Keep `SECTION_0_ENABLED` **unset/false** for this run.
+- Set `SECTION_0_ENABLED=false` for this run (unset now means on).
 - When it finishes, copy the run ID (`SR_...`) from the first line and send it to me with the summary — I'll export the transcripts and write the baseline results (pass rate + failures by category).
 
 | Date | Tester | Run ID | Pass rate | Notes |
@@ -524,7 +524,7 @@ cd backend
 npm run build
 $env:SECTION_0_ENABLED = "true"
 lk agent simulate text --scenarios scenarios/baseline_section0.yaml --samples 3 --pass-rate 1.0 dist/agent.js
-Remove-Item Env:SECTION_0_ENABLED     # switch it back off afterwards
+Remove-Item Env:SECTION_0_ENABLED     # back to the default (on); set it to "false" for the demo build
 ```
 
 **What should change vs. the baseline:**
