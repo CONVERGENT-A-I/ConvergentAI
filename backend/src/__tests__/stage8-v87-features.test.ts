@@ -46,7 +46,7 @@ const statedProfile: BorrowerProfile = {
 };
 const statedPrompt = buildStage25Instructions(statedProfile);
 console.assert(statedPrompt.includes('Q46-S'), 'Expected Q46-S prompt block for stated mode');
-console.assert(statedPrompt.includes('Q46 ADDENDUM'), 'Expected Q46 ADDENDUM prompt block');
+console.assert(!statedPrompt.includes('Q46 ADDENDUM'), 'Q46 Addendum (program auto-selection) is retired in v8.8');
 console.assert(statedPrompt.includes('CASH-TO-CLOSE / FUNDS LINE CHANGE'), 'Expected Q48 Funds Line prompt block');
 console.assert(statedPrompt.includes('UPGRADE NARRATION'), 'Expected upgrade narration prompt block');
 console.assert(statedPrompt.includes('tell me the updated figure for either your income or monthly debts'), 'Expected Stated Mode Q58 debt update extension');

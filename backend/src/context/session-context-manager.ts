@@ -5826,13 +5826,6 @@ export class SessionContextManager {
         this.profile.credit_score = numScore;
         this.profile.stated_credit_score = numScore;
       }
-      if (
-        !isNaN(numScore) &&
-        numScore < 620 &&
-        !this.profile.preferred_program
-      ) {
-        this.profile.preferred_program = "fha";
-      }
       anyUpdates = true;
       console.log(
         `[context-manager] Stage2: credit_range=${sanitizedScore} (raw: ${results.credit_range.value})`,

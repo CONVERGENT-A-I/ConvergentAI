@@ -301,7 +301,7 @@ function GuidelineStatus({ value, guideline }: { value: number; guideline: numbe
       className="text-[7.5px] lg:text-[9.5px] font-semibold leading-tight"
       style={{ color: within ? T.green : T.amber }}
     >
-      {within ? "Within guidelines" : "Outside of guidelines"}
+      {within ? "At or under guideline" : "Over guideline"}
     </span>
   );
 }
@@ -427,20 +427,16 @@ export function AffordabilityPanelNew({
   const effectiveSubmitted = isSubmitted || hasSubmittedLocally;
 
   const handleSubmitReview = () => {
-    setHasSubmittedLocally(true);
+    if (dataMode !== "stated") setHasSubmittedLocally(true); // stated mode: Ailana offers setup first
     onSubmitReview?.();
   };
 
   // Default program selection:
   // 1. Borrower-stated mortgage/loan type (e.g. FHA, VA, USDA, Conventional)
-  // 2. If purchase & service-eligible: VA
-  // 3. Conventional or first eligible program
+  // 2. Conventional or first eligible program
   const resolvedDefaultProgram: ProgramId = useMemo(() => {
     if (defaultProgram && eligiblePrograms.includes(defaultProgram)) {
       return defaultProgram;
-    }
-    if (eligiblePrograms.includes("va") && (transactionType === "TT-PUR" || !defaultProgram)) {
-      return "va";
     }
     return eligiblePrograms.includes("conventional")
       ? "conventional"
@@ -1177,7 +1173,7 @@ export function AffordabilityPanelNew({
           )}
 
           {/* ── 5B. VERIFIED MODE SUBMIT FOR REVIEW RIBBON ── */}
-          {(dataMode === "pulled" || (dataMode as string) === "verified") && onSubmitReview && (
+          {onSubmitReview && (
             <div className="bg-gradient-to-r from-[#10b981]/15 to-[#023e8a]/25 rounded-lg p-1.5 lg:p-2 border border-[#10b981]/40 flex items-center justify-between gap-2 shadow-[0_0_15px_rgba(16,185,129,0.12)]">
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#10b981] shrink-0" />

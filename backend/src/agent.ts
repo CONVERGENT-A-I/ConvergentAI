@@ -4468,6 +4468,13 @@ PAUSE CONSTRAINTS:
         return;
       }
 
+      // Panel "Submit for review" tapped in stated mode: same offer as a spoken "submit" (setup + soft pull on a yes).
+      if (messageText === 'SYSTEM_PANEL_SUBMIT_TAPPED') {
+        (contextManager.getProfile() as any)._upgradeOfferOpen = true;
+        await deliverAgentScript(upgradeOfferScript(contextManager.getProfile()));
+        return;
+      }
+
       if (messageText === 'SYSTEM_AUS_SUBMIT_STARTED') {
         console.log('[agent]: AUS submission started by frontend — starting progress watchdog.');
         ausProgressMsgCount = 0;

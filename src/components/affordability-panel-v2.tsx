@@ -62,6 +62,7 @@ export interface AffordabilityPanelV2Props {
   };
   onRequestSoftPull?: () => void;
   onEditData?: () => void;
+  onSubmitReview?: () => void;
   ailanaLine?: string;
   showAilanaLine?: boolean;
 }
@@ -273,6 +274,7 @@ export function AffordabilityPanelV2({
   initialAssumptions,
   onRequestSoftPull,
   onEditData,
+  onSubmitReview,
   ailanaLine,
   showAilanaLine = true,
 }: AffordabilityPanelV2Props) {
@@ -433,7 +435,7 @@ export function AffordabilityPanelV2({
           {cashAvailable && cashAvailable > 0 ? (
             calc.overCash > 0 ? (
               <p style={{ color: C.amber, fontSize: 11, marginTop: 4, lineHeight: 1.3, fontWeight: 600 }}>
-                Up to about ${fmt(calc.overCash)} more than the ${fmt(cashAvailable)} you mentioned. A lower down payment or home price brings it down.
+                Up to about ${fmt(calc.overCash)} more than the ${fmt(cashAvailable)} you mentioned.
               </p>
             ) : (
               <p style={{ color: C.tealDark, fontSize: 11, marginTop: 4, lineHeight: 1.3 }}>
@@ -643,6 +645,16 @@ export function AffordabilityPanelV2({
           </div>
         )}
       </div>
+
+      {/* ── SUBMIT FOR REVIEW (always shown — Item 12) ── */}
+      <button
+        type="button"
+        onClick={() => { markInteraction('submit'); onSubmitReview?.(); }}
+        className="w-full mb-2 py-2.5 rounded-lg text-white font-semibold cursor-pointer transition-opacity hover:opacity-90"
+        style={{ background: C.blue, fontSize: 13 }}
+      >
+        Submit for review
+      </button>
 
       {/* ── 7. DISCLAIMER ── */}
       <div className="px-1 pb-1">

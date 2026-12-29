@@ -159,28 +159,13 @@ export default function FloatingCTA() {
     if (mortgageType.includes('usda')) return 'usda';
     if (mortgageType.includes('conv')) return 'conventional';
 
-    const mr = borrowerProfile?.military_rural || borrowerProfile?.militaryRural;
-    if (mr === 'military' || mr === 'both') return 'va';
-    if (mr === 'rural' || mr === 'both') return 'usda';
-
-    // Credit score fallback for Purchase / general: scores under 620 route to FHA
-    const creditStr = String(borrowerProfile?.credit_range || borrowerProfile?.creditRange || borrowerProfile?.stated_credit_score || '');
-    const scoreMatch = creditStr.match(/\d+/);
-    if (scoreMatch) {
-      const scoreNum = parseInt(scoreMatch[0], 10);
-      if (scoreNum > 300 && scoreNum < 620) return 'fha';
-    }
+    // Never chosen by score, service history or area (Item 34).
 
     return 'conventional';
   }, [
     borrowerProfile?.current_mortgage_type,
     borrowerProfile?.currentMortgageType,
     borrowerProfile?.preferred_program,
-    borrowerProfile?.military_rural,
-    borrowerProfile?.militaryRural,
-    borrowerProfile?.credit_range,
-    borrowerProfile?.creditRange,
-    borrowerProfile?.stated_credit_score,
   ]);
 
   const [isFallbackMode, setIsFallbackMode] = useState(false);
@@ -2517,6 +2502,13 @@ export default function FloatingCTA() {
 
                         const useV2 = apTransactionType === 'TT-PUR';
 
+                        // Stated mode needs the one-time account setup + soft pull first, which Ailana offers.
+                        const handlePanelSubmit = async () => {
+                          if (apRawMode !== 'stated') return handleSubmitReview();
+                          const payload = new TextEncoder().encode(JSON.stringify({ message: 'SYSTEM_PANEL_SUBMIT_TAPPED' }));
+                          await (window as any).lkPublishData?.(payload, { topic: 'lk-chat', reliable: true });
+                        };
+
                         const handleEditData = async () => {
                           if ((window as any).lkPublishData) {
                             const encoder = new TextEncoder();
@@ -2537,6 +2529,7 @@ export default function FloatingCTA() {
                             initialAssumptions={apInitialAssumptions}
                             onRequestSoftPull={handleSoftPull}
                             onEditData={handleEditData}
+                            onSubmitReview={handlePanelSubmit}
                             showAilanaLine={false}
                             ailanaLine={`Here is what your numbers look like at $${apTargetPrice.toLocaleString('en-US')}.`}
                           />
@@ -2555,7 +2548,7 @@ export default function FloatingCTA() {
                             isSubmitted={apIsSubmitted}
                             initialAssumptions={apInitialAssumptions}
                             onRequestSoftPull={handleSoftPull}
-                            onSubmitReview={handleSubmitReview}
+                            onSubmitReview={handlePanelSubmit}
                           />
                         );
 
@@ -2699,6 +2692,7 @@ export default function FloatingCTA() {
                                       initialAssumptions={apInitialAssumptions}
                                       onRequestSoftPull={handleSoftPull}
                                       onEditData={handleEditData}
+                                      onSubmitReview={handlePanelSubmit}
                                       showAilanaLine={true}
                                       ailanaLine={`Here is what your numbers look like at $${apTargetPrice.toLocaleString('en-US')}.`}
                                     />

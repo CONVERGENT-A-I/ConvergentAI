@@ -74,16 +74,19 @@ assert(/soft credit check/.test(UPGRADE_OFFER_SCRIPT) && /\?$/.test(UPGRADE_OFFE
   assert(p._contactCorrectionFields === null && p._upgradeOfferOpen === false, 'a fresh setup clears correction and offer state');
 }
 
-// ── the panel script: purchase knows the layout, no submit button, answer first ──
+// ── the panel script: purchase knows the layout, submit button, answer first ──
 {
   const pur = buildStage25Instructions({ transaction_type: 'TT-PUR', affordability_mode: 'stated' } as any);
   const ref = buildStage25Instructions({ transaction_type: 'TT-REF' } as any);
   assert(pur.includes('SCREEN LAYOUT REFERENCE') && pur.includes('IN THE MIDDLE') && pur.includes('NEAR THE BOTTOM'), 'purchase: layout with positions');
-  assert(!/tapping the "Submit for review"/.test(pur) && pur.includes('No "Submit for review" button'), 'purchase: no submit button is referenced');
+  assert(pur.includes('a "Submit for review" button') && !pur.includes('No "Submit for review" button'), 'purchase: the submit button is on the panel (Item 12)');
   assert(!pur.includes('MUST reaffirm'), 'over-guideline narrations no longer must push submission');
+  assert(!/brings? it down|to the left/.test(pur), 'no suggestion of which number to change (Item 11)');
+  assert(pur.includes('You can submit for the formal review at any point either way, and if'), 'PR-5 restates that submission stays available (Item 12)');
+  assert(!buildStage25Instructions({ transaction_type: 'TT-PUR', military_rural: 'military', credit_range: '590' } as any).includes('Q46 ADDENDUM'), 'no program auto-selection (Item 34)');
   assert(pur.includes('ANSWER FIRST') && pur.includes('CASH TO CLOSE IS MORE THAN THEY HAVE') && pur.includes('"OVER GUIDELINE"'), 'purchase: answer-first, cash shortfall and over-guideline guidance');
   assert(/never guess, read out or refer to a specific value/.test(pur), 'purchase: layout only — no live values');
-  assert(!ref.includes('SCREEN LAYOUT REFERENCE') && /tapping the "Submit for review"/.test(ref), 'refinance: its own panel (with a submit button), not the purchase layout');
+  assert(!ref.includes('SCREEN LAYOUT REFERENCE') && /tapping the "Submit for review"/.test(ref), 'refinance: its own panel, not the purchase layout');
   for (const [name, text] of [['purchase', pur], ['refinance', ref]] as const) {
     assert(!/\b(you('| a)re approved|you will be approved|guaranteed)\b/i.test(text.replace(/NEVER use:[^\n]*/g, '')), `${name}: no approval wording`);
   }
