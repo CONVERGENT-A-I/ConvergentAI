@@ -1,0 +1,52 @@
+{
+  "resources": [
+    {
+      "id": "CTN-01",
+      "title": "The Phygital Imperative",
+      "format": "PDF",
+      "description": "How credit unions bridge digital and in-person member service",
+      "file": "CTN-01_The_Phygital_Imperative.pdf",
+      "audience": "general"
+    },
+    {
+      "id": "CTN-02",
+      "title": "Platform Overview",
+      "format": "One-Pager",
+      "description": "What Ailana does for members, what is in the first release, and what is on the roadmap",
+      "file": "CTN-02_Platform_Overview.pdf",
+      "audience": "general"
+    },
+    {
+      "id": "CTN-03",
+      "title": "Compliance & Security Summary",
+      "format": "PDF",
+      "description": "SAFE Act, TRID, Reg B; AES-256 encryption; audit trails; SOC 2 readiness; AI governance",
+      "file": "CTN-03_Compliance_and_Security_Summary.pdf",
+      "audience": "general"
+    },
+    {
+      "id": "CTN-04",
+      "title": "ROI & Impact Summary",
+      "format": "One-Pager",
+      "description": "Industry benchmarks, where Ailana is designed to help, and how to test your own numbers",
+      "file": "CTN-04_ROI_and_Impact_Summary.pdf",
+      "audience": "general"
+    },
+    {
+      "id": "CTN-05",
+      "title": "eClosing Overview",
+      "format": "PDF",
+      "description": "On our roadmap: digital closing room with eSign, RON, hybrid close, disclosure delivery",
+      "file": "CTN-05_eClosing_Overview.pdf",
+      "audience": "general"
+    },
+    {
+      "id": "CTN-06",
+      "title": "Integration Capabilities",
+      "format": "One-Pager",
+      "description": "LOS file delivery, planned adapters and CRM connection, core-agnostic design",
+      "file": "CTN-06_Integration_Capabilities.pdf",
+      "audience": "general"
+    }
+  ]
+}
