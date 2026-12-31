@@ -32,6 +32,10 @@ export interface BrowserContext {
   timeZone: string | null;
   /** Fresh room after sleep/reconnect — not a new visitor. */
   resumed: boolean;
+  /** An earlier session in this visit (browser tab) already told the team about the visitor. */
+  announced: boolean;
+  /** The visitor already talked or typed to Ailana earlier in this visit. */
+  engagedBefore: boolean;
 }
 
 export type SessionOutcome = 'transferred' | 'meeting_booked' | 'callback_requested' | 'lead_captured' | 'engaged' | 'not_engaged';
@@ -69,12 +73,14 @@ export class WebsiteSessionState {
     productInterest: null,
     emailConsent: false,
   };
-  browser: BrowserContext = { returning: false, pagesViewed: [], currentPage: null, timeZone: null, resumed: false };
+  browser: BrowserContext = { returning: false, pagesViewed: [], currentPage: null, timeZone: null, resumed: false, announced: false, engagedBefore: false };
   /** Visitor's own words, scrubbed, for the summary (latest last). */
   visitorLines: string[] = [];
   /** Classifier result from the knowledge router (used when the visitor never said it). */
   classifiedType: VisitorType = 'unknown';
   engaged = false;
+  /** She said goodbye and called end_call; the session closes after the goodbye. */
+  conversationEnded = false;
   /** Emails given that did not validate (speech often garbles them). */
   failedEmailAttempts = 0;
   engagedBy: 'voice' | 'text' | null = null;

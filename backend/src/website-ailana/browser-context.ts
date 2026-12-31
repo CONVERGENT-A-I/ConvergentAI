@@ -38,6 +38,8 @@ export function sanitizeBrowserContext(raw: unknown): BrowserContext {
     currentPage,
     timeZone: validTimeZone(value.timeZone),
     resumed: value.resumed === true,
+    announced: value.announced === true,
+    engagedBefore: value.engagedBefore === true,
   };
 }
 

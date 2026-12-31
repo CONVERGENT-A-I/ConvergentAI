@@ -17,6 +17,8 @@ import { buildDigestText } from '../website-ailana/lead-digest.js';
 import { sanitizeBrowserContext, websiteTokenMetadata } from '../website-ailana/browser-context.js';
 import { buildRawEmail, isValidEmail } from '../website-ailana/email.js';
 import { queueForInterest, calendarForQueue, alertExtensions, teamSendsEnabled } from '../website-ailana/config.js';
+import { emailResources, publishedResources } from '../website-ailana/resources-email.js';
+import { contactNote, missingFactLabels, meetingDetailsQuestion } from '../website-ailana/turn-notes.js';
 
 console.log('🧪 Website Ailana — Meetings, Callbacks, Alerts & Leads Tests\n');
 
@@ -342,6 +344,74 @@ async function main() {
     assert(sanitizeBrowserContext(null).pagesViewed.length === 0, 'null → safe defaults');
     const meta = JSON.parse(websiteTokenMetadata({ returning: true, pagesViewed: ['/'] }));
     assert(meta.mode === 'website-ailana' && meta.returning === true, 'token metadata carries mode + context');
+    const visit = sanitizeBrowserContext({ announced: true, engagedBefore: true });
+    assert(visit.announced && visit.engagedBefore, 'once-per-visit flags kept (no repeat "new visitor" / "conversation" alerts)');
+    const noVisit = sanitizeBrowserContext({ announced: 'true', engagedBefore: 1 });
+    assert(!noVisit.announced && !noVisit.engagedBefore, 'once-per-visit flags: only boolean true counts');
+  }
+
+  // ── Resources panel email (David's review, 28 Dec 2026) ─────────────────
+  console.log('\n── Resources panel email ──\n');
+  {
+    assert(publishedResources(['CTN-01', 'CTN-01', 'NOPE', 42, 'CTN-02']).map((r) => r.id).join(',') === 'CTN-01,CTN-02', 'published, known ids only, no repeats');
+    assert(publishedResources('CTN-01').length === 0, 'ids must be a list');
+    const placeholder = ['CTN-C01', 'CTN-U01', 'CTN-M01', 'CTN-W02'];
+    const { state } = newSession();
+    assert((await emailResources(state, placeholder)).status === 'none', 'unpublished resources are never emailed');
+    const before = rec.emails.length;
+    let r = await emailResources(state, ['CTN-01']);
+    assert(r.status === 'needs_email' && r.ids.join(',') === 'CTN-01' && rec.emails.length === before, 'no email on file → asks for it, sends nothing');
+    r = await emailResources(state, ['CTN-01'], 'not-an-email');
+    assert(r.status === 'needs_email' && !state.facts.email && rec.emails.length === before, 'invalid typed email → asks again, nothing stored or sent');
+    r = await emailResources(state, ['CTN-01', 'CTN-06'], ' dana@lakeside.org ');
+    const sent = rec.emails.slice(before);
+    assert(r.status === 'sent' && state.facts.email === 'dana@lakeside.org', 'typed email stored (trimmed) and used');
+    assert(sent.length === 1 && sent[0]!.kind === 'resources' && sent[0]!.to === '***@lakeside.org', 'one resources email sent (address masked in records)', sent);
+    assert(state.resourcesDiscussed.filter((d) => d.id === 'CTN-01' || d.id === 'CTN-06').length === 2, 'emailed items recorded for the team summary');
+    r = await emailResources(state, ['CTN-01']);
+    assert(r.status === 'sent' && state.resourcesDiscussed.filter((d) => d.id === 'CTN-01').length === 1, 'email on file reused; no duplicate summary entry');
+    assert(!state.facts.emailConsent, 'asking for documents is not consent to the conversation summary email');
+  }
+
+  // ── Turn notes: ask only for what is missing ────────────────────────────
+  console.log('\n── Turn notes ──\n');
+  {
+    const { state } = newSession();
+    assert(missingFactLabels(state).length === 4 && contactNote(state) === '', 'new visitor: all routing facts missing, no contact note');
+    state.mergeFacts({ email: 'dana@lakeside.org' });
+    const note = contactNote(state);
+    assert(/Never ask for it again/.test(note) && note.includes('Shall I send a summary of our conversation to the email you gave?'), 'email on file → never ask again; offer the summary with the exact question (David: asked twice)');
+    assert(!note.includes('dana@lakeside.org'), 'note never repeats the address');
+    state.mergeFacts({ emailConsent: true });
+    assert(/agreed to the summary email/.test(contactNote(state)) && !/Shall I send/.test(contactNote(state)), 'consent given → no second offer');
+    state.mergeFacts({ name: 'Dana', institution: 'Lakeside CU', visitorType: 'credit_union', productInterest: 'pricing' });
+    assert(missingFactLabels(state).length === 0, 'all facts given → nothing to ask');
+  }
+
+  // ── Meeting details question (Sohail, 31 Dec: meetings arrived with no institution or interest) ──
+  console.log('\n── Meeting details question ──\n');
+  {
+    const { state, booking } = newSession();
+    assert(meetingDetailsQuestion(state) === "And which credit union or CUSO are you with, and is there anything specific you'd like David to cover?", 'both missing → one combined question');
+    const r1 = await booking.findTimes({ purpose: 'meeting' });
+    assert(r1.ok && String(r1.instruction).includes('which credit union or CUSO') && /book anyway/.test(String(r1.instruction)), 'meeting times: ask it with name and email; skipping never blocks', r1.instruction);
+    const r2 = await booking.book({ timeNumber: 1 });
+    assert(!r2.ok && !String(r2.instruction).includes('which credit union'), 'asked once only — not repeated when name/email are still missing');
+    const r3 = await booking.book({ timeNumber: 1, name: 'Dana', email: 'dana@lakeside.org' });
+    assert(r3.reason === 'needs_confirmation', 'visitor skipped the question → booking goes ahead to the confirmation');
+    state.mergeFacts({ institution: 'Lakeside CU' });
+    assert(meetingDetailsQuestion(state) === "Is there anything specific you'd like David to cover?", 'institution known → only the topic part');
+    state.mergeFacts({ productInterest: 'pricing' });
+    assert(meetingDetailsQuestion(state) === null, 'everything known → no extra question');
+    const { booking: b2 } = newSession();
+    const missingFirst = await b2.book({ timeNumber: 1 });
+    assert(String(missingFirst.instruction).includes('which credit union or CUSO'), 'asked when name/email are requested before times were looked up');
+    const { state: s3, booking: b3 } = newSession();
+    s3.mergeFacts({ institution: 'Lakeside CU', productInterest: 'pricing' });
+    const known = await b3.findTimes({ purpose: 'meeting' });
+    assert(!String(known.instruction).includes('ask once'), 'nothing missing → no extra question in the tool reply');
+    const cb = await newSession().booking.findTimes({ purpose: 'callback' });
+    assert(!String(cb.instruction).includes('ask once'), 'callbacks unchanged');
   }
 
   // ── Email ───────────────────────────────────────────────────────────────
@@ -370,7 +440,7 @@ async function main() {
   assert(containsSsn('a 123-45-6789') && containsSsn('b 123-45-6789'), 'detection has no leftover regex state between calls');
   {
     const line = resourceAvailabilityText();
-    assert(/none of our documents/.test(line) && /not later/.test(line), 'no published resources → coming soon, never promised for later', line);
+    assert(/published.*Platform Overview/.test(line) && /Never say you have, or offer/.test(line) && /not later/.test(line), 'published resources named; unpublished ones never offered or promised for later', line);
   }
 
   // ── Simulation final-state check + pinned clock ─────────────────────────

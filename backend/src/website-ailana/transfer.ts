@@ -131,7 +131,19 @@ export class WebsiteTransfer {
     return this.phase !== 'idle' && this.connectingLineSpoken;
   }
   private connectingLineSpoken = false;
+  private connectingLineTaken = false;
   private replyWaiters: Array<(line: string | null) => void> = [];
+
+  /**
+   * Her reply right after the visitor said yes: the exact connecting line, given by code (once), so it is
+   * spoken at once and before the phone rings — not a slower, reworded line from the model that could
+   * land after the call (David's review, 28 Dec 2026).
+   */
+  takeConnectingLine(): string | null {
+    if (this.phase !== 'dialing' || this.connectingLineSpoken || this.connectingLineTaken) return null;
+    this.connectingLineTaken = true;
+    return TRANSFER_LINES.connecting;
+  }
 
   /**
    * A message that arrives during the call is answered only when the call ends, with the line Ailana
@@ -195,13 +207,14 @@ export class WebsiteTransfer {
 
     this.confirmationAsked = false;
     this.phase = 'dialing';
+    this.connectingLineTaken = false;
     const topic = (args.topic || interestLabel(this.state.facts.productInterest)).slice(0, 120);
     // Urgent: the team gets the summary before the phone rings
     this.alerts.emit('transfer_requested', `Topic: ${topic}.`);
     this.callDone = this.runCall(queueNumber);
     return {
       ok: true,
-      instruction: `Reply with exactly this sentence and nothing else: "${TRANSFER_LINES.connecting}"`,
+      instruction: `The system says the connecting line for you ("${TRANSFER_LINES.connecting}"). Say nothing else.`,
     };
   }
 

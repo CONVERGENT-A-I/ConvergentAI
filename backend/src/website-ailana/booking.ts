@@ -7,10 +7,11 @@
  * a name, a valid email and the visitor's confirmation. Under simulation nothing external is called.
  */
 import { createCalendarAppointment, listAvailableSlots, type SchedulingRoute } from '../services/google-calendar.js';
-import { calendarForQueue, isGoogleConfigured, type WebsiteCalendarRoute } from './config.js';
+import { calendarForQueue, isGoogleConfigured, websiteGoogleAccount, type WebsiteCalendarRoute } from './config.js';
 import { isValidEmail, sendWebsiteEmail } from './email.js';
 import { isWebsiteSimulation, recordSim, recordSimSlotLookup, simBookingFails, simCalendarHasSlots, simNow } from './sim-mocks.js';
 import { buildSessionSummary, EMAIL_GIVE_UP_INSTRUCTION, EMAIL_RETRY_LIMIT, interestLabel, type WebsiteSessionState } from './session-state.js';
+import { meetingDetailsQuestion } from './turn-notes.js';
 import type { WebsiteAlerts } from './alerts.js';
 import type { WebsiteCrm } from './crm.js';
 
@@ -98,6 +99,21 @@ export class WebsiteBooking {
   demoRequested = false;
   /** Offered time Ailana last read back for a yes/no (code-enforced confirmation step). */
   private confirmationAsked: number | null = null;
+  /** The institution / what-to-cover question goes out once per session; skipping it never blocks a booking. */
+  private detailsQuestionGiven = false;
+
+  /** The extra question to ask with the name and email, the first time only; '' when nothing is missing. */
+  private detailsAsk(): string {
+    if (this.detailsQuestionGiven) return '';
+    const question = meetingDetailsQuestion(this.state);
+    if (!question) return '';
+    this.detailsQuestionGiven = true;
+    return (
+      `In the same message where you ask for their name and email, also ask once: "${question}" ` +
+      'Save their answer with recordVisitorFacts (institution, credit union or CUSO, product interest) and pass anything ' +
+      'else they want covered as the bookMeeting topic. If they skip it, book anyway and never ask it again. '
+    );
+  }
 
   constructor(
     private readonly state: WebsiteSessionState,
@@ -144,6 +160,7 @@ export class WebsiteBooking {
           durationMinutes,
           intervalMinutes: 30,
           impersonateUser: route.calendarId,
+          account: websiteGoogleAccount() ?? undefined,
           maxSlots: 40,
         });
         slots = found.map((s) => ({ start: s.start, end: s.end, token: s.bookingToken }));
@@ -187,6 +204,7 @@ export class WebsiteBooking {
         (purpose === 'callback'
           ? 'Then call scheduleCallback with the chosen number.'
           : 'Before booking you need their name and email — ask them to type the email in the message box. ' +
+            this.detailsAsk() +
             'When they pick a time, call bookMeeting with visitorConfirmed=false; it gives you the question to confirm it.'),
     };
   }
@@ -210,6 +228,7 @@ export class WebsiteBooking {
         instruction:
           (!this.offered.length ? 'Call findMeetingTimes first. ' : '') +
           `Still needed before booking: ${missing.join(', ')}. Ask only for what is missing, one thing at a time. ` +
+          (missing.includes('name') || missing.includes('email') ? this.detailsAsk() : '') +
           (missing.includes('email')
             ? this.state.failedEmailAttempts >= EMAIL_RETRY_LIMIT
               ? `${EMAIL_GIVE_UP_INSTRUCTION} `
@@ -255,6 +274,7 @@ export class WebsiteBooking {
           summary: `ConvergentAI ${time!.durationMinutes}-min meeting — ${name}${this.state.facts.institution ? ` (${this.state.facts.institution})` : ''}`,
           descriptionLines: ['Booked by Ailana on convergentai.tech.', '', buildSessionSummary(this.state), '', `Ailana session: ${this.state.roomName}`],
           impersonateUser: route.calendarId,
+          account: websiteGoogleAccount() ?? undefined,
           hostEmail: null,
         });
         meetLink = result.meetLink;

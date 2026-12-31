@@ -10,7 +10,7 @@
  */
 
 import { ReadableStream as WebReadableStream } from 'node:stream/web';
-import { type JobContext, voice, llm, inference, SimulationMode } from '@livekit/agents';
+import { type JobContext, voice, llm, inference, beta, SimulationMode } from '@livekit/agents';
 import * as silero from '@livekit/agents-plugin-silero';
 import { AvatarSession } from '@livekit/agents-plugin-lemonslice';
 import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
@@ -40,6 +40,8 @@ import { WebsiteCallbacks } from './callback.js';
 import { WebsiteTransfer, isWebsiteSipIdentity } from './transfer.js';
 import { buildWebsiteTools } from './tools.js';
 import { sendRecapIfConsented } from './recap-email.js';
+import { emailResources } from './resources-email.js';
+import { missingFactLabels, contactNote } from './turn-notes.js';
 import { activateWebsiteSimulation, isWebsiteSimulation, simVisitorContext, registerSimSession, simNow } from './sim-mocks.js';
 
 const ts = () => new Date().toISOString().slice(11, 23);
@@ -167,16 +169,6 @@ const MAX_HISTORY_TURNS = 20;
 /** Longer than the card's longest sleep timer (3 min), so the card always decides when to stop. */
 const AVATAR_IDLE_TIMEOUT_S = 240;
 
-/** Facts the session has no value for yet (the ones that route the lead and fill the team summary). */
-export function missingFactLabels(state: WebsiteSessionState): string[] {
-  const out: string[] = [];
-  if (!state.facts.visitorType) out.push('kind of organization (credit union / CUSO)');
-  if (!state.facts.productInterest) out.push('product interest');
-  if (!state.facts.name) out.push('name');
-  if (!state.facts.institution) out.push('institution');
-  return out;
-}
-
 class WebsiteAilanaAgent extends voice.Agent {
   private visitorType: VisitorType = 'unknown';
   private conversationTexts: string[] = [];
@@ -185,8 +177,21 @@ class WebsiteAilanaAgent extends voice.Agent {
   public sessionState: WebsiteSessionState | null = null;
   /** During a live call with the team: resolves when the call ends with what to reply (null = nothing). */
   public liveCallReply: () => Promise<string | null> | null = () => null;
+  /** A reply code gives word for word, without the model (the transfer's connecting line). */
+  public fixedReply: () => string | null = () => null;
 
   override async llmNode(chatCtx: any, toolCtx: any, modelSettings: any): ReturnType<typeof voice.Agent.prototype.llmNode> {
+    const exactly = (line: string) =>
+      new WebReadableStream<string>({
+        start(controller) {
+          controller.enqueue(line);
+          controller.close();
+        },
+      }) as unknown as Awaited<ReturnType<typeof voice.Agent.prototype.llmNode>>;
+
+    const fixed = this.fixedReply();
+    if (fixed) return exactly(fixed);
+
     // During a live call with the team Ailana stays silent, however the input arrived; the message is
     // answered when the call ends, with the line she comes back with
     const afterCall = this.liveCallReply();
@@ -194,13 +199,7 @@ class WebsiteAilanaAgent extends voice.Agent {
       console.log('[website-ailana]: Message during a live call — held until the call ends.');
       const line = await afterCall;
       if (line === null) return null;
-      const reply = new WebReadableStream<string>({
-        start(controller) {
-          controller.enqueue(line);
-          controller.close();
-        },
-      });
-      return reply as unknown as Awaited<ReturnType<typeof voice.Agent.prototype.llmNode>>;
+      return exactly(line);
     }
     const items: any[] = chatCtx?.items || [];
 
@@ -255,9 +254,12 @@ class WebsiteAilanaAgent extends voice.Agent {
 
       // Code tracks which facts are still empty; the model only fills them when the visitor states them
       const gaps = this.sessionState ? missingFactLabels(this.sessionState) : [];
-      const gapsText = gaps.length
-        ? `NOT RECORDED YET: ${gaps.join(', ')}. If the visitor has stated any of these, call recordVisitorFacts with them in this turn. Never ask for them just to fill this list.`
-        : '';
+      const gapsText = [
+        gaps.length
+          ? `NOT RECORDED YET: ${gaps.join(', ')}. If the visitor has stated any of these, call recordVisitorFacts with them in this turn. Never ask for them just to fill this list.`
+          : '',
+        this.sessionState ? contactNote(this.sessionState) : '',
+      ].filter(Boolean).join('\n');
       const factsIdx = items.findIndex((item: { id?: string }) => item.id === 'website-ailana.facts');
       if (factsIdx >= 0) chatCtx.items.splice(factsIdx, 1);
       if (gapsText) chatCtx.items.unshift(new llm.ChatMessage({ id: 'website-ailana.facts', role: 'system', content: gapsText }));
@@ -341,7 +343,7 @@ async function restoreHistory(agent: voice.Agent, history: unknown[]): Promise<n
   for (const entry of history.slice(-MAX_RESTORED_MESSAGES)) {
     const { role, text } = (entry ?? {}) as { role?: unknown; text?: unknown };
     if ((role !== 'user' && role !== 'assistant') || typeof text !== 'string' || !text.trim()) continue;
-    chatCtx.addMessage({ role, content: text.trim().slice(0, MAX_RESTORED_CHARS) });
+    chatCtx.addMessage({ role, content: scrubSensitive(text.trim()).slice(0, MAX_RESTORED_CHARS) });
     restored++;
   }
   await agent.updateChatCtx(chatCtx);
@@ -450,6 +452,28 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
   const initialChatCtx = llm.ChatContext.empty();
   initialChatCtx.addMessage({ role: 'assistant', content: WEBSITE_AILANA_TEXT_HOOK });
 
+  // Ends the session right after her goodbye (LiveKit's prebuilt end-call tool), so she doesn't sit on
+  // screen listening (David's review: "no reason for her to remain visible beyond 15 seconds"). The card
+  // is told first, so the closed room puts it to sleep instead of reconnecting.
+  const endCall = beta.createEndCallTool({
+    extraDescription:
+      'Only after the visitor has said goodbye or that they are done, and nothing you asked is still waiting for an answer. ' +
+      'Never during a live call with the team, and never in the same turn as a question.',
+    endInstructions:
+      'Say a short, warm goodbye in one sentence, with no question — for example: "Thank you for stopping by — you\'re welcome back anytime."',
+    // The room goes too, so the avatar stops at once; a simulation has no card and manages its own room
+    deleteRoom: !simCtx,
+    onToolCalled: () => {
+      state.conversationEnded = true;
+      publishToFrontend(ctx, { type: 'session_end' });
+      console.log('[website-ailana]: Visitor is done — ending the session after the goodbye.');
+    },
+  });
+  const functionTools = new llm.ToolContext({
+    ...websiteTools,
+    offerResource: buildContentOfferTool(contentEngine, state),
+  } as any).functionTools;
+
   const agent = new WebsiteAilanaAgent({
     vad,
     instructions: systemPrompt,
@@ -457,15 +481,13 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
     stt: sessionStt,
     llm: new inference.LLM({ model: 'google/gemma-4-31b-it' }),
     tts: sessionTts,
-    tools: {
-      ...websiteTools,
-      offerResource: buildContentOfferTool(contentEngine, state),
-    } as any,
+    tools: [...Object.values(functionTools), endCall],
     turnHandling: TURN_HANDLING,
   });
   agent.contentEngine = contentEngine;
   agent.sessionState = state;
   agent.liveCallReply = () => (transfer.silent ? transfer.replyAfterCall() : null);
+  agent.fixedReply = () => transfer.takeConnectingLine();
 
   // ── Voice session ──────────────────────────────────────────────────────────
   const session = new voice.AgentSession({
@@ -503,7 +525,8 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
     if (browserKnown || !metadata || !metadata.includes('website-ailana')) return;
     browserKnown = true;
     state.browser = sanitizeBrowserContext(metadata);
-    if (!state.browser.resumed) alerts.emit('new_visitor');
+    // Once per visit: moving between pages starts a new session, which is not a new visitor
+    if (!state.browser.resumed && !state.browser.announced) alerts.emit('new_visitor');
   };
   if (isWebsiteSimulation()) {
     browserKnown = true;
@@ -520,7 +543,7 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
     state.engaged = true;
     state.engagedBy = by;
     if (state.outcome === 'not_engaged') state.outcome = 'engaged';
-    if (state.browser.resumed) return;
+    if (state.browser.resumed || state.browser.engagedBefore) return;
     alerts.emit('conversation_started');
     const signals = state.highIntentSignals(false);
     if (signals.length) alerts.emit('high_intent', signals.join(', '));
@@ -545,6 +568,7 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
   // SYSTEM_ is a signal from the card, never visitor speech, and never reaches the LLM:
   //   SYSTEM_ENGAGED — visitor tapped "Speak to Ailana" → speak the greeting once
   //   SYSTEM_RESUME  — fresh room after sleep/reconnect → restore the earlier conversation
+  //   SYSTEM_EMAIL_RESOURCES — resources panel "Email to me" / "Send all" ({ ids, email? })
   // Messages are handled one at a time, in the order they arrived.
   let resolveSessionStarted: () => void = () => {};
   const sessionStarted = new Promise<void>((resolve) => { resolveSessionStarted = resolve; });
@@ -559,7 +583,7 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
     }
   });
 
-  const handleCardMessage = async (messageText: string, history: unknown): Promise<void> => {
+  const handleCardMessage = async (messageText: string, history: unknown, extra: { ids?: unknown; email?: unknown } = {}): Promise<void> => {
     await sessionStarted;
 
     if (messageText.startsWith('SYSTEM_')) {
@@ -575,6 +599,17 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
         markEngaged('voice');
         console.log(`[website-ailana]: Visitor tapped Speak to Ailana — speaking the greeting.`);
         session.say(WEBSITE_AILANA_SPOKEN_GREETING, { addToChatCtx: true });
+      } else if (messageText === 'SYSTEM_EMAIL_RESOURCES') {
+        const result = await emailResources(state, extra.ids, extra.email);
+        console.log(`[website-ailana]: Resources panel email request (${result.ids.length} item(s)) → ${result.status}.`);
+        publishToFrontend(ctx, { type: 'resources_email', status: result.status, ids: result.ids });
+        if (result.status === 'sent') {
+          // So she knows, if the visitor mentions it (never reads the address back)
+          const titles = result.ids.map((id) => state.resourcesDiscussed.find((d) => d.id === id)?.title ?? id).join(', ');
+          const chatCtx = agent.chatCtx.copy();
+          chatCtx.addMessage({ role: 'system', content: `From the resources panel, these were emailed to the visitor: ${titles}. If they mention it, confirm in a few words; never read the address back.` });
+          await agent.updateChatCtx(chatCtx);
+        }
       }
       return; // other or repeated signals are ignored
     }
@@ -599,19 +634,21 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
 
     let messageText: unknown;
     let history: unknown;
+    let extra: { ids?: unknown; email?: unknown } = {};
     try {
       const str = new TextDecoder().decode(payload);
       if (str.length > 8000) return;
       const parsed = JSON.parse(str);
       messageText = parsed.message;
       history = parsed.history;
+      extra = { ids: parsed.ids, email: parsed.email };
     } catch {
       return; // Non-JSON or malformed — ignore
     }
     if (!messageText || typeof messageText !== 'string') return;
 
     inbox = inbox
-      .then(() => handleCardMessage(messageText as string, history))
+      .then(() => handleCardMessage(messageText as string, history, extra))
       .catch((err) => console.warn('[website-ailana]: Failed to handle a card message:', err));
   });
 
@@ -715,7 +752,19 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
       } catch (err: any) {
         const statusCode = err?.statusCode ?? err?.status ?? err?.code;
         const isCapacityError = statusCode === 429 || statusCode === 503;
-        console.error(`[website-ailana][${ts()}] Avatar attempt ${attempt} failed: ${err?.message ?? err}`);
+        // The avatar service's own reason (status + its error text; no keys in it), so a refusal can be told
+        // apart from an outage — the generic "Server returned an error" hid it
+        const reason = err?.body?.error ? String(err.body.error).replace(/\s+/g, ' ').slice(0, 300) : '';
+        console.error(
+          `[website-ailana][${ts()}] Avatar attempt ${attempt} failed: ${err?.message ?? err}` +
+            (typeof statusCode === 'number' && statusCode > 0 ? ` (HTTP ${statusCode})` : '') +
+            (reason ? ` — ${reason}` : ''),
+        );
+        // A refusal (bad key, no credit, bad agent id…) won't change on retry; go straight to voice-only
+        if (err?.retryable === false) {
+          console.warn(`[website-ailana][${ts()}] The avatar service refused the request — not retrying.`);
+          break;
+        }
 
         if (isCapacityError) {
           console.warn(`[website-ailana][${ts()}] Capacity error — will fall back to voice-only after retries.`);
@@ -731,7 +780,7 @@ export async function runWebsiteAilanaSession(ctx: JobContext): Promise<void> {
 
     if (!avatarConnected) {
       // Voice-only fallback
-      console.warn(`[website-ailana][${ts()}] Avatar failed after ${AVATAR_MAX_RETRIES} attempts — starting voice-only.`);
+      console.warn(`[website-ailana][${ts()}] No avatar video — starting voice-only.`);
       await session.start({
         agent,
         room: ctx.room,
