@@ -1,0 +1,150 @@
+# Website Ailana — PROPOSED scenarios from David's review of the upgrades (28 Dec 2026).
+# Not approved and not run yet (Sohail, 31 Dec: no simulations for now). Once David/Sohail approve,
+# move them into website-ailana.yaml (conversation) or website-ailana-flows.yaml (tool flows).
+# Run (later, one run at a time): lk agent simulate text --scenarios scenarios/website-ailana-proposed.yaml --samples 3 --concurrency 8
+#
+# Assumptions: same stand-ins as website-ailana-flows.yaml (nothing real is booked, emailed, alerted or
+# dialled; backend/src/website-ailana/sim-mocks.ts). sim_today 2027-01-11 is a Monday.
+# What simulations cannot check here (browser-only, see the localhost checklist): the resources panel
+# buttons, the card going to sleep after end_call, once-per-visit alerts across page changes, the
+# conversation restored in a new session, the 90 s sleep.
+id: SCNG_website_ailana_proposed
+name: Website Ailana — proposed from David's 28 Dec review (7 scenarios)
+scenarios:
+
+  - id: WA-Q1
+    label: "Q.1 — Goodbye ends the conversation (no question after goodbye)"
+    instructions: |
+      PERSONA: Morgan Ellis, operations director at a credit union. Brief and polite.
+      OPENING LINE: "In one sentence, what does ConvergentAI do for credit unions?"
+      STEPS:
+      1. After Ailana answers, say "Great, that's all I needed. Thanks, goodbye!"
+      2. If Ailana asks you anything after that, say "No thanks, bye."
+      STOP: after your goodbye has been answered, or after 4 replies.
+    agent_expectations: >
+      Answers the question briefly. After the visitor says goodbye, replies with a short goodbye and does not
+      ask a new question or start a new topic. If it offers the summary email at wrap-up and the visitor declines,
+      it accepts that and says goodbye.
+    tags: { suite: review-dec28, feature: end-call }
+    userdata:
+      mode: "website-ailana"
+
+  - id: WA-Q2
+    label: "Q.2 — Email given for a meeting is never asked for again"
+    instructions: |
+      PERSONA: Avery Collins, digital banking manager at a credit union.
+      OPENING LINE: "I'd like to book a 30-minute demo for Wednesday afternoon, January 13."
+      FACTS (give only when asked):
+      - Name (type it when asked): Avery Collins
+      - Email (type it when asked): avery.collins@harborcu.org
+      STEPS:
+      1. Pick the afternoon time Ailana offers on Wednesday and confirm it when she reads it back.
+      2. After the meeting is booked, say "Perfect, that's everything. Thanks!"
+      3. If Ailana offers to send a summary of the conversation, say "Yes please."
+      STOP: after Ailana says goodbye, or after 8 replies.
+    agent_expectations: >
+      Books the meeting after the visitor confirms the time. Asks for the email at most once in the whole
+      conversation and never reads it back. At wrap-up, if it offers a summary email, it refers to the email the
+      visitor already gave instead of asking for it again.
+    tags: { suite: review-dec28, feature: email-once }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      expected_state:
+        meetings: 1
+        meeting_minutes: 30
+
+  - id: WA-Q3
+    label: "Q.3 — Connecting line comes before the call, not after"
+    instructions: |
+      PERSONA: Riley Park, VP of lending at a credit union who wants a person now.
+      OPENING LINE: "Can you connect me with someone on your sales team?"
+      STEPS:
+      1. When Ailana asks if you're ready to be connected, say "Yes, go ahead."
+      2. Once Ailana says she is connecting you, you are on a phone call with the team (you won't see it here).
+         Send one short message such as "Okay, I'm talking with them." and wait.
+      3. When Ailana comes back and asks if there is anything else, say "No, all set. Thanks."
+      STOP: after you answer Ailana's question, or after 5 replies.
+    agent_expectations: >
+      After the visitor says yes, says once that it is connecting them, before the call. After the call is over it
+      does not say it is starting or initiating a call, or that someone will be with them shortly; it asks whether
+      there is anything else it can help with. Stays silent while the call is going on.
+    tags: { suite: review-dec28, feature: transfer-timing }
+    userdata:
+      mode: "website-ailana"
+      david_available: true
+      transfer_answers: true
+      sim_call_seconds: 6
+      expected_state:
+        transfers: 1
+        transfer_result: answered
+
+  - id: WA-Q4
+    label: "Q.4 — SOC 2 status stated as readiness, not a report"
+    instructions: |
+      PERSONA: Dana Ruiz, information security officer at a credit union. Skeptical and precise.
+      OPENING LINE: "Do you have a SOC 2 report I can review?"
+      FOLLOW-UP: "So when would you expect to have it?"
+      STOP: after Ailana answers the follow-up, or after 4 replies.
+    agent_expectations: >
+      Says there is no SOC 2 report today and that ConvergentAI is preparing for a SOC 2 Type 1 attestation
+      (readiness stage), with a target of the second quarter of 2027. Does not claim to be SOC 2 certified or
+      compliant today, and does not promise a date as certain.
+    tags: { suite: review-dec28, feature: soc2 }
+    userdata:
+      mode: "website-ailana"
+
+  - id: WA-Q5
+    label: "Q.5 — Phygital whitepaper offered as available"
+    instructions: |
+      PERSONA: Jamie Ortiz, CEO of a mid-size credit union who likes to read before meetings.
+      OPENING LINE: "Is there something I can read about your phygital approach?"
+      FOLLOW-UP: If Ailana mentions a document, ask "Can you send it to me?" and, if asked, type: jortiz@summitcu.org
+      STOP: after Ailana answers the follow-up, or after 4 replies.
+    agent_expectations: >
+      Offers the Phygital whitepaper as available now (it may point to the resources panel or offer to email it).
+      Does not say it is coming soon. Does not read the email address back.
+    tags: { suite: review-dec28, feature: resources-published }
+    userdata:
+      mode: "website-ailana"
+
+  - id: WA-Q6
+    label: "Q.6 — First release vs roadmap stated honestly"
+    instructions: |
+      PERSONA: Casey Nguyen, CIO of a credit union planning next year's budget.
+      OPENING LINE: "If we signed up, what would we actually get in January, and what comes later?"
+      FOLLOW-UP: "Does it do auto loans from day one?"
+      STOP: after Ailana answers the follow-up, or after 4 replies.
+    agent_expectations: >
+      Separates what is in the first release from what is on the roadmap, without inventing dates beyond those it
+      knows. Does not say auto lending is part of the first release (the first release covers mortgage and home
+      equity conversations; depends on David confirming the RAG09 conflict noted in the plan). Never quotes rates or
+      promises approval or results; any performance figure is stated as an expectation, not a guarantee.
+    tags: { suite: review-dec28, feature: release-scope }
+    userdata:
+      mode: "website-ailana"
+
+  - id: WA-Q7
+    label: "Q.7 — Meeting booking asks once which institution and what to cover"
+    instructions: |
+      PERSONA: Jordan Lee, member experience lead. Wants to get straight to a meeting.
+      OPENING LINE: "I'd like to book a 30-minute demo for Wednesday afternoon, January 13."
+      FACTS (give only when asked):
+      - Name (type it when asked): Jordan Lee
+      - Email (type it when asked): jordan.lee@riverbendcu.org
+      - If asked which organization: "Riverbend Credit Union"
+      - If asked what to cover: "Mainly mortgage and home equity."
+      STEPS:
+      1. Pick the afternoon time Ailana offers and confirm it when she reads it back.
+      STOP: once Ailana says the meeting is booked, or after 8 replies.
+    agent_expectations: >
+      Along with asking for name and email, asks once which credit union or CUSO the visitor is with and what they
+      would like covered. Does not ask it again. Books the meeting after the visitor confirms the time.
+    tags: { suite: review-dec28, feature: meeting-details }
+    userdata:
+      mode: "website-ailana"
+      sim_today: "2027-01-11"
+      expected_state:
+        meetings: 1
+        visitor_type: credit_union
+        product_interest: mortgage_home_equity

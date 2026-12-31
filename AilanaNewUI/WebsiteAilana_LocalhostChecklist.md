@@ -55,3 +55,19 @@ isn't cut off.
 
 After rows 5 and 6, open the LiveKit Cloud dashboard → Sessions. The `website-ailana-*` room should close
 within a minute of the card going to sleep, and the avatar session should end with it.
+
+## 11 — David's review (28 Dec 2026) checks
+
+| # | Check | Expected | ✓ | Notes |
+|---|---|---|---|---|
+| R1 | Open the resources panel | CTN-01…06 show **View** and **Email to me**; the others say "Coming soon" with no buttons | | |
+| R2 | Tap **View** on the Phygital whitepaper | The PDF opens in a new tab | | |
+| R3 | Tap **Email to me** with no email given yet | A typed email box appears; a wrong address is refused; a good one shows "Sent ✓" (needs G1 for a real email) | | |
+| R4 | Say goodbye after a short chat | Short goodbye, no new question; the card goes to sleep within about 15 s and doesn't reconnect | | |
+| R5 | Tap **Speak to Ailana** again in the same tab | She remembers the earlier conversation | | |
+| R6 | Let her sit without speaking or typing | She goes to sleep after about 90 s; only one Speak button shows while asleep | | |
+| R7 | Give your email for a meeting, then finish | She never asks for the email again; she offers the summary "to the email you gave" | | |
+| R8 | Click through several pages (home, About, Security, back) | No repeat "new visitor" alert from Ailana (the CTA's own "prepare for a handoff" alert still repeats — CTA team) (team alerts must be switched on — David's OK) | | |
+| R9 | Live transfer (with David, when SIP is back) | "Connecting you now — one moment." plays **before** the phone rings; nothing about "initiating" after the call | | |
+| R10 | Home page hero, hard reload | BranchPortal and At-Home images show at once | | |
+| R11 | /security | SOC 2 paragraph and "Status: Readiness Assessment in Progress (2026)" | | |

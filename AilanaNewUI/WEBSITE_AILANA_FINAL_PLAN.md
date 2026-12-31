@@ -29,7 +29,8 @@ Status values: ⬜ Not started · 🟨 In progress · 🟥 Blocked · ✅ Done
 | 7 | Leads (our own CRM lead store) and follow-up email | D1 (CRM scope), G1 for email | 🟨 built + simulated; migration not applied yet | |
 | 8 | Demos via PDFs/links, resources, mockup and docs | — (resource files from David) | ✅ | 2026-12-27 |
 | 9 | End-to-end local testing and production readiness | Phases 1–8 | ⬜ | |
-| 10 | Update simulation scenarios, run simulations, fix, report | Phase 9 | 🟨 | text 169/171 (98.8%); audio running |
+| 10 | Update simulation scenarios, run simulations, fix, report | Phase 9 | 🟨 | text 169/171 (98.8%); audio run still owed |
+| 11 | David's review of the upgrades (28 Dec): resources published, SOC 2 wording, images, alerts, transfer timing, email once, end of conversation | — | 🟨 built + unit-tested; browser check and simulations to do | 2026-12-31 (built) |
 
 Every phase is built and tested with simulation stand-ins first; a phase is only ✅ once it works against the real services on localhost.
 
@@ -66,7 +67,7 @@ Every phase is built and tested with simulation stand-ins first; a phase is only
 | # | Item | Who | Blocks | Status |
 |---|---|---|---|---|
 | Q1b | Transfer queue number | David | Phase 4 | ✅ 9400 (27 Dec) — real test 4.10 still to run with David |
-| G1 | Google access for the backend: the service account needs Workspace domain-wide delegation for **Calendar** (acting as david@convergentai.tech) and **Gmail send** (acting as ailana@convergentai.tech). Same mechanism the CTA already uses (`GOOGLE_SERVICE_ACCOUNT_JSON` + impersonation) | DevOps / Workspace admin | Real tests of Phases 3, 5 (email), 6, 7 | **Not working yet (checked 27 Dec, read-only free/busy lookup from localhost):** (1) the Google Calendar API is disabled in the service account's Cloud project — enable Calendar API and Gmail API there; (2) acting as david@ is refused ("Client is unauthorized … for any of the scopes requested") — in Workspace Admin → Security → API controls → Domain-wide delegation, add the service account's client ID with scopes `https://www.googleapis.com/auth/calendar` and `https://www.googleapis.com/auth/gmail.send`. Until then Ailana can't look up times and offers a callback instead |
+| G1 | Google access for the backend: the service account needs Workspace domain-wide delegation for **Calendar** (acting as david@convergentai.tech) and **Gmail send** (acting as ailana@convergentai.tech). Same mechanism the CTA already uses (`GOOGLE_SERVICE_ACCOUNT_JSON` + impersonation) | DevOps / Workspace admin | Real tests of Phases 3, 5 (email), 6, 7 | **Not working yet (checked 27 Dec, read-only free/busy lookup from localhost):** (1) the Google Calendar API is disabled in the service account's Cloud project — enable Calendar API and Gmail API there; (2) acting as david@ is refused ("Client is unauthorized … for any of the scopes requested") — in Workspace Admin → Security → API controls → Domain-wide delegation, add the service account's client ID with scopes `https://www.googleapis.com/auth/calendar` and `https://www.googleapis.com/auth/gmail.send`. Until then Ailana can't look up times and offers a callback instead. **31 Dec:** the shared account's project (convergentai-496607) isn't accessible to Sohail, so Website Ailana now has its own service account `website-ailana@ailana-488814` (`WEBSITE_GOOGLE_SERVICE_ACCOUNT_JSON` in backend/.env; falls back to the shared one when unset; the CTA is unaffected). Key accepted by Google; **still needed: domain-wide delegation for client ID 112985359796746449284** with the calendar + gmail.send scopes, Calendar + Gmail APIs on in ailana-488814, and the same env line on the live server |
 | D1 | CRM scope for this release. **Proposed:** a lead record and anonymous session record in our own database, behind a small CRM interface, so the future CRM product (screens, pipeline) plugs in later. Building CRM screens is a separate project | David | Phase 7 scope | ✅ our database, set up later (27 Dec) |
 | D2 | Chat in the video-failure fallback. Sohail's rule is no text area in the card. **Proposed:** voice-only fallback now; if David wants chat, show Ailana's replies only while the video has failed, inside the existing overlay | Sohail + David | Task 1.12 option | ✅ voice fallback for now, chat later (27 Dec) |
 
@@ -344,6 +345,35 @@ Scenario text brought in line with David's answers (not loosened): H.10 AWS allo
 
 ---
 
+## Phase 11 — David's review of the upgrades (28 Dec 2026)
+
+**Source:** `AilanaNewUI/NewFeedbackandFiles/Review_of_ConvergentAI_Upgrades.md` and `ConvergentAI_Resources_PanelPDFs/` (CTN-01…06 + `resources.json`).
+**Sohail's decisions (31 Dec):** text replies with the speaker off — no change; what shows during a live call — no change; sleep after **90 s** with no engagement; CTN-01 is the full Phygital whitepaper.
+
+| # | David's point | What was done | Files | Status |
+|---|---|---|---|---|
+| 11.1 | SOC 2 text and status label | His paragraph on the security page; label "Status: Readiness Assessment in Progress (2026)". Ailana's knowledge says the same (readiness stage, target Q2 2027, no report today) | `src/app/security/page.tsx`, `knowledge-router.ts`, `system-prompt.ts` | ✅ |
+| 11.2 | Phygital whitepaper and the resource PDFs | CTN-01…06 copied to `public/resources/general/` and published (descriptions from `resources.json`; CTN-01 is the whitepaper, the separate CTN-W01 entry removed). Panel: **View** opens the PDF; **Email to me** / **Send all to my email** really email the links (typed address, checked; asking for documents is consent to that one email only). Placeholders still say "Coming soon" and are never offered or emailed. What is in the January 2027 release vs the roadmap comes from CTN-02/CTN-06 | `content-catalog.ts`, `resources-email.ts` (new), `email.ts`, `agent.ts`, `ResourcesPanel.tsx`, `useWebsiteAilanaSession.ts`, `AvatarCard.tsx` | ✅ |
+| 11.3 | About 6 s to start | No code change. First open includes the 10 s window where she listens before greeting (`ABSORB_MS`, David's design); a wake is the avatar video starting. Explained to David | — | ✅ explained |
+| 11.4 | BranchPortal and At-Home images missing | Likely the image optimizer timing out on a cold cache after a deploy (3–6 s per size measured on the live site). The images are now pre-optimized WebP (74 KB / 81 KB) served directly (`unoptimized`) | `public/h1.webp`, `public/h2.webp`, `src/components/avatars.tsx` | ✅ |
+| 11.5 | "Prepare for a handoff" alert many times while clicking links | Website: "new visitor" once per visit; "conversation started" / "high intent" not repeated after a resumed or earlier-engaged visit. **CTA (not changed — Sohail reverted the fix, 31 Dec):** its early queue alert fires on every page because the widget remounts on each page change (`floating-cta/index.tsx`, mount effect → `fireEarlyQueueAlert`). For the CTA team to fix on `dev` | `website-visit.ts`, `useWebsiteAilanaSession.ts`, `browser-context.ts`, `agent.ts` | ✅ website · CTA part for the CTA team |
+| 11.6 | She said "I initiated the call…" only after he hung up | Her reply to the "yes" was written by the model, and the dial started after a 3 s shortcut — so a slow, reworded line could play after the call. Code now gives the exact connecting line as her reply (no model), and the dial waits for it | `transfer.ts`, `agent.ts` | ✅ |
+| 11.7 | Name misspelled | For a meeting she asks the visitor to type name and email, and uses the name exactly as typed | `system-prompt.ts` | ✅ |
+| 11.8 | Two Speak buttons when asleep | The top one removed; the bottom bar's button wakes her | `AvatarCard.tsx` | ✅ |
+| 11.9 | Asked for the email twice | Each turn code tells her when an email is on file: never ask again or read it back; offer the summary with "Shall I send a summary of our conversation to the email you gave?" | `turn-notes.ts` (new), `agent.ts`, `system-prompt.ts` | ✅ |
+| 11.10 | Stayed listening a minute after goodbye | LiveKit's end-call tool: after the visitor's goodbye (nothing pending, not during a live call) she says a short goodbye and the session ends; the card goes to sleep and doesn't reconnect (15 s fallback). A new session in the same tab gets the earlier conversation back (stored in the tab only, SSN-like numbers removed) | `agent.ts`, `session-state.ts`, `AvatarCard.tsx`, `greeting.ts`, `website-visit.ts`, hook | ✅ |
+| 11.11 | Typed with the speaker off, expected a text reply | Sohail: no change | — | — |
+| 11.12 | How long she stays without engagement | 90 s, then sleep | `greeting.ts` | ✅ |
+| 11.13 | Freeze / distortion | Not reproducible in code; check LiveKit Cloud session quality for that session. No change | — | ✅ investigated |
+| 11.15 | (Sohail, 31 Dec) Meetings reached David with "Institution: Not given / Interest: Not stated yet" | When booking, code gives her one short question to ask with the name and email, only for what is still empty ("And which credit union or CUSO are you with, and is there anything specific you'd like David to cover?"), once; skipping it never blocks the booking. Proposed scenario WA-Q7 | `turn-notes.ts`, `booking.ts`, `system-prompt.ts` | ✅ |
+| 11.14 | Browser check of 11.2, 11.5, 11.6, 11.8, 11.10 on localhost, then simulations (end call, panel email, email once, transfer line) | — | — | ⬜ (no simulations run, per Sohail 31 Dec) |
+
+**Unit tests:** transfer 39/39, meetings/alerts/leads 139/139 (new: panel email, turn notes, once-per-visit flags), knowledge router 72/72, content catalog 36/36. Type checks pass on both sides; no new lint findings.
+
+**Still for David:** 15 resources are placeholders (CTN-C01–C05, U01–U06, M01–M03, W02). One old knowledge line (RAG09) says auto/consumer/business lending is available "right now", while CTN-02 lists mortgage/HELOC only in the first release — Ailana follows CTN-02; please confirm.
+
+---
+
 ## Change log
 
 | Date | Change |
@@ -355,3 +385,4 @@ Scenario text brought in line with David's answers (not loosened): H.10 AWS allo
 | 2026-12-27 | Batch C built (Phases 4, 8): live transfer (everything except the real dial, which waits for Q1b), card live-call handling, resource catalog paths + honest placeholders, as-built mockup, docs. 33 transfer tests; debugger runs for available / no answer / nobody free. Rate line back to David's wording (offers the transfer). |
 | 2026-12-27 | David: transfer queue 9400 (MLO SALE QUEUE), D1 database later, D2 voice fallback for now. Default transfer queue set to 9400. G1 checked from localhost: Calendar API disabled in the service account's project and domain-wide delegation not granted — steps written in "Still open". |
 | 2026-12-28 | Phase 10 text simulations done: 169/171 (98.8%), compliance and vendors 100%, flows 100% with final-state grading. 12 agent fixes (see Phase 10 results). FSPBX/SIP currently out of quota — real transfer and SIP alert tests wait for it. Audio run in progress. |
+| 2026-12-31 | Phase 11 built from David's review (28 Dec): CTN-01…06 published with view + email in the panel, SOC 2 wording, WebP hero images, once-per-visit alerts (and the CTA early alert once per tab), exact connecting line before the dial, typed name, email asked once, end of conversation after goodbye with the earlier conversation restored in the tab, 90 s sleep, one Speak button. Unit tests pass; no simulations run. |

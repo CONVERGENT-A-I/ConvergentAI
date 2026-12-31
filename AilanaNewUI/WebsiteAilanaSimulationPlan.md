@@ -244,3 +244,7 @@ lk agent debugger say "Can I talk to someone on your team right now?"
 lk agent debugger stop
 ```
 Set `WEBSITE_DEBUG_USERDATA='{"david_available":true}'` to choose outcomes. `restart` drops `NODE_OPTIONS` — stop and start again instead.
+
+## 11. Proposed after David's review (31 Dec 2026) — not run yet
+
+`backend/scenarios/website-ailana-proposed.yaml` has 6 proposed scenarios (WA-Q1…Q6): goodbye ends the conversation (end_call), email asked only once, connecting line before the call, SOC 2 stated as readiness, Phygital whitepaper offered as available, first release vs roadmap. Not run (Sohail, 31 Dec: no simulations for now). After approval, move them into `website-ailana.yaml` / `website-ailana-flows.yaml` and run with the 45-scenario audio re-run that is still owed. Browser-only items (panel View/Email buttons, sleep after end_call, once-per-visit alerts, restored conversation, 90 s sleep) go in the localhost checklist.
