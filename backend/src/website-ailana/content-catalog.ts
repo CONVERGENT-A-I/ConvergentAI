@@ -3,7 +3,8 @@
  * Schema from ConvergentAI-Content-Delivery-Revision-Guide.md §7.
  *
  * File paths follow AilanaNewUI/TrainingDocs/NewData/architecture/resource-catalog-schema.md.
- * All resources are placeholders until David provides the files. To publish one: put the file at its
+ * CTN-01 to CTN-06 are published (David, 29 Dec 2026; CTN-01 is the full Phygital whitepaper, so there is
+ * no separate CTN-W01). The rest are placeholders until David provides the files. To publish one: put the file at its
  * `url` under the website's /public folder (e.g. public/resources/general/platform-overview.pdf)
  * and change its status to 'available'. Placeholders are never offered as something to send —
  * Ailana says they are coming soon and walks the visitor through the topic herself.
@@ -35,60 +36,60 @@ const GENERAL_RESOURCES: ResourceItem[] = [
   {
     id: 'CTN-01',
     title: 'The Phygital Imperative',
-    description: 'How credit unions bridge digital and in-person member service',
-    format: 'pdf',
+    description: 'How credit unions bridge digital and in-person member service — the full whitepaper',
+    format: 'pdf-whitepaper',
     audience: 'general',
-    status: 'placeholder',
+    status: 'available',
     url: '/resources/general/phygital-imperative.pdf',
     triggerSignals: /\b(24\/7|after[- ]?hours|digital\s+strategy|phygital|always[- ]?on|engagement)\b/i,
   },
   {
     id: 'CTN-02',
     title: 'Platform Overview',
-    description: 'Complete platform capabilities — AI avatar, Document Portal, LiveAgent, eClosing, integrations',
+    description: 'What Ailana does for members, what is in the first release, and what is on the roadmap',
     format: 'pdf-one-pager',
     audience: 'general',
-    status: 'placeholder',
+    status: 'available',
     url: '/resources/general/platform-overview.pdf',
     triggerSignals: /\b(platform|capabilit|overview|what\s+can|features?\s+(?:overview|summary))\b/i,
   },
   {
     id: 'CTN-03',
     title: 'Compliance & Security Summary',
-    description: 'SAFE Act, TRID, Reg B; AES-256 encryption; audit trails; SOC 2; AI governance',
+    description: 'SAFE Act, TRID, Reg B; AES-256 encryption; audit trails; SOC 2 readiness; AI governance',
     format: 'pdf',
     audience: 'general',
-    status: 'placeholder',
+    status: 'available',
     url: '/resources/general/compliance-security-summary.pdf',
     triggerSignals: /\b(compliance|safe\s+act|regulation|security|soc\s*2|encryption|audit)\b/i,
   },
   {
     id: 'CTN-04',
     title: 'ROI & Impact Summary',
-    description: 'Projected outcomes (bounce rate, app starts, closed loans) with disclaimers',
+    description: 'Industry benchmarks, where Ailana is designed to help, and how to test your own numbers',
     format: 'pdf-one-pager',
     audience: 'general',
-    status: 'placeholder',
+    status: 'available',
     url: '/resources/general/roi-impact-summary.pdf',
     triggerSignals: /\b(roi|return\s+on|impact|metrics|business\s+case|results)\b/i,
   },
   {
     id: 'CTN-05',
     title: 'eClosing Overview',
-    description: 'Digital closing room — eSign, RON, hybrid close, disclosure delivery',
+    description: 'On our roadmap: digital closing room with eSign, RON, hybrid close, disclosure delivery',
     format: 'pdf',
     audience: 'general',
-    status: 'placeholder',
+    status: 'available',
     url: '/resources/general/eclosing-overview.pdf',
     triggerSignals: /\b(eclosing|e[- ]?closing|digital\s+closing|esign|ron|hybrid\s+close|disclosure)\b/i,
   },
   {
     id: 'CTN-06',
     title: 'Integration Capabilities',
-    description: 'LOS adapter architecture, CRM integration, core-agnostic design',
+    description: 'LOS file delivery, planned adapters and CRM connection, core-agnostic design',
     format: 'pdf-one-pager',
     audience: 'general',
-    status: 'placeholder',
+    status: 'available',
     url: '/resources/general/integration-capabilities.pdf',
     triggerSignals: /\b(integrat|los|existing\s+system|core\s+(?:system|platform)|adapter|connect)\b/i,
   },
@@ -245,16 +246,6 @@ export const SUPPLEMENTARY_RESOURCES: ResourceItem[] = [
     audience: 'credit_union',
     status: 'placeholder',
     url: '/resources/media/branchportal-walkthrough.mp4',
-    triggerSignals: null,
-  },
-  {
-    id: 'CTN-W01',
-    title: 'The Phygital Imperative — Full Whitepaper',
-    description: 'Complete research paper on bridging digital and in-person financial services for credit unions',
-    format: 'pdf-whitepaper',
-    audience: 'general',
-    status: 'placeholder',
-    url: '/resources/whitepapers/phygital-imperative-full.pdf',
     triggerSignals: null,
   },
   {

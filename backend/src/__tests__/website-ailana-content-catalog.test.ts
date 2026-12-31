@@ -45,8 +45,8 @@ const ids = CONTENT_CATALOG.map(r => r.id);
 assert(new Set(ids).size === ids.length, 'All resource IDs are unique');
 
 assert(
-  CONTENT_CATALOG.every(r => r.status === 'placeholder'),
-  'All resources are currently placeholder status',
+  CONTENT_CATALOG.filter(r => r.status === 'available').map(r => r.id).join() === 'CTN-01,CTN-02,CTN-03,CTN-04,CTN-05,CTN-06',
+  'Exactly CTN-01 to CTN-06 are published (David, 29 Dec)',
 );
 
 // ── Panel filtering by visitor type ────────────────────────────────────────
