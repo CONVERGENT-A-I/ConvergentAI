@@ -157,9 +157,34 @@ export function sipDomain(): string {
   return (process.env.WEBSITE_FS_DOMAIN || process.env.FS_DOMAIN || 'fspbx.convergentai.tech').trim();
 }
 
+export interface GoogleServiceAccount {
+  client_email: string;
+  private_key: string;
+}
+
+/**
+ * Website Ailana's own Google service account (WEBSITE_GOOGLE_SERVICE_ACCOUNT_JSON, the key file's JSON on
+ * one line), or null to use the shared GOOGLE_SERVICE_ACCOUNT_* one. Calendar and Gmail act through it with
+ * domain-wide delegation (G1).
+ */
+export function websiteGoogleAccount(): GoogleServiceAccount | null {
+  const json = process.env.WEBSITE_GOOGLE_SERVICE_ACCOUNT_JSON;
+  if (!json) return null;
+  try {
+    const parsed = JSON.parse(json) as { client_email?: string; private_key?: string };
+    if (parsed.client_email && parsed.private_key) return { client_email: parsed.client_email, private_key: parsed.private_key };
+  } catch {
+    // fall through
+  }
+  console.warn('[website-config] WEBSITE_GOOGLE_SERVICE_ACCOUNT_JSON is not a valid key file — using the shared account.');
+  return null;
+}
+
 /** Google credentials exist (calendar + Gmail act through the service account with delegation, G1). */
 export function isGoogleConfigured(): boolean {
   return Boolean(
-    process.env.GOOGLE_SERVICE_ACCOUNT_JSON || (process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_PRIVATE_KEY),
+    websiteGoogleAccount() ||
+      process.env.GOOGLE_SERVICE_ACCOUNT_JSON ||
+      (process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_PRIVATE_KEY),
   );
 }

@@ -9,7 +9,7 @@
  */
 import { createCalendarAppointment } from '../services/google-calendar.js';
 import { extractSpokenPhoneDigits } from '../lib/contact-input.js';
-import { calendarForQueue, isGoogleConfigured } from './config.js';
+import { calendarForQueue, isGoogleConfigured, websiteGoogleAccount } from './config.js';
 import { isValidEmail, sendWebsiteEmail } from './email.js';
 import { isWebsiteSimulation, recordSim } from './sim-mocks.js';
 import { buildSessionSummary, type WebsiteSessionState } from './session-state.js';
@@ -103,6 +103,7 @@ export class WebsiteCallbacks {
             summary: `Call back ${this.state.facts.name} — ${displayPhone(phone!)}`,
             descriptionLines: ['Callback requested through Ailana on convergentai.tech.', '', buildSessionSummary(this.state)],
             impersonateUser: route.calendarId,
+            account: websiteGoogleAccount() ?? undefined,
             hostEmail: null,
             createMeetLink: false,
           });

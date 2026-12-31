@@ -220,6 +220,9 @@ jobs:
           RELEASE: ${{ steps.env.outputs.helm_release }}
           ACM_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
           VALUES_FILE: ${{ steps.env.outputs.values_file }}
+          # Website Ailana's own Google service account (GitHub secret). Empty when unset — the backend then
+          # uses GOOGLE_SERVICE_ACCOUNT_JSON for the website too, so a missing secret never breaks a deploy.
+          WEBSITE_GOOGLE_JSON: ${{ secrets.WEBSITE_GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
           GOOGLE_JSON=$(aws secretsmanager get-secret-value \
             --secret-id convergentai/google-service-account \
@@ -228,6 +231,7 @@ jobs:
           kubectl create secret generic google-calendar-secret \
             --namespace "$NAMESPACE" \
             --from-literal=GOOGLE_SERVICE_ACCOUNT_JSON="$GOOGLE_JSON" \
+            --from-literal=WEBSITE_GOOGLE_SERVICE_ACCOUNT_JSON="$WEBSITE_GOOGLE_JSON" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       # 8. helm deploy into Cluster

@@ -7,7 +7,7 @@
  * Never throws: callers get { sent, error } so a failed email never breaks the conversation.
  */
 import { google } from 'googleapis';
-import { emailSender, isGoogleConfigured, type WebsiteQueue } from './config.js';
+import { emailSender, isGoogleConfigured, websiteGoogleAccount, type WebsiteQueue } from './config.js';
 import { isWebsiteSimulation, recordSim, simEmailFails } from './sim-mocks.js';
 
 export type WebsiteEmailKind =
@@ -17,6 +17,7 @@ export type WebsiteEmailKind =
   | 'callback_notice'
   | 'alert'
   | 'recap'
+  | 'resources'
   | 'lead_digest';
 
 export interface WebsiteEmail {
@@ -45,6 +46,8 @@ function encodeHeader(value: string): string {
 }
 
 function credentials(): { client_email: string; private_key: string } {
+  const own = websiteGoogleAccount();
+  if (own) return own;
   const json = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
   if (json) {
     const parsed = JSON.parse(json) as { client_email?: string; private_key?: string };

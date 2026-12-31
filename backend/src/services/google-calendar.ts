@@ -76,11 +76,15 @@ function credentials(): { client_email: string; private_key: string } {
   return { client_email: clientEmail, private_key: privateKey };
 }
 
-/** `impersonateUser` overrides GOOGLE_IMPERSONATE_USER (Website Ailana acts as the calendar owner). */
-function calendarClient(impersonateUser?: string): calendar_v3.Calendar {
+/**
+ * `impersonateUser` overrides GOOGLE_IMPERSONATE_USER (Website Ailana acts as the calendar owner).
+ * `account` overrides the GOOGLE_SERVICE_ACCOUNT_* credentials (Website Ailana's own service account);
+ * the CTA passes neither.
+ */
+function calendarClient(impersonateUser?: string, account?: { client_email: string; private_key: string }): calendar_v3.Calendar {
   const subject = impersonateUser || process.env.GOOGLE_IMPERSONATE_USER;
   const auth = new google.auth.GoogleAuth({
-    credentials: credentials(),
+    credentials: account ?? credentials(),
     scopes: ['https://www.googleapis.com/auth/calendar'],
     ...(subject ? { clientOptions: { subject } } : {}),
   });
@@ -151,6 +155,8 @@ export interface SlotSearchOptions {
   durationMinutes?: number;
   intervalMinutes?: number;
   impersonateUser?: string;
+  /** Website Ailana's own service account (see calendarClient). */
+  account?: { client_email: string; private_key: string } | undefined;
   maxSlots?: number;
 }
 
@@ -175,7 +181,7 @@ export async function listAvailableSlots(
   const firstLocalNoon = zonedToUtc(localNow.year!, localNow.month!, localNow.day!, 12, 0, calendarTimeZone);
   const rangeStart = now.toISOString();
   const rangeEnd = new Date(firstLocalNoon.getTime() + (Math.max(1, Math.min(days, 21)) + 1) * 86_400_000).toISOString();
-  const calendar = calendarClient(options.impersonateUser);
+  const calendar = calendarClient(options.impersonateUser, options.account);
   const ids = route.calendars.map((item) => item.calendarId);
   const freeBusy = await calendar.freebusy.query({ requestBody: { timeMin: rangeStart, timeMax: rangeEnd, items: ids.map((id) => ({ id })) } });
   const slots: PublicSlot[] = [];
@@ -231,6 +237,8 @@ export async function createCalendarAppointment(input: {
   summary?: string;
   descriptionLines?: string[];
   impersonateUser?: string;
+  /** Website Ailana's own service account (see calendarClient). */
+  account?: { client_email: string; private_key: string } | undefined;
   /** null = no separate host attendee (the event is created on the host's own calendar). */
   hostEmail?: string | null;
   /** false = no video link (e.g. a callback hold). Default follows GOOGLE_CREATE_MEET_LINK. */
@@ -250,7 +258,7 @@ export async function createCalendarAppointment(input: {
   hostIsEventCreator: boolean;
 }> {
   const payload = verifyBookingToken(input.token);
-  const calendar = calendarClient(input.impersonateUser);
+  const calendar = calendarClient(input.impersonateUser, input.account);
   const recheck = await calendar.freebusy.query({ requestBody: { timeMin: payload.start, timeMax: payload.end, items: [{ id: payload.calendarId }] } });
   if ((recheck.data.calendars?.[payload.calendarId]?.busy || []).length) throw new Error('SLOT_NO_LONGER_AVAILABLE');
 
