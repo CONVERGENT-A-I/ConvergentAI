@@ -415,12 +415,12 @@ export default function SecurityCenter() {
           <div className="relative z-10 max-w-3xl">
             <h2 className="text-2xl md:text-4xl font-bold tracking-tight mb-6">Our SOC 2 Journey</h2>
             <p className="text-lg text-zinc-400 font-medium mb-10 leading-relaxed">
-              We are actively pursuing our SOC 2 Type 1 attestation and are currently in the readiness assessment stage. We have dedicated internal resources to ensure our security controls meet the AICPA’s standards, with a target completion date of the second quarter of 2027.
+              We are actively preparing for our <span className="text-white font-bold">SOC 2 Type 1</span> attestation and are currently in the <span className="text-white font-bold">readiness assessment stage</span>. Our internal team is aligning security policies, documentation, and technical controls with AICPA Trust Services Criteria ahead of formal third-party auditing, with a target completion date of <span className="text-white font-bold">Q2 2027</span>.
             </p>
-            
+
             <div className="flex items-center gap-4">
               <div className="h-3 w-3 rounded-full bg-brand-teal shadow-[0_0_10px_#001A5B] animate-pulse" />
-              <span className="text-brand-teal font-bold tracking-widest uppercase text-sm">Status: Audit in Progress (2026)</span>
+              <span className="text-brand-teal font-bold tracking-widest uppercase text-sm">Status: Readiness Assessment in Progress (2026)</span>
             </div>
           </div>
         </motion.section>

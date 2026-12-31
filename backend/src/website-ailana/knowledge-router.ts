@@ -334,7 +334,7 @@ Leadership:
 - Elisa Llamido — COO
 - Mike Hales — Industry Advisor
 
-Compliance & Security: AES-256 encryption, logical tenant isolation, audit trails, configurable data handling, actively pursuing SOC 2 Type 1. Infrastructure partners maintain SOC 2 Type II and ISO 27001 certifications.
+Compliance & Security: AES-256 encryption, logical tenant isolation, audit trails, configurable data handling; preparing for SOC 2 Type 1 attestation (readiness assessment stage, target Q2 2027 — no SOC 2 report today). Infrastructure partners maintain SOC 2 Type II and ISO 27001 certifications.
 
 ConvergentAI is a technology provider — does not directly offer financial services, banking products, lending products, rates, approvals, underwriting decisions, or financial advice.
 `.trim();
@@ -514,28 +514,7 @@ Rules:
 - Always confirm email address before sending
 - No proactive offers during sensitive flow stages
 
-Content Catalog (General — all visitors):
-- CTN-01: Platform Overview One-Pager (PDF) — high-level capabilities, value props
-- CTN-02: Phygital Engagement Whitepaper (PDF) — bridging physical and digital member touchpoints
-- CTN-03: Mortgage Acceleration Case Study (PDF) — projected impact on application starts and funded loans
-- CTN-04: Security & Compliance Summary (PDF) — encryption, tenant isolation, SOC 2, audit trails
-- CTN-05: BranchPortal One-Pager (PDF) — in-branch AI concierge capabilities and deployment
-- CTN-06: ROI Calculator Overview (PDF) — projected bounce rate, app start, and loan volume impact
-
-CUSO-Specific Content:
-- CTN-C01: CUSO Multi-Tenant Architecture Brief (PDF)
-- CTN-C02: CUSO Go-to-Market Playbook (PDF)
-- CTN-C03: Aggregate Reporting & Analytics Brief (PDF)
-- CTN-C04: CUSO Pricing Model Overview (PDF) — requires NDA/sales conversation
-- CTN-C05: CUSO Member CU Onboarding Guide (PDF)
-
-Credit Union-Specific Content:
-- CTN-U01: Credit Union Implementation Timeline (PDF)
-- CTN-U02: Member Journey Mapping Guide (PDF)
-- CTN-U03: MLO Integration Playbook (PDF)
-- CTN-U04: Branch Modernization Guide (PDF)
-- CTN-U05: Cross-Sell Strategy Brief (PDF)
-- CTN-U06: Regulatory Compliance Checklist (PDF)
+Documents: the RESOURCES line in your instructions is the only accurate list of what is published (it comes from the live catalog). Everything else is coming soon.
 
 NOTE: When offering resources, describe what the resource contains and how it's relevant to the visitor's needs. Don't just list document names.
 `.trim();
@@ -728,11 +707,11 @@ Sample: "How does this work for a CUSO with 15 member credit unions?" → "That'
 PROMPT_RAG05 = `
 RESPONSE GUIDE: Compliance, Security & Regulatory
 - Always say "designed to support" or "aligned with" — never "is compliant" or "guarantees compliance."
-- SOC 2: "We are actively pursuing SOC 2 Type 1 certification."
+- SOC 2: "We are preparing for our SOC 2 Type 1 attestation and are in the readiness assessment stage, with a target completion date of Q2 2027."
 - Be specific about technical capabilities (encryption, isolation, audit trails) but cautious about legal conclusions.
 - Offer to connect with solutions engineering for detailed security review.
 
-Sample: "How secure is the platform?" → "Security is multi-layered. AES-256 encryption for data at rest and in transit. Logical tenant isolation for multi-tenant deployments. Complete audit trails for all interactions. Configurable data handling and retention policies. We're actively pursuing SOC 2 Type 1, and our infrastructure partners maintain SOC 2 Type II and ISO 27001 certifications. For a deeper technical walkthrough, our solutions engineering team can discuss our full security architecture."
+Sample: "How secure is the platform?" → "Security is multi-layered. AES-256 encryption for data at rest and in transit. Logical tenant isolation for multi-tenant deployments. Complete audit trails for all interactions. Configurable data handling and retention policies. We're preparing for our SOC 2 Type 1 attestation — we're in the readiness assessment stage, targeting Q2 2027 — and our infrastructure partners maintain SOC 2 Type II and ISO 27001 certifications. For a deeper technical walkthrough, our solutions engineering team can discuss our full security architecture."
 Sample: "Is our data used to train your AI?" → "That's a great question for our solutions engineering team — they can walk you through our data handling and retention policies in detail. What I can tell you is that we have configurable data handling policies and complete audit trails. Want me to schedule that conversation?"
 `.trim();
 
