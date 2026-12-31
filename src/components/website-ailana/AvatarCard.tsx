@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
-import { Calendar, Mic, Video, Volume2 } from "lucide-react";
+import { Calendar, Video, Volume2 } from "lucide-react";
 import { LiveBadge } from "./LiveBadge";
 import { AvatarInput } from "./AvatarInput";
 import { LogoLoader } from "./LogoLoader";
@@ -21,6 +21,7 @@ import {
   NO_ENGAGEMENT_SLEEP_MS,
   QUIET_CONVERSATION_SLEEP_MS,
   REJOIN_HOLD_MS,
+  ENDED_SLEEP_FALLBACK_MS,
 } from "./greeting";
 import { useWebsiteAilanaSession } from "@/hooks/useWebsiteAilanaSession";
 import { trackAilanaEvent } from "@/lib/website-ailana-analytics";
@@ -73,7 +74,7 @@ export function AvatarCard() {
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const session = useWebsiteAilanaSession();
-  const { status, agentReady, hasVideoTrack, retryCount, lastActivityAt, isSpeaking, inLiveCall, restart, sleep } = session;
+  const { status, agentReady, hasVideoTrack, retryCount, lastActivityAt, isSpeaking, inLiveCall, endedByAilana, restart, sleep } = session;
   const engaged = engagedByCard || session.hasConversation;
 
   // Connect at page load so she's ready by the end of the absorb window
@@ -127,6 +128,13 @@ export function AvatarCard() {
 
   // ── Phase transitions (code decides; nothing here depends on what was said) ──
   useEffect(() => {
+    // She said goodbye and closed the session: sleep (logo + Speak), don't reconnect
+    if (endedByAilana !== null && status === "disconnected" && phase !== "sleeping") {
+      sleep();
+      setNotice(null);
+      setPhase("sleeping");
+      return;
+    }
     // The room closed on its own: reconnect to a fresh room with the conversation so far
     if (status === "disconnected" && phase !== "sleeping" && phase !== "unavailable") {
       if (reconnectTimerRef.current) return;
@@ -186,7 +194,19 @@ export function AvatarCard() {
         }
         break;
     }
-  }, [phase, now, attempt, videoReady, hasVideoTrack, status, agentReady, connectionFailed, engaged, inLiveCall, showVoice, goLive, beginAttempt, restart]);
+  }, [phase, now, attempt, videoReady, hasVideoTrack, status, agentReady, connectionFailed, engaged, inLiveCall, endedByAilana, showVoice, goLive, beginAttempt, restart, sleep]);
+
+  // After her goodbye the backend closes the room; if that hasn't happened shortly after, close it here
+  // (David: no reason for her to stay on screen beyond 15 seconds)
+  useEffect(() => {
+    if (endedByAilana === null || phase === "sleeping") return;
+    const timer = setTimeout(() => {
+      sleep();
+      setNotice(null);
+      setPhase("sleeping");
+    }, ENDED_SLEEP_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [endedByAilana, phase, sleep]);
 
   // Once she's live and connected, a later drop gets a fresh set of reconnect tries
   useEffect(() => {
@@ -206,7 +226,7 @@ export function AvatarCard() {
     }
   }, [phase, engaged]);
 
-  // Cost safeguards: sleep after 2 min with no engagement, or 3 min of quiet in a conversation
+  // Cost safeguards: sleep after 90 s with no engagement, or 3 min of quiet in a conversation
   useEffect(() => {
     if (phase !== "live" && phase !== "voice") return;
     if (inLiveCall) return; // never close the room while the visitor is talking with the team
@@ -372,19 +392,7 @@ export function AvatarCard() {
             </div>
           )}
 
-          {/* Asleep: tap to bring her back */}
-          {phase === "sleeping" && (
-            <div className="absolute inset-x-0 bottom-6 z-10 flex justify-center">
-              <button
-                type="button"
-                onClick={() => wake(true)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-teal text-[#04121a] text-sm font-semibold shadow-[0_0_14px_rgba(34,197,204,0.35)] hover:brightness-110 transition-all cursor-pointer"
-              >
-                <Mic className="w-4 h-4" aria-hidden="true" />
-                Speak to Ailana
-              </button>
-            </div>
-          )}
+          {/* Asleep: the bar's "Speak to Ailana" brings her back (David: one Speak button is enough) */}
 
           {/* Nothing real-time works: offer to schedule */}
           {phase === "unavailable" && (
@@ -498,17 +506,8 @@ export function AvatarCard() {
             isOpen={isResourcesOpen}
             onClose={handleResourcesClose}
             resources={session.panelResources}
-            visitorEmail={null}
-            onEmailCapture={() => {
-              console.log("[website-ailana] Email capture requested — not yet implemented");
-            }}
-            onEmailResource={(id) => {
-              console.log(`[website-ailana] Email resource ${id} — not yet implemented`);
-              trackAilanaEvent("resource_emailed", { resourceId: id });
-            }}
-            onEmailAll={() => {
-              console.log("[website-ailana] Email all resources — not yet implemented");
-            }}
+            emailState={session.resourceEmail}
+            onEmail={session.emailResources}
           />
         </Suspense>
       )}

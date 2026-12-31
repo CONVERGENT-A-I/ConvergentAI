@@ -13,7 +13,13 @@ import {
   trackAilanaEvent,
   setAnalyticsSessionId,
 } from "@/lib/website-ailana-analytics";
-import { getVisitContext } from "@/lib/website-visit";
+import {
+  getVisitContext,
+  markVisitAnnounced,
+  markVisitEngaged,
+  saveConversation,
+  loadConversation,
+} from "@/lib/website-visit";
 
 export type SessionStatus =
   | "idle"
@@ -36,6 +42,17 @@ export interface PanelResource {
   format: string;
   status: "available" | "placeholder";
   url: string;
+}
+
+/** Where an "Email to me" request from the resources panel stands (the backend sends the email). */
+export type ResourceEmailStatus = "idle" | "sending" | "sent" | "needs_email" | "failed";
+
+export interface ResourceEmailState {
+  status: ResourceEmailStatus;
+  /** Resources in the current request. */
+  ids: string[];
+  /** Every resource emailed so far in this visit. */
+  sentIds: string[];
 }
 
 /** What was said, kept so a fresh session after sleep/reconnect can continue. Not displayed. */
@@ -61,12 +78,17 @@ interface WebsiteAilanaSession {
   isSpeaking: boolean;
   hasVideoTrack: boolean;
   panelResources: PanelResource[];
+  resourceEmail: ResourceEmailState;
+  /** Email published resources; `email` is the address typed in the panel when none is on file. */
+  emailResources: (ids: string[], email?: string) => void;
   /** The visitor has said or typed something in this or an earlier session. */
   hasConversation: boolean;
   /** Time of the visitor's or Ailana's last activity, for the sleep timers. */
   lastActivityAt: number;
   /** The visitor is on a live call with the team (Ailana is silent; the card must not sleep). */
   inLiveCall: boolean;
+  /** Ailana said goodbye and is ending the session (time she said so); the card goes to sleep. */
+  endedByAilana: number | null;
   connect: () => Promise<void>;
   retry: () => void;
   disconnect: () => void;
@@ -121,10 +143,12 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
   const [captionText, setCaptionText] = useState("");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [panelResources, setPanelResources] = useState<PanelResource[]>([]);
+  const [resourceEmail, setResourceEmail] = useState<ResourceEmailState>({ status: "idle", ids: [], sentIds: [] });
   const [hasVideoTrack, setHasVideoTrack] = useState(false);
   const [hasConversation, setHasConversation] = useState(false);
   const [lastActivityAt, setLastActivityAt] = useState(() => Date.now());
   const [inLiveCall, setInLiveCall] = useState(false);
+  const [endedByAilana, setEndedByAilana] = useState<number | null>(null);
 
   const roomRef = useRef<Room | null>(null);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
@@ -155,6 +179,15 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
 
   useEffect(() => {
     setAnalyticsSessionId(roomNameRef.current);
+  }, []);
+
+  // A conversation from earlier in this tab (another page, a goodbye, sleep): the first session picks it up
+  useEffect(() => {
+    const stored = loadConversation();
+    if (!stored.length || linesRef.current.length) return;
+    linesRef.current = stored.map((l) => ({ id: `stored-${++lineSeqRef.current}`, role: l.role, text: l.text, final: true }));
+    resumeHistoryRef.current = stored;
+    setHasConversation(true);
   }, []);
 
   const touch = useCallback(() => setLastActivityAt(Date.now()), []);
@@ -272,6 +305,8 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
       .catch((e) => console.warn("[WebsiteAilana] Failed to send to Ailana:", e));
   }, []);
 
+  // No answer from Ailana to a panel email request (asleep, reconnecting) → "couldn't send", not "Sending..." forever
+  const emailTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sendToAgent = useCallback(
     (body: object) => {
       if (agentReadyRef.current) publish(body);
@@ -310,6 +345,10 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
   }, []);
 
   // ── Transcriptions (kept for resuming; nothing is displayed) ───────────────
+  const storeConversation = useCallback(() => {
+    saveConversation(linesRef.current.filter((l) => l.final && l.text.trim()).map((l) => ({ role: l.role, text: l.text })));
+  }, []);
+
   const upsertLine = useCallback((id: string, role: SpokenLine["role"], text: string, final: boolean) => {
     const lines = linesRef.current;
     const existing = lines.find((l) => l.id === id);
@@ -320,7 +359,8 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
       lines.push({ id, role, text, final });
     }
     if (role === "assistant" && text.trim()) setCaptionText(text);
-  }, []);
+    if (final && text.trim()) storeConversation();
+  }, [storeConversation]);
 
   const handleTranscription = useCallback(
     async (
@@ -356,13 +396,14 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
 
   const handleDataReceived = useCallback(
     (payload: Uint8Array) => {
-      let parsed: { type?: string; state?: string; resources?: PanelResource[] };
+      let parsed: { type?: string; state?: string; status?: string; ids?: string[]; resources?: PanelResource[] };
       try {
         parsed = JSON.parse(new TextDecoder().decode(payload));
       } catch {
         return;
       }
       if (parsed.type === "agent_ready") markAgentReady();
+      if (parsed.type === "session_end") setEndedByAilana(Date.now());
       if (parsed.type === "live_call") {
         const active = parsed.state === "dialing" || parsed.state === "connected";
         setInLiveCall(active);
@@ -371,6 +412,18 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
       }
       if (parsed.type === "resources_panel" && Array.isArray(parsed.resources)) {
         setPanelResources(parsed.resources);
+      }
+      if (parsed.type === "resources_email") {
+        if (emailTimerRef.current) clearTimeout(emailTimerRef.current);
+        const ids = Array.isArray(parsed.ids) ? parsed.ids.filter((id) => typeof id === "string") : [];
+        const status: ResourceEmailStatus =
+          parsed.status === "sent" ? "sent" : parsed.status === "needs_email" ? "needs_email" : parsed.status === "failed" ? "failed" : "idle";
+        setResourceEmail((prev) => ({
+          status,
+          ids,
+          sentIds: status === "sent" ? [...new Set([...prev.sentIds, ...ids])] : prev.sentIds,
+        }));
+        if (status === "sent") trackAilanaEvent("resource_emailed", { count: ids.length });
       }
     },
     [markAgentReady, touch]
@@ -490,6 +543,7 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
       roomRef.current = room;
       await room.connect(serverUrl, token);
       intentionalCloseRef.current = false;
+      markVisitAnnounced();
       // Each room has its own audio state; don't carry over "blocked" from an earlier room
       setCanPlayAudio(room.canPlaybackAudio);
       setRetryCount(0);
@@ -546,6 +600,7 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
     closeRoom();
     connectingRef.current = false;
     resumeHistoryRef.current = buildResumeHistory();
+    setEndedByAilana(null);
     roomNameRef.current = newRoomName();
     setAnalyticsSessionId(roomNameRef.current);
     setRetryCount(0);
@@ -576,6 +631,7 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
     touch();
     unlockAudio(); // must run inside the tap
     trackAilanaEvent("engaged_voice");
+    markVisitEngaged();
     sendToAgent({ message: "SYSTEM_ENGAGED" });
     if (agentReadyRef.current) void setMic(true);
     else micWantedRef.current = true;
@@ -596,17 +652,38 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
     else unlockAudio();
   }, [unlockAudio]);
 
+  const emailResources = useCallback(
+    (ids: string[], email?: string) => {
+      if (!ids.length) return;
+      touch();
+      setResourceEmail((prev) => ({ ...prev, status: "sending", ids }));
+      sendToAgent({ message: "SYSTEM_EMAIL_RESOURCES", ids, ...(email ? { email } : {}) });
+      if (emailTimerRef.current) clearTimeout(emailTimerRef.current);
+      emailTimerRef.current = setTimeout(() => {
+        setResourceEmail((prev) => (prev.status === "sending" ? { ...prev, status: "failed" } : prev));
+      }, 15_000);
+    },
+    [sendToAgent, touch]
+  );
+
   const sendTextMessage = useCallback(
     (text: string) => {
       touch();
       unlockAudio(); // sending is a gesture too: she answers out loud
       trackAilanaEvent("message_sent", { length: text.length });
       linesRef.current.push({ id: `typed-${++lineSeqRef.current}`, role: "user", text, final: true });
+      storeConversation();
+      markVisitEngaged();
       setHasConversation(true);
       sendToAgent({ message: text });
     },
-    [unlockAudio, sendToAgent, touch]
+    [unlockAudio, sendToAgent, touch, storeConversation]
   );
+
+  // Speaking counts as engaging too (for the once-per-visit team alerts)
+  useEffect(() => {
+    if (hasConversation) markVisitEngaged();
+  }, [hasConversation]);
 
   // Auto-retry: when status resets to idle after a retry delay, re-attempt connect
   useEffect(() => {
@@ -642,9 +719,12 @@ export function useWebsiteAilanaSession(): WebsiteAilanaSession {
     isSpeaking,
     hasVideoTrack,
     panelResources,
+    resourceEmail,
+    emailResources,
     hasConversation,
     lastActivityAt,
     inLiveCall,
+    endedByAilana,
     connect,
     retry,
     disconnect,

@@ -37,9 +37,11 @@ export const JOIN_GRACE_MS = 5_000;
 export const GIVE_UP_MS = 30_000;
 /** A late video can still offer the switch for this long after falling back to voice. */
 export const VIDEO_RECOVERY_WINDOW_MS = 60_000;
-/** Cost safeguard (David A3): sleep if the visitor hasn't engaged this long after she appears. */
-export const NO_ENGAGEMENT_SLEEP_MS = 2 * 60_000;
+/** Cost safeguard (David A3): sleep if the visitor hasn't engaged this long after she appears (90 s, Sohail 29 Dec). */
+export const NO_ENGAGEMENT_SLEEP_MS = 90_000;
 /** Cost safeguard (Sohail): sleep after this long with no activity in an engaged conversation. */
 export const QUIET_CONVERSATION_SLEEP_MS = 3 * 60_000;
+/** After her goodbye the backend closes the room; the card sleeps by this point at the latest (David: ≤ 15 s). */
+export const ENDED_SLEEP_FALLBACK_MS = 15_000;
 /** A fresh room takes 8–14 s to show video; hold this long (plus the grace) before falling back. */
 export const REJOIN_HOLD_MS = 10_000;
