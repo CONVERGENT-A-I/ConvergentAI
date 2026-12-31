@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, Variants } from "framer-motion";
-import h1 from "../../public/h1.png";
-import h2 from "../../public/h2.png";
+// Pre-optimized WebP (~80 KB each, was ~1.9 MB PNG) served as-is: the live server's image optimizer took
+// 3–6 s per size on a cold cache and the two cards showed only their alt text (David's review, 28 Dec 2026)
+import h1 from "../../public/h1.webp";
+import h2 from "../../public/h2.webp";
 import h3 from "../../public/h3.png";
 
 export default function Avatars() {
@@ -43,6 +45,7 @@ export default function Avatars() {
                 src={h1}
                 alt="BranchPortal AI Avatar System"
                 fill
+                unoptimized
                 sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover transition-transform duration-1000 group-hover:scale-105"
               />
@@ -61,6 +64,7 @@ export default function Avatars() {
                 src={h2}
                 alt="At-Home 24/7 Digital AI Engagement"
                 fill
+                unoptimized
                 sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover transition-transform duration-1000 group-hover:scale-105"
               />
