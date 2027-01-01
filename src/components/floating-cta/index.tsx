@@ -37,7 +37,7 @@ import { TranscriptOverlay } from "./transcript-overlay";
 import { SuggestedCommands } from "./suggested-commands";
 import { ContextualHelp } from "./contextual-help";
 import { ActivityTracker } from "./activity-tracker";
-import { MloDetector } from "./mlo-detector";
+import { MloDetector, EMPTY_LIVE_AGENT_INFO, type LiveAgentTransferInfo } from "./mlo-detector";
 import { MloFailureListener } from "./mlo-failure-listener";
 import { GoogleCalendarScheduler } from "./google-calendar-scheduler";
 import { AgentReadinessCheck } from "./agent-readiness-check";
@@ -291,6 +291,13 @@ export default function FloatingCTA() {
       setMloParticipantName(name);
     }
   }, []);
+
+  // LiveAgent R1 (LA-211): ringing / officer name + NMLS. Stays empty unless the backend flag is on.
+  const [liveAgentInfo, setLiveAgentInfo] = useState<LiveAgentTransferInfo>(EMPTY_LIVE_AGENT_INFO);
+  const handleLiveAgentInfo = useCallback((info: LiveAgentTransferInfo) => setLiveAgentInfo(info), []);
+  useEffect(() => {
+    if (pendingMode !== "loan-officer") setLiveAgentInfo(EMPTY_LIVE_AGENT_INFO);
+  }, [pendingMode]);
 
   // SIP transfer couldn't be routed (zip not served / no agent) — surface a
   // clear error instead of leaving the caller stuck on the queue screen.
@@ -1870,7 +1877,7 @@ export default function FloatingCTA() {
                                 initialTranscript={restoredTranscript}
                                 onTranscriptUpdate={handleTranscriptUpdate}
                               />
-                              <MloDetector onMloStatusChange={handleMloStatusChange} />
+                              <MloDetector onMloStatusChange={handleMloStatusChange} onLiveAgentInfo={handleLiveAgentInfo} />
                               <MloFailureListener onFailure={handleMloFailure} />
                               <MediaGuard
                                 mode={pendingMode}
@@ -1983,9 +1990,11 @@ export default function FloatingCTA() {
                                           <LoanOfficerLiveUI
                                             mloName={mloParticipantName}
                                             callSeconds={mloCallSeconds}
+                                            agentName={liveAgentInfo.agentName}
+                                            agentNmls={liveAgentInfo.agentNmls}
                                           />
                                         ) : (
-                                          <LoanOfficerQueueUI stage6={stage6Ui} />
+                                          <LoanOfficerQueueUI stage6={stage6Ui} ringing={liveAgentInfo.ringing} />
                                         )
                                       ) : (
                                         <VideoStage

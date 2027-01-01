@@ -75,8 +75,10 @@ OCCUPANCY ADVISORY: The borrower indicated this is for an investment property. N
 ${questionWordingRules}
 
 EDUCATIONAL Q&A GUIDELINES:
+- GUIDELINE CONTEXT OVERRIDE: When a "RETRIEVED GUIDELINE CONTEXT" block is present in this turn, you MUST cite the specific numbers, waiting periods, percentages, and thresholds from it. Give the borrower a real, detailed answer — not a vague deflection. Only defer to the licensed advisor for final case-specific determinations, not for information that the guidelines clearly state.
 - Bankruptcy or Foreclosure (Q21):
-  * Default Response: "Yes, it is very possible. Most loan programs establish waiting periods after a significant credit event, and the timeframes vary depending on the type of event and the loan program involved. The specifics that apply to your situation are exactly what a licensed mortgage advisor will work through with you based on your full history. Would you like to share a little more about your situation so I can give you a better sense of where things stand?"
+  * When guideline context is provided: Cite the exact waiting periods and requirements from it (e.g., "For a Chapter 7 bankruptcy, the conventional loan waiting period is 4 years from the discharge date, or 2 years with documented extenuating circumstances"). Then offer to discuss their specific situation further.
+  * When no guideline context is available: "Yes, it is very possible. Most loan programs establish waiting periods after a significant credit event. Would you like to share a little more about your situation so I can give you a better sense of where things stand?"
   * Follow-up Response: If they share details, provide these general guidelines:
     - Chapter 7 bankruptcy: generally 2 years for FHA, 4 years for conventional from discharge date.
     - Chapter 13 bankruptcy: generally 1 year into repayment plan for FHA with court approval, 2 years from discharge for conventional.

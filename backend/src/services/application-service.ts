@@ -1,6 +1,17 @@
 import { prisma, isDatabaseEnabled } from './database.js';
 import type { BorrowerProfile } from '../prompts/layer3-context.js';
 
+/** LiveAgent R1: stamp the lender on new applications (LA-411). Null with the flag off or no tenant seeded. */
+async function liveAgentTenantId(): Promise<string | null> {
+  if (process.env.LIVEAGENT_INTEGRATION_ENABLED !== 'true') return null;
+  try {
+    const { getDefaultTenantId } = await import('../liveagent/tenant.js');
+    return await getDefaultTenantId();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Application Service
  * Handles all database operations for mortgage applications
@@ -50,12 +61,14 @@ export class ApplicationService {
       console.warn('[app-service] Database not enabled, skipping createApplication');
       return null;
     }
+    const tenantId = await liveAgentTenantId();
     return await prisma.application.create({
       data: {
         userId: data.userId,
         livekitRoomName: data.roomName,
         status: data.status as any,
         currentStage: data.currentStage,
+        ...(tenantId ? { tenantId } : {}),
       },
     });
   }
@@ -68,12 +81,14 @@ export class ApplicationService {
       console.warn('[app-service] Database not enabled, skipping createApplication');
       return null;
     }
+    const tenantId = await liveAgentTenantId();
     return await prisma.application.create({
       data: {
         userId,
         livekitRoomName: livekitRoomName || null,
         status: 'IN_PROGRESS',
         currentStage: '1',
+        ...(tenantId ? { tenantId } : {}),
       },
     });
   }

@@ -47,6 +47,11 @@ const testFiles = [
   'stage6-transfer-zip.test.ts',
   'stage25-panel-flow.test.ts',
   'reask-offer.test.ts',
+  // LiveAgent UI R1 (LIVEAGENT_INTEGRATION_ENABLED). The DB suite skips unless LIVEAGENT_TEST_DATABASE_URL is set.
+  'liveagent-unit.test.ts',
+  'liveagent-recap.test.ts',
+  'liveagent-flag-off.test.ts',
+  'liveagent-db.test.ts',
 ];
 
 console.log('🚀 Running Complete ConvergentAI Multi-Track Test Suite...\n');

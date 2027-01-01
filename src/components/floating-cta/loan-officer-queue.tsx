@@ -39,9 +39,11 @@ interface LoanOfficerQueueUIProps {
    * plain connection status ("Connecting you with a loan officer") instead of a hold-queue look.
    */
   stage6?: boolean;
+  /** LiveAgent R1 (LA-211): true once the backend says officers are being rung. Never set with the flag off. */
+  ringing?: boolean;
 }
 
-export function LoanOfficerQueueUI({ stage6 = false }: LoanOfficerQueueUIProps = {}) {
+export function LoanOfficerQueueUI({ stage6 = false, ringing = false }: LoanOfficerQueueUIProps = {}) {
   const beams = useMemo(() => {
     return Array.from({ length: 5 }, (_, i) => ({
       id: i,
@@ -60,13 +62,14 @@ export function LoanOfficerQueueUI({ stage6 = false }: LoanOfficerQueueUIProps =
         </div>
       </div>
       <h3 className="text-xl font-bold text-white mb-2 tracking-tight">
-        {stage6 ? "Connecting you with a loan officer" : "Connecting to Loan Officer"}
+        {stage6 || ringing ? "Connecting you with a loan officer" : "Connecting to Loan Officer"}
       </h3>
       <div className="flex items-center gap-2 mb-8">
         <Loader2 className="w-4 h-4 text-[#00b4d8]/70 animate-spin" />
-        {!stage6 && (
+        {/* LA-211: no countdown or wait-time promise while ringing */}
+        {(ringing || !stage6) && (
           <p className="text-[#00b4d8]/70 text-sm max-w-xs text-center font-medium">
-            You're in the queue...
+            {ringing ? "Ailana is staying with you." : "You're in the queue..."}
           </p>
         )}
       </div>
@@ -103,9 +106,12 @@ export function LoanOfficerQueueUI({ stage6 = false }: LoanOfficerQueueUIProps =
 interface LoanOfficerLiveUIProps {
   mloName: string | null;
   callSeconds: number;
+  /** LiveAgent R1 (LA-207/211): the officer who answered. Only sent with the flag on. */
+  agentName?: string | null;
+  agentNmls?: string | null;
 }
 
-export function LoanOfficerLiveUI({ mloName, callSeconds }: LoanOfficerLiveUIProps) {
+export function LoanOfficerLiveUI({ mloName, callSeconds, agentName = null, agentNmls = null }: LoanOfficerLiveUIProps) {
   const formatTime = (totalSeconds: number) => {
     const hh = Math.floor(totalSeconds / 3600);
     const mm = Math.floor((totalSeconds % 3600) / 60);
@@ -116,7 +122,10 @@ export function LoanOfficerLiveUI({ mloName, callSeconds }: LoanOfficerLiveUIPro
   };
 
   const queue = parseLoanOfficerQueueDisplay(mloName);
-  const initials = queue.queueName.substring(0, 2).toUpperCase();
+  const hasOfficer = Boolean(agentName || agentNmls);
+  const initials = agentName
+    ? agentName.split(/\s+/).filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase()
+    : queue.queueName.substring(0, 2).toUpperCase();
 
   const beams = useMemo(() => {
     return Array.from({ length: 12 }, (_, i) => ({
@@ -156,19 +165,35 @@ export function LoanOfficerLiveUI({ mloName, callSeconds }: LoanOfficerLiveUIPro
               </div>
             </div>
           </div>
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-white tracking-tight">
-              {queue.queueName}
-            </h2>
-            <p className="text-[#00b4d8]/80 text-sm font-medium mt-1">
-              Licensed Mortgage Loan Officer Queue
-            </p>
-            {queue.queueNumber && (
-              <p className="text-white/60 text-xs font-mono mt-2">
-                Queue number: {queue.queueNumber}
+          {hasOfficer ? (
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-white tracking-tight">
+                {agentName ? `Connected with ${agentName}` : "Connected with your loan officer"}
+              </h2>
+              <p className="text-[#00b4d8]/80 text-sm font-medium mt-1">
+                Licensed Mortgage Loan Officer
               </p>
-            )}
-          </div>
+              {agentNmls && (
+                <p className="text-white/60 text-xs font-mono mt-2">
+                  NMLS #{agentNmls}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-white tracking-tight">
+                {queue.queueName}
+              </h2>
+              <p className="text-[#00b4d8]/80 text-sm font-medium mt-1">
+                Licensed Mortgage Loan Officer Queue
+              </p>
+              {queue.queueNumber && (
+                <p className="text-white/60 text-xs font-mono mt-2">
+                  Queue number: {queue.queueNumber}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Audio Visualizer */}

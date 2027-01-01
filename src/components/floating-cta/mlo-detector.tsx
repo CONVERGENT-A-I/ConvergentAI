@@ -4,11 +4,28 @@ import { useEffect, useState } from "react";
 import { useRemoteParticipants, useRoomContext } from "@livekit/components-react";
 import { RoomEvent } from "livekit-client";
 
-interface MloDetectorProps {
-  onMloStatusChange: (joined: boolean, name: string | null) => void;
+/**
+ * LiveAgent R1 (LA-211) customer states. Only populated when the backend runs with
+ * LIVEAGENT_INTEGRATION_ENABLED (it then sends SYSTEM_MLO_RINGING and the officer's name/NMLS);
+ * otherwise it stays empty and the screens look exactly as before.
+ */
+export interface LiveAgentTransferInfo {
+  ringing: boolean;
+  agentName: string | null;
+  agentNmls: string | null;
 }
 
-export function MloDetector({ onMloStatusChange }: MloDetectorProps) {
+export const EMPTY_LIVE_AGENT_INFO: LiveAgentTransferInfo = { ringing: false, agentName: null, agentNmls: null };
+
+interface MloDetectorProps {
+  onMloStatusChange: (joined: boolean, name: string | null) => void;
+  onLiveAgentInfo?: (info: LiveAgentTransferInfo) => void;
+}
+
+const cleanText = (v: unknown, max: number): string | null =>
+  typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+
+export function MloDetector({ onMloStatusChange, onLiveAgentInfo }: MloDetectorProps) {
   const participants = useRemoteParticipants();
   const room = useRoomContext();
   const [humanAnswer, setHumanAnswer] = useState<{ extension?: string; queueName?: string; queueNumber?: string } | null>(null);
@@ -18,16 +35,22 @@ export function MloDetector({ onMloStatusChange }: MloDetectorProps) {
       if (topic && topic !== "lk-chat") return;
       try {
         const data = JSON.parse(new TextDecoder().decode(payload));
-        if (data?.message === "SYSTEM_MLO_AGENT_CONNECTED") {
+        if (data?.message === "SYSTEM_MLO_RINGING") {
+          onLiveAgentInfo?.({ ringing: true, agentName: null, agentNmls: null });
+        } else if (data?.message === "SYSTEM_MLO_AGENT_CONNECTED") {
           setHumanAnswer({ extension: data.extension, queueName: data.queueName, queueNumber: data.queueNumber });
+          const agentName = cleanText(data.agentName, 80);
+          const agentNmls = cleanText(data.agentNmls, 20);
+          if (agentName || agentNmls) onLiveAgentInfo?.({ ringing: false, agentName, agentNmls });
         } else if (data?.message === "SYSTEM_MLO_UNSUPPORTED") {
           setHumanAnswer(null);
+          onLiveAgentInfo?.(EMPTY_LIVE_AGENT_INFO);
         }
       } catch { /* ignore non-JSON data */ }
     };
     room.on(RoomEvent.DataReceived, handler);
     return () => { room.off(RoomEvent.DataReceived, handler); };
-  }, [room]);
+  }, [room, onLiveAgentInfo]);
 
   useEffect(() => {
     const mloParticipant = participants.find((p) => {

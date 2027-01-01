@@ -15,6 +15,7 @@ import { isEslConfigured } from './services/freeswitch-esl.js';
 import { isGoogleCalendarConfigured } from './services/google-calendar.js';
 import { allowRequest, requestKey, safeErrorMessage, safeTelemetryDetails } from './utils/security.js';
 import { ailanaConfig } from './config/ailana-config.js';
+import { liveAgentEnabled } from './liveagent/config.js';
 
 // Load environment variables
 dotenv.config();
@@ -46,6 +47,22 @@ app.use(express.json({ limit: '32kb', strict: true }));
 app.use('/api', loanOfficerRoutes);
 app.use('/api', schedulingRoutes);
 
+// --- LiveAgent UI (WarpMeUI) API: /api/la/* — only mounted with LIVEAGENT_INTEGRATION_ENABLED=true ---
+// Only WarpMeUI's server calls these (it adds the staff Bearer token), so CORS is unchanged.
+if (liveAgentEnabled()) {
+  const [{ default: laAuthRouter }, { default: laRouter }, { requireStaff }, { liveAgentErrorHandler }] = await Promise.all([
+    import('./routes/liveagent/auth.js'),
+    import('./routes/liveagent/index.js'),
+    import('./liveagent/auth.js'),
+    import('./liveagent/errors.js'),
+  ]);
+  app.use('/api/la/auth', laAuthRouter);
+  // Phase 2: app.use('/api/la/public', laPublicRouter);   // must stay above requireStaff
+  app.use('/api/la', requireStaff, laRouter);
+  app.use('/api/la', liveAgentErrorHandler);
+  console.log('[server]: LiveAgent API mounted at /api/la');
+}
+
 // Service status (does not clash with the plain /health check below)
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
@@ -57,6 +74,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
       ringotel: Boolean(process.env.RINGOTEL_API_URL && process.env.RINGOTEL_AUTH_TOKEN && process.env.RINGOTEL_ORG_ID),
       freeswitchEsl: isEslConfigured(),
       googleCalendar: isGoogleCalendarConfigured(),
+      liveAgentEvents: liveAgentEnabled(),
     },
   });
 });
@@ -201,6 +219,17 @@ app.listen(PORT, async () => {
     console.log('[server]: LiveKit API Key is configured.');
   } else {
     console.warn('[server]: Warning: LIVEKIT_API_KEY is not defined in .env');
+  }
+
+  if (liveAgentEnabled()) {
+    try {
+      const { startLiveEventListener } = await import('./liveagent/sse-hub.js');
+      const { sweepStaleRinging } = await import('./liveagent/transfer-log.js');
+      startLiveEventListener();
+      setInterval(() => { void sweepStaleRinging(); }, 60_000).unref();
+    } catch (error) {
+      console.error('[server]: LiveAgent live events failed to start:', safeErrorMessage(error));
+    }
   }
 
   // Start the Agent worker

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(SECTION_0_ENABLED=false timeout 200 npx tsx src/__tests__/stage10-edge-cases-boundaries.test.ts)"
+    ]
+  }
+}

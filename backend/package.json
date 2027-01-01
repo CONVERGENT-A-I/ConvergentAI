@@ -14,7 +14,16 @@
     "test": "tsx src/__tests__/run-all-tests.ts",
     "prisma:generate": "node scripts/prisma-generate-safe.js",
     "prisma:migrate": "prisma migrate dev",
-    "postinstall": "npm run prisma:generate"
+    "postinstall": "npm run prisma:generate",
+    "rag:qa": "tsx src/rag/ingest/ingest.ts --dry-run",
+    "rag:ingest": "tsx src/rag/ingest/ingest.ts",
+    "rag:ingest:dry": "tsx src/rag/ingest/ingest.ts --dry-run",
+    "rag:accuracy": "tsx scripts/rag-accuracy-report.ts",
+    "rag:ingest:manual": "tsx scripts/ingest-guidelines.ts",
+    "la:seed": "tsx src/scripts/seed-tenant.ts",
+    "la:staff": "tsx src/scripts/create-staff-user.ts",
+    "la:backfill": "tsx src/scripts/backfill-tenant.ts",
+    "la:test-event": "tsx src/scripts/publish-test-event.ts"
   },
   "dependencies": {
     "@livekit/agents": "^1.11.0",
@@ -26,25 +35,32 @@
     "@livekit/agents-plugin-silero": "^1.11.0",
     "@livekit/noise-cancellation-node": "^0.3.1",
     "@prisma/client": "^6.2.0",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "cross-env": "^7.0.3",
     "dotenv": "^17.4.1",
     "express": "^5.2.1",
+    "googleapis": "^171.4.0",
+    "gpt-tokenizer": "^4.1.0",
+    "jsonwebtoken": "^9.0.3",
     "livekit-server-sdk": "^2.15.1",
     "nodemon": "^3.1.14",
-    "zod": "^4.3.6",
+    "openai": "^7.45.1",
+    "pdf-parse": "^2.4.5",
     "pg": "^8.11.3",
-    "googleapis": "^171.4.0"
+    "unpdf": "^2.1.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^25.5.2",
+    "@types/pg": "^8.11.6",
     "prisma": "^6.2.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.2",
-    "@types/pg": "^8.11.6"
+    "typescript": "^6.0.2"
   },
   "overrides": {
     "@livekit/agents": "$@livekit/agents"

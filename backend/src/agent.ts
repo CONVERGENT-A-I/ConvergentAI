@@ -50,6 +50,9 @@ import { STUCK_FIELD_OFFER_NOTE, STUCK_FIELD_TRANSFER_OFFER } from './context/re
 import { PREFILL_FIELDS, UPGRADE_DECLINED_SCRIPT, UPGRADE_START_SCRIPT, buildContactCorrectionPrompt, inAccountSetup, isSubmitRequest, prefillReadBackAgain, upgradeOfferScript } from './stage25/panel-flow.js';
 import { classifyAuthorization, classifyConfirmation, classifyLoanOfficerTransferIntent, classifyPostCallRequest, extractMultipleFields } from './context/llm-extractor.js';
 import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
+import { generateEmbedding } from './rag/embeddings.js';
+import { config as ragConfig } from './rag/config.js';
+import { shouldTriggerRAG } from './rag/rag-trigger.js';
 import { logAffordabilityEvent } from './utils/affordability-audit.js';
 import { z } from 'zod';
 import { findConversationalSlots, bookConversationalAppointment, resolveConversationalSchedulingRoute } from './services/conversational-scheduling.js';
@@ -91,6 +94,8 @@ import {
   zipReadBackReason,
 } from './stage6/transfer-zip.js';
 import { checkExpectedFacts, type ExpectedFacts } from './section0/sim-checks.js';
+import { liveAgentEnabled } from './liveagent/config.js';
+import type { TransferHandle } from './liveagent/transfer-log.js';
 import {
   POST_CALL_CALLBACK_UNAVAILABLE,
   POST_CALL_OFFER,
@@ -328,6 +333,17 @@ class AilanaVoiceAgent extends voice.Agent {
     super(options);
   }
 
+  /** RAG: add this turn's retrieved guideline context (removed again in applyTurnContext next turn). */
+  private injectRagContext(chatCtx: any, ragContext: string, where: string): void {
+    if (!ragContext) return;
+    console.log(`[RAG] Injecting guideline context (${where})`);
+    chatCtx.items.push(new llm.ChatMessage({
+      id: 'lk.rag_context',
+      role: 'system',
+      content: ragContext,
+    }));
+  }
+
   /** Put the conversational scheduling instructions at the head of this generation's context (no stage prompt). */
   private useSchedulingInstructions(chatCtx: any): void {
     const schedulingInstructions = this.getConversationalSchedulingInstructions();
@@ -541,6 +557,30 @@ class AilanaVoiceAgent extends voice.Agent {
     }
     this.turnPrepared = false;
 
+    // ══════════════════════════════════════════════════════════════════════════
+    // ── RAG Guideline Retrieval ──
+    // ══════════════════════════════════════════════════════════════════════════
+    // Attempt to retrieve relevant guideline context if the user asks guideline questions.
+    // Non-blocking and isolated — if RAG fails or doesn't trigger, the conversation continues normally.
+
+    let ragContext = '';
+    try {
+      const { retrieveGuidance } = await import('./rag/index.js');
+      const currentStage = this.contextManager.getActiveStage();
+      const sessionId = (chatCtx as any)?.sessionId || 'unknown';
+
+      const ragResult = await retrieveGuidance(lastUserText, currentStage, sessionId);
+
+      if (ragResult.injected && ragResult.context) {
+        ragContext = ragResult.context;
+        console.log(`[RAG] Injecting ${ragResult.chunks.length} guideline chunks into context (${ragResult.metadata.totalMs}ms)`);
+      }
+    } catch (error: any) {
+      // RAG failures should never break the conversation
+      console.error('[RAG] Retrieval failed but continuing conversation:', error.message);
+    }
+    // ══════════════════════════════════════════════════════════════════════════
+
     // ── Stage 6: after a completed loan officer call — open questions ──
     // Runs before every scripted fast path (Section 0 handoff, affordability submit/upgrade) so
     // nothing earlier in the flow can take over this turn. Ailana made her one callback offer in
@@ -569,6 +609,7 @@ class AilanaVoiceAgent extends voice.Agent {
         return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
       }
       if (request !== 'transfer') {
+        this.injectRagContext(chatCtx, ragContext, 'post-call question');
         return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
       }
       postCallTransfer = true; // → the normal transfer path below
@@ -772,6 +813,10 @@ class AilanaVoiceAgent extends voice.Agent {
 
     if (userAskedQuestion && !contactStateProgressed) {
       (profile as any).last_extracted_offer_val = null; // reset flag
+
+      // If RAG retrieved guideline context, inject it so the LLM can cite specifics
+      this.injectRagContext(chatCtx, ragContext, 'question fast-path');
+
       console.log(`[agent-hook]: User turn contains question/explanation request ("${lastUserText}") — delegating to LiveKit Inference LLM to answer dynamically.`);
       return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
     }
@@ -1655,6 +1700,15 @@ class AilanaVoiceAgent extends voice.Agent {
       return this.replyThenSay(chatCtx, toolCtx, modelSettings, STUCK_FIELD_OFFER_NOTE, STUCK_FIELD_TRANSFER_OFFER);
     }
 
+    // ══════════════════════════════════════════════════════════════════════════
+    // ── RAG Context Injection ──
+    // ══════════════════════════════════════════════════════════════════════════
+    // If RAG retrieved guideline context, inject it into the chat context for THIS turn only.
+    // This ensures RAG blocks don't accumulate in persistent history.
+
+    this.injectRagContext(chatCtx, ragContext, 'model reply');
+    // ══════════════════════════════════════════════════════════════════════════
+
     return super.llmNode(chatCtx, toolCtx, modelSettings) as any;
   }
 
@@ -1813,6 +1867,14 @@ class AilanaVoiceAgent extends voice.Agent {
     );
     if (dynamicMsgIndex !== -1) {
       chatCtx.items.splice(dynamicMsgIndex, 1);
+    }
+
+    // Clean previous RAG context so it doesn't accumulate across turns
+    const ragMsgIndex = chatCtx.items.findIndex(
+      (item: any) => item.type === 'message' && item.id === 'lk.rag_context'
+    );
+    if (ragMsgIndex !== -1) {
+      chatCtx.items.splice(ragMsgIndex, 1);
     }
 
     // Append dynamic turn context at the tail to anchor static prefix cache
@@ -2048,6 +2110,8 @@ export default defineAgent({
     };
 
     let mloTransferPending = false;
+    // LiveAgent R1 (LIVEAGENT_INTEGRATION_ENABLED): the ring currently shown on officers' screens.
+    let activeTransferLog: TransferHandle | null = null;
     let activeSipIdentity: string | null = null;
     let shuttingDown = false;
     let ausProgressTimer: ReturnType<typeof setTimeout> | null = null;
@@ -2440,6 +2504,13 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
         const availability = await getStableQueueAvailability(queue.queueExtension);
         console.log(`[agent-mlo]: Step 2 result — available=${availability.available} agents=${(availability as any).agentCount ?? '?'}`);
         if (!availability.available) {
+          if (liveAgentEnabled()) {
+            const { logNoAgents } = await import('./liveagent/transfer-log.js');
+            void logNoAgents({
+              roomName: ctx.room.name || '', applicationId: contextManager.getApplicationId(),
+              queueExtension: queue.queueExtension, queueName: queue.queueName, stateCode: queue.stateCode ?? null,
+            });
+          }
           const noAgentError: any = new Error(`NO_AGENT_AVAILABLE: queue ${queue.queueExtension}`);
           noAgentError.code = 'NO_AGENT_AVAILABLE';
           throw noAgentError;
@@ -2469,6 +2540,20 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           (res && (res as any).participantIdentity) ||
           `sip-fspbx-${ctx.room.name || ''}`;
 
+        // LiveAgent R1: the queue is ringing officers — show the transfer card (fire-and-forget, never delays the call).
+        const tlog = liveAgentEnabled() ? await import('./liveagent/transfer-log.js') : null;
+        if (tlog) {
+          activeTransferLog = tlog.beginRinging({
+            roomName: ctx.room.name || '', applicationId: contextManager.getApplicationId(),
+            profile: contextManager.getProfile(), zip: requestedZip,
+            queueExtension: queue.queueExtension, queueName: queue.queueName, stateCode: queue.stateCode ?? null,
+          });
+          try {
+            const ringing = new TextEncoder().encode(JSON.stringify({ message: 'SYSTEM_MLO_RINGING' }));
+            await ctx.room.localParticipant?.publishData(ringing, { topic: 'lk-chat', reliable: true });
+          } catch { /* non-fatal */ }
+        }
+
         // Step 5.5: ESL human answer polling
         console.log(`[agent-mlo]: Step 4 — waiting for agent answer on queue ext="${queue.queueExtension}"...`);
         const answeredAgent = await waitForQueueAgentAnswer(queue.queueExtension, undefined, {
@@ -2476,6 +2561,10 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           shouldStop: () => mloSipLegEnded,
         });
         if (!answeredAgent) {
+          if (tlog) {
+            tlog.markEnded(activeTransferLog, 'timeout', `no human answer for queue ${queue.queueExtension}`);
+            activeTransferLog = null;
+          }
           const sipIdentity = activeSipIdentity;
           activeSipIdentity = null;
           if (sipIdentity) {
@@ -2484,6 +2573,12 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           }
           throw new Error(`QUEUE_AGENT_TIMEOUT: no human answer for queue ${queue.queueExtension}`);
         }
+
+        // LiveAgent R1: record who answered; name + NMLS for the customer screen (LA-207).
+        // Capped wait so a slow DB never delays the connected message.
+        const answeredBy = tlog
+          ? await tlog.withTimeout(tlog.markAnswered(activeTransferLog, answeredAgent.extension), 800, { agentName: null, agentNmls: null })
+          : { agentName: null, agentNmls: null };
 
         mloTransferPending = false;
         mloConnected = true;
@@ -2498,6 +2593,8 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
               extension: answeredAgent.extension,
               queueName: queue.queueName,
               queueNumber: queue.queueExtension,
+              ...(answeredBy.agentName ? { agentName: answeredBy.agentName } : {}),
+              ...(answeredBy.agentNmls ? { agentNmls: answeredBy.agentNmls } : {}),
             }));
             await ctx.room.localParticipant?.publishData(connectedPayload, { topic: 'lk-chat', reliable: true });
           } catch (publishError) {
@@ -2552,6 +2649,11 @@ Every spoken response MUST be 18 words or fewer, except the final booking result
           stage6Running = false;
         }
         mloTransferPending = false;
+        if (activeTransferLog) {
+          const { markEnded } = await import('./liveagent/transfer-log.js');
+          markEnded(activeTransferLog, 'error', safeErrorMessage(err));
+          activeTransferLog = null;
+        }
         const noAgentAvailable = String(err?.message || '').includes('NO_AGENT_AVAILABLE');
         const unsupportedAreaEarly = String(err?.message || '').includes('UNSUPPORTED_AREA');
         const queueTimeout = String(err?.message || '').includes('QUEUE_AGENT_TIMEOUT');
@@ -3287,6 +3389,13 @@ PAUSE CONSTRAINTS:
     };
     wireAgentCallbacks(vadAgent);
 
+    // Pre-warm the OpenAI embedding connection so the first RAG query doesn't pay
+    // the cold TCP+TLS handshake cost (~1500ms). Fire-and-forget; never blocks the session.
+    if (ragConfig.enabled) {
+      generateEmbedding('Fannie Mae Selling Guide\n\nmortgage').catch(() => {});
+      console.log('[RAG] Embedding connection pre-warm fired.');
+    }
+
     const backchannelEngine = new BackchannelEngine();
 
     const createAgentForRotation = () => {
@@ -3334,6 +3443,11 @@ PAUSE CONSTRAINTS:
     // Timestamp when user last started speaking (VAD START_OF_SPEECH or interim transcript)
     // Used by silent-turn-guard to avoid re-prompting while the user is actively talking.
     let lastUserSpeechDetectedAt = 0;
+
+    // ── RAG interim pre-fetch state ───────────────────────────────────────────
+    // Prevents firing multiple embed calls per user turn when keywords appear
+    // in successive interim transcripts. Reset on each final transcript.
+    let ragPrefetchFiredThisTurn = false;
 
     // Map of pending field → natural re-ask wording.
     // Only used as a fallback when Ailana produced zero speech for a user turn.
@@ -3543,6 +3657,12 @@ PAUSE CONSTRAINTS:
 
     // STT: final transcript ready — mark pipeline stage
     session.on(voice.AgentSessionEventTypes.UserInputTranscribed, async (ev: any) => {
+      // LiveAgent R1 (LA-208): something the customer says while officers are being rung is appended
+      // to the transfer card. Only fires if STT keeps receiving audio during the ring (see R1 notes).
+      if (activeTransferLog && mloTransferPending && ev.isFinal && ev.transcript?.trim()) {
+        const { appendStatement } = await import('./liveagent/transfer-log.js');
+        appendStatement(activeTransferLog, ev.transcript.trim());
+      }
       // Any transcript (interim or final) means the user is actively speaking right now.
       // Update timestamp and immediately cancel any pending re-prompt timer.
       if (ev.transcript?.trim()) {
@@ -3564,7 +3684,30 @@ PAUSE CONSTRAINTS:
           session.interrupt({ force: true });
         }
       }
-      if (!ev.isFinal) return;
+      if (!ev.isFinal) {
+        // ── RAG Interim Pre-fetch ─────────────────────────────────────────────
+        // Start embedding while the user is still speaking. The result lands in
+        // the LRU cache so when llmNode calls retrieveGuidance a moment later,
+        // the embed step is already done — eliminating 1–1.5s of pipeline wait.
+        //
+        // Safety: if the final transcript differs from the interim (cache miss),
+        // retrieveGuidance falls back to a fresh embed — zero accuracy regression.
+        // The flag ensures we only fire once per turn even on rapid interim updates.
+        if (ragConfig.enabled && !ragPrefetchFiredThisTurn && ev.transcript?.trim()) {
+          const currentStage = contextManager.getActiveStage();
+          const triggerDecision = shouldTriggerRAG(ev.transcript as string, currentStage);
+          if (triggerDecision.shouldTrigger) {
+            ragPrefetchFiredThisTurn = true;
+            console.log(`[RAG] Interim pre-fetch: keyword "${triggerDecision.keywordMatch}" detected — embedding in background`);
+            generateEmbedding(`Fannie Mae Selling Guide\n\n${ev.transcript as string}`).catch(() => {});
+          }
+        }
+        return;
+      }
+
+      // Reset for next turn before processing the final transcript
+      ragPrefetchFiredThisTurn = false;
+
       if (!ev.transcript?.trim()) return;
 
       const transcript = ev.transcript as string;
@@ -4995,6 +5138,16 @@ PAUSE CONSTRAINTS:
     ctx.room.on(RoomEvent.ParticipantDisconnected, async (participant: any) => {
       const identity = participant?.identity || '';
       console.warn(`[agent]: Participant disconnected: ${identity}`);
+
+      // LiveAgent R1: close the transfer log — customer left while ringing (abandoned), or a connected call ended.
+      // A SIP leg that ends while still ringing is logged as a timeout by the transfer handler instead.
+      const sipCallEnded = Boolean(activeSipIdentity && identity === activeSipIdentity && !mloTransferPending);
+      if (activeTransferLog && (identity.startsWith('guest_') || sipCallEnded)) {
+        const { markEnded, markCallFinished } = await import('./liveagent/transfer-log.js');
+        if (identity.startsWith('guest_')) markEnded(activeTransferLog, 'abandoned'); // no-op once connected
+        markCallFinished(activeTransferLog);
+        activeTransferLog = null;
+      }
 
       if (activeSipIdentity && identity === activeSipIdentity) {
         activeSipIdentity = null;

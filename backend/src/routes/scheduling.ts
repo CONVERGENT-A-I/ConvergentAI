@@ -5,6 +5,7 @@ import type { PoolClient } from 'pg';
 import { z } from 'zod';
 import { allowRequest, requestKey, safeErrorMessage } from '../utils/security.js';
 import { getQueueAvailability, isEslConfigured } from '../services/freeswitch-esl.js';
+import { liveAgentEnabled } from '../liveagent/config.js';
 import {
   calendarsForRoute,
   createCalendarAppointment,
@@ -240,6 +241,15 @@ router.post('/scheduling/book', async (req: Request, res: Response): Promise<voi
       ],
     );
     eventPersisted = true;
+    if (liveAgentEnabled()) {
+      // LiveAgent R1: callback owner + CALLBACK_BOOKED notification. Fire-and-forget.
+      const booked = {
+        confirmationNumber: event.confirmationNumber, roomName: input.roomName ?? null, zipCode: input.zipCode,
+        stateCode: route.stateCode, customerName: input.customerName, start: event.start,
+        customerTimeZone: input.customerTimeZone, loanOfficerEmail: token.loanOfficerEmail ?? null,
+      };
+      void import('../liveagent/booking-hooks.js').then((m) => m.onAppointmentBooked(booked)).catch(() => undefined);
+    }
 
     let notification: Awaited<ReturnType<typeof sendBookingNotification>>;
     try {

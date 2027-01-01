@@ -12,6 +12,7 @@ import {
 import { sendBookingNotification, sendCustomerBookingConfirmation } from './booking-notification.js';
 import { safeErrorMessage } from '../utils/security.js';
 import { pbxConnectTimeoutMillis } from '../utils/pbx-db.js';
+import { liveAgentEnabled } from '../liveagent/config.js';
 
 const { Pool } = pkg;
 const applicationDb = new Pool({
@@ -132,6 +133,15 @@ export async function bookConversationalAppointment(input: ConversationalBooking
         event.loanOfficerName, event.start, event.end, input.customerTimeZone],
     );
     persisted = true;
+    if (liveAgentEnabled()) {
+      // LiveAgent R1: callback owner + CALLBACK_BOOKED notification. Fire-and-forget; never blocks the voice flow.
+      const booked = {
+        confirmationNumber: event.confirmationNumber, roomName: input.roomName ?? null, zipCode: input.zipCode,
+        stateCode: route.stateCode, customerName: input.customerName, start: event.start,
+        customerTimeZone: input.customerTimeZone, loanOfficerEmail: token.loanOfficerEmail ?? null,
+      };
+      void import('../liveagent/booking-hooks.js').then((m) => m.onAppointmentBooked(booked)).catch(() => undefined);
+    }
 
     const staffNotificationInput = {
       confirmationNumber: event.confirmationNumber,

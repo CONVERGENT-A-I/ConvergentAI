@@ -3079,6 +3079,15 @@ export class SessionContextManager {
   public async applyAusResult(
     result: "approve_eligible" | "refer",
   ): Promise<void> {
+    if (result === "approve_eligible" && process.env.LIVEAGENT_INTEGRATION_ENABLED === "true") {
+      // LiveAgent R1 (LA-605): tell the officer who'd own the follow-up. Fire-and-forget.
+      const profile = { ...this.profile };
+      const applicationId = this.getApplicationId();
+      const roomName = this.roomName;
+      void import("../liveagent/prequal-hooks.js")
+        .then((m) => m.onPrequalCompleted({ profile, applicationId, roomName }))
+        .catch(() => undefined);
+    }
     this.profile.affordability_aus_status = result;
     this.profile.aus_status =
       result === "approve_eligible" ? "approve" : result;

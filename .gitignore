@@ -48,6 +48,10 @@ next-env.d.ts
 backend/node_modules
 backend/.env
 backend/.env.example
+
+# guideline PDFs — stored locally, not committed
+backend/guidelines/*.pdf
+!backend/guidelines/FannieMae Guideline-Nov 2026.pdf
 backend/.env.local
 backend/dist
 backend/.dockerignore
